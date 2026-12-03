@@ -80,11 +80,11 @@ export const themes: ThemeSeed[] = [
 		}
 	},
 	{
-		slug: 'modules',
-		title: { fr: 'Modules et compilation', en: 'Modules and compilation' },
+		slug: 'strict',
+		title: { fr: 'Mode strict et null', en: 'Strict mode and null' },
 		blurb: {
-			fr: '`import type`, `verbatimModuleSyntax`, ESM/CJS, `target` et `module`, fichiers `.d.ts`.',
-			en: '`import type`, `verbatimModuleSyntax`, ESM/CJS, `target` and `module`, `.d.ts` files.'
+			fr: '`strictNullChecks`, `?`, `??` contre `||`, `?.`, indices et propriétés qui peuvent manquer.',
+			en: '`strictNullChecks`, `?`, `??` versus `||`, `?.`, indices and properties that may be missing.'
 		}
 	},
 	{

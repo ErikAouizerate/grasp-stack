@@ -16,7 +16,7 @@ import * as erasure from './erasure.ts';
 import * as functions from './functions.ts';
 import * as generics from './generics.ts';
 import * as inference from './inference.ts';
-import * as modules from './modules.ts';
+import * as strict from './strict.ts';
 import * as narrowing from './narrowing.ts';
 import * as objects from './objects.ts';
 import * as traps from './traps.ts';
@@ -30,7 +30,7 @@ const banks: Record<string, { questions: QuestionSeed[] }> = {
 	classes,
 	functions,
 	enums,
-	modules,
+	strict,
 	traps
 };
 
