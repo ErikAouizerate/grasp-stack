@@ -237,7 +237,9 @@
 							<span class="text-[0.72rem] font-bold tracking-[0.04em] uppercase">
 								{result.status}
 							</span>
-							<span class="{mono} min-w-48 flex-1">{drill?.examples[index]?.[0]}</span>
+							<span class="{mono} min-w-48 flex-1"
+								>{drill?.examples[index]?.[0] || m['drills.baseState']({}, { locale: lang })}</span
+							>
 							{#if result.status === 'pass'}
 								<span class="{mono} text-fg-muted">{result.got}</span>
 							{:else}

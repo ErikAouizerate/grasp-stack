@@ -9,9 +9,11 @@
 import { defaultLocale, getLocale, locales } from '../i18n/index.ts';
 import type { Track } from '../types.ts';
 import { buildTrack as buildPythonTrack } from './python/track.ts';
+import { buildTrack as buildSqlTrack } from './sql/track.ts';
 
 const builders: Record<string, (lang?: unknown) => Track> = {
-	python: buildPythonTrack
+	python: buildPythonTrack,
+	sql: buildSqlTrack
 };
 
 export const trackSlugs: string[] = Object.keys(builders);
