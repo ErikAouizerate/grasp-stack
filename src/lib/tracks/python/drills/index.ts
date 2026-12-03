@@ -145,7 +145,7 @@ export function drillSource(drill: DrillCode): string {
 
 /** What the sandbox puts in the editor when a drill is opened. */
 export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	if (!drill.signature) return `${m['drills.starterComment']({}, { locale: lang })}\n`;
+	if (!drill.signature) return `# ${m['drills.starterComment']({}, { locale: lang })}\n`;
 	return `${drill.signature}\n    pass\n`;
 }
 
