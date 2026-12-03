@@ -10,14 +10,18 @@ import { getLocale } from '../../../i18n/index.ts';
 import type { Level, Locale, Question, QuestionSeed } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
+import * as body from './body.ts';
 import * as errors from './errors.ts';
 import * as middleware from './middleware.ts';
+import * as request from './request.ts';
 import * as routing from './routing.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
-	routing,
-	middleware,
-	errors
+	body: body,
+	errors: errors,
+	middleware: middleware,
+	request: request,
+	routing: routing
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
