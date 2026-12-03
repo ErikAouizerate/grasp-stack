@@ -63,8 +63,14 @@ export const drills = [
 		],
 		solution: 'PRAGMA table_info(articles);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Ce sont les métadonnées de la table qu'il faut lire, pas ses lignes : une ligne par colonne en sortie.",
+				en: 'The table metadata is what to read, not its rows: one row per column in the output.'
+			},
+			{
+				fr: '`PRAGMA table_info(articles)` renvoie une ligne par colonne, sans passer par un `SELECT`.',
+				en: '`PRAGMA table_info(articles)` returns one row per column, without going through a `SELECT`.'
+			}
 		],
 		why: {
 			fr: '`table_info` renvoie une ligne par colonne, avec le type déclaré tel qu’écrit, pas le type stocké.',
@@ -85,8 +91,14 @@ export const drills = [
 		],
 		solution: 'SELECT count(*) FROM codes WHERE code IS NULL;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "La clé primaire texte n'empêche pas l'absence : il faut compter les lignes qui n'ont pas de valeur.",
+				en: 'A text primary key does not prevent absence: count the rows that carry no value.'
+			},
+			{
+				fr: '`count(*)` avec un `WHERE code IS NULL`, jamais `code = NULL`.',
+				en: '`count(*)` with a `WHERE code IS NULL`, never `code = NULL`.'
+			}
 		],
 		why: {
 			fr: '`code = NULL` ne renvoie jamais rien : seul `IS NULL` teste l’absence, et la PK texte en laisse passer plusieurs.',
@@ -110,8 +122,14 @@ export const drills = [
 		],
 		solution: 'SELECT quand, typeof(quand) FROM mesures ORDER BY rowid;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Deux valeurs qui se ressemblent ne sont pas stockées pareil : c'est la classe réelle qui compte.",
+				en: 'Two similar-looking values are not stored the same way: the real class is what counts.'
+			},
+			{
+				fr: "`typeof(quand)` donne la classe de stockage, et `ORDER BY rowid` garde l'ordre d'insertion.",
+				en: '`typeof(quand)` gives the storage class, and `ORDER BY rowid` keeps the insertion order.'
+			}
 		],
 		why: {
 			fr: "`TIMESTAMP` n’a pas d’affinité texte : son affinité NUMERIC range `'2024'` en entier, la date complète reste du texte.",
@@ -132,8 +150,14 @@ export const drills = [
 		],
 		solution: "SELECT v, typeof(v) FROM t WHERE typeof(v) <> 'integer' ORDER BY rowid;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "L'affinité convertit ce qu'elle peut : ce qui reste hors du type n'est visible qu'à l'exécution.",
+				en: 'Affinity converts what it can: what stays outside the type is visible only at run time.'
+			},
+			{
+				fr: "Filtre sur `typeof(v) <> 'integer'` et trie par `rowid` pour l'ordre d'insertion.",
+				en: "Filter on `typeof(v) <> 'integer'` and sort by `rowid` for insertion order."
+			}
 		],
 		why: {
 			fr: "L’affinité `INT` convertit `'12'` mais pas `'abc'` : `typeof` montre ce qui est réellement stocké.",
@@ -154,8 +178,14 @@ export const drills = [
 		],
 		solution: 'PRAGMA foreign_keys;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le réglage est propre à la connexion : sa valeur par défaut n'est pas celle qu'on imagine.",
+				en: 'The setting belongs to the connection: its default value is not the one people assume.'
+			},
+			{
+				fr: "`PRAGMA foreign_keys` se consulte seule, sans valeur ni parenthèses, et s'écrit avec `= ON`.",
+				en: '`PRAGMA foreign_keys` is read on its own, with no value, and written with `= ON`.'
+			}
 		],
 		why: {
 			fr: 'Le pragma se lit sans valeur et s’écrit avec `= ON` : désactivé par défaut, il ne vaut que pour la connexion.',
@@ -176,8 +206,14 @@ export const drills = [
 		],
 		solution: `SELECT count(*) FROM pragma_index_list('clients') WHERE "unique" = 1;`,
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "L'index unique vient d'une contrainte de table : c'est le catalogue qu'il faut interroger, pas les données.",
+				en: 'The unique index comes from a table constraint: query the catalogue, not the data.'
+			},
+			{
+				fr: "`pragma_index_list` s'utilise comme une table, avec sa colonne `unique` entre guillemets.",
+				en: '`pragma_index_list` works like a table, with its `unique` column in double quotes.'
+			}
 		],
 		why: {
 			fr: '`pragma_index_list` est aussi une fonction table ; `unique` est un mot réservé, d’où les guillemets.',

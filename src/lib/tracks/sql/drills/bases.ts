@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'select a from t where a is null;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Les trois lignes existent, une seule n'a pas de valeur : le filtre doit garder celle-là et écarter les autres.",
+				en: 'All three rows exist, one carries no value: the filter must keep that one and drop the others.'
+			},
+			{
+				fr: "`IS NULL` est un prédicat à part entière : il s'écrit seul, sans `=` ni parenthèses.",
+				en: '`IS NULL` is a predicate in its own right: it is written alone, with no `=` or parentheses.'
+			}
 		],
 		why: {
 			fr: "`= NULL` ne renvoie jamais rien : c'est `IS NULL` qui teste l'absence de valeur.",
@@ -38,8 +44,14 @@ export const drills = [
 		],
 		solution: 'select distinct a, b from t order by a, b;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux lignes identiques sur les deux colonnes comptent pour une, et deux `NULL` identiques aussi.',
+				en: 'Two rows identical on both columns count once, and two identical `NULL`s as well.'
+			},
+			{
+				fr: "`DISTINCT` porte sur toute la liste selectée, puis `ORDER BY a, b` remet l'ordre.",
+				en: '`DISTINCT` covers the whole select list, then `ORDER BY a, b` restores the order.'
+			}
 		],
 		why: {
 			fr: '`DISTINCT` porte sur toutes les colonnes selectées, et deux `NULL` identiques comptent pour un.',
@@ -61,8 +73,14 @@ export const drills = [
 		],
 		solution: 'select a from t where a > 0 and b is null order by a;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Les deux conditions doivent tenir ensemble, et le tri suit `a` : rien d'autre ne sort.",
+				en: 'Both conditions must hold at once, and the sort follows `a`: nothing else comes out.'
+			},
+			{
+				fr: 'Un `AND` entre `a > 0` et un `IS NULL` sur `b`, puis `ORDER BY a`.',
+				en: 'One `AND` between `a > 0` and an `IS NULL` on `b`, then `ORDER BY a`.'
+			}
 		],
 		why: {
 			fr: '`b IS NULL` est un prédicat à part entière : il se combine à `a > 0` avec `AND`, sans `=` ni parenthèses.',
@@ -83,8 +101,14 @@ export const drills = [
 		],
 		solution: 'select a from t where a = 1 or a is null order by a;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux cas à réunir dans une même sortie, dont un que la comparaison `=` laisserait de côté.',
+				en: 'Two cases to gather into one output, one of which `=` alone would leave out.'
+			},
+			{
+				fr: "Relie les deux prédicats par `OR` : `a = 1` d'un côté, `IS NULL` de l'autre.",
+				en: 'Link the two predicates with `OR`: `a = 1` on one side, `IS NULL` on the other.'
+			}
 		],
 		why: {
 			fr: '`OR` récupère la ligne sans valeur que `a = 1` perd : une branche `IS NULL` la rend visible.',
@@ -105,8 +129,14 @@ export const drills = [
 		],
 		solution: 'select a from t order by a desc limit 2;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le résultat est une tête de liste, pas un filtre sur les valeurs : deux lignes, de la plus grande à la plus petite.',
+				en: 'The result is the head of a list, not a filter on values: two rows, largest first.'
+			},
+			{
+				fr: "`DESC` met les grandes valeurs en tête, `LIMIT 2` n'en garde que deux.",
+				en: '`DESC` puts the large values first, `LIMIT 2` keeps only two of them.'
+			}
 		],
 		why: {
 			fr: "`LIMIT` s'applique après le tri : on trie d'abord, on garde la tête ensuite.",
@@ -127,8 +157,14 @@ export const drills = [
 		],
 		solution: 'select a from t where a is not 1 order by a;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La ligne sans valeur doit survivre au filtre : une exclusion ordinaire la ferait disparaître.',
+				en: 'The row with no value must survive the filter: a regular exclusion would make it vanish.'
+			},
+			{
+				fr: 'Un seul prédicat suffit : `IS NOT` suivi de la valeur à écarter, puis `ORDER BY a`.',
+				en: 'One predicate is enough: `IS NOT` followed by the value to drop, then `ORDER BY a`.'
+			}
 		],
 		why: {
 			fr: 'En SQLite, `IS NOT` ne renvoie jamais `NULL` : `NULL IS NOT 1` est vrai, alors que `NULL <> 1` fait disparaître la ligne.',

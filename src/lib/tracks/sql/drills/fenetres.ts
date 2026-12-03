@@ -17,8 +17,14 @@ export const drills = [
 		solution:
 			'SELECT region, montant,\nrow_number() OVER (PARTITION BY region ORDER BY montant DESC) AS rang\nFROM ventes\nORDER BY region, rang;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le compteur repart à 1 dans chaque région et suit le montant décroissant, sans fusionner les ex æquo.',
+				en: 'The counter restarts at 1 in each region and follows the decreasing amount, without merging ties.'
+			},
+			{
+				fr: '`row_number()` avec `OVER (PARTITION BY … ORDER BY …)` : deux clauses dans la fenêtre.',
+				en: '`row_number()` with `OVER (PARTITION BY … ORDER BY …)`: two clauses inside the window.'
+			}
 		],
 		why: {
 			fr: '`row_number` numérote chaque ligne de la partition sans fusionner les ex æquo ; `PARTITION BY` remet le compteur à 1 par région.',
@@ -44,8 +50,14 @@ export const drills = [
 		solution:
 			'SELECT client, montant,\nsum(montant) OVER (PARTITION BY client) AS total\nFROM commandes\nORDER BY client, montant;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Aucune ligne ne doit disparaître : le total du client se répète sur chacune de ses commandes.',
+				en: 'No row may disappear: the customer total repeats on every one of their orders.'
+			},
+			{
+				fr: "`sum(montant) OVER (PARTITION BY client)` : un agrégat suivi d'une fenêtre, sans `GROUP BY`.",
+				en: '`sum(montant) OVER (PARTITION BY client)`: an aggregate followed by a window, with no `GROUP BY`.'
+			}
 		],
 		why: {
 			fr: 'La fenêtre couvre la partition entière et se pose sur chaque ligne ; `sum` sans `OVER` réduirait le résultat à un total unique.',
@@ -68,8 +80,14 @@ export const drills = [
 		solution:
 			'SELECT nom, score,\nrank() OVER (ORDER BY score DESC) AS rang\nFROM scores\nORDER BY rang, nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux scores égaux partagent la même place, et la place qui suit reste vide.',
+				en: 'Two equal scores share the same place, and the place after them stays empty.'
+			},
+			{
+				fr: '`rank() OVER (ORDER BY score DESC)` laisse le trou ; `dense_rank` le comblerait.',
+				en: '`rank() OVER (ORDER BY score DESC)` leaves the gap; `dense_rank` would fill it.'
+			}
 		],
 		why: {
 			fr: '`rank` partage le numéro des ex æquo et saute les places prises ; `dense_rank` les aurait serrées en 1, 1, 2.',
@@ -95,8 +113,14 @@ export const drills = [
 		solution:
 			'SELECT jour, temp,\ntemp - lag(temp) OVER (ORDER BY jour) AS ecart\nFROM releves\nORDER BY jour;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Chaque ligne a besoin de la précédente dans l'ordre des jours : la première n'a pas de veille.",
+				en: 'Each row needs the previous one in day order: the first day has no day before it.'
+			},
+			{
+				fr: '`lag(temp) OVER (ORDER BY jour)` lit la ligne précédente sans jointure.',
+				en: '`lag(temp) OVER (ORDER BY jour)` reads the previous row with no join.'
+			}
 		],
 		why: {
 			fr: '`lag` lit la ligne précédente dans l’ordre de la fenêtre et rend `NULL` au premier jour ; `lead` lit la suivante.',
@@ -122,8 +146,14 @@ export const drills = [
 		solution:
 			'SELECT jour, montant,\nsum(montant) OVER (ORDER BY montant ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul\nFROM caisse\nORDER BY montant, jour;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Un cumul ligne à ligne : une égalité ne doit pas faire avancer le total de plusieurs lignes d'un coup.",
+				en: 'A row-by-row running total: a tie must not advance it by several rows at once.'
+			},
+			{
+				fr: 'Un cadre explicite `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` dans le `OVER`.',
+				en: 'An explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` frame inside the `OVER`.'
+			}
 		],
 		why: {
 			fr: 'Sans `ROWS`, le cadre par défaut est `RANGE`, qui englobe les ex æquo : les montants égaux recevraient tous le même cumul final.',
@@ -146,8 +176,14 @@ export const drills = [
 		solution:
 			'SELECT jour, temp,\nlast_value(temp) OVER (ORDER BY jour ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS derniere\nFROM releves\nORDER BY jour;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "La dernière valeur est celle du bout de la série, pas la plus grande : chaque ligne doit l'afficher.",
+				en: 'The last value is the one at the end of the series, not the largest: every row shows it.'
+			},
+			{
+				fr: "`last_value(temp) OVER (…)` avec un cadre qui va jusqu'à `UNBOUNDED FOLLOWING`.",
+				en: '`last_value(temp) OVER (…)` with a frame that runs to `UNBOUNDED FOLLOWING`.'
+			}
 		],
 		why: {
 			fr: 'Le cadre par défaut s’arrête à la ligne courante : `last_value` y lit la ligne elle-même, sauf si `UNBOUNDED FOLLOWING` va jusqu’au bout de la partition.',

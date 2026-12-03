@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'select a from t order by a desc;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "L'ordre attendu est l'inverse de l'habituel, et aucune ligne ne doit quitter le résultat.",
+				en: 'The expected order is the reverse of the usual one, and no row may leave the result.'
+			},
+			{
+				fr: 'La direction du tri se choisit dans le `ORDER BY`, avec le mot `DESC`.',
+				en: 'The sort direction is chosen inside `ORDER BY`, with the word `DESC`.'
+			}
 		],
 		why: {
 			fr: "`DESC` inverse l'ordre, et `NULL`, plus petit que tout, se retrouve à la fin.",
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'select a from t order by a limit 2;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Il faut couper le résultat, pas choisir des valeurs : deux lignes seulement, en ordre croissant.',
+				en: 'Cut the result, do not pick values: two rows only, in ascending order.'
+			},
+			{
+				fr: '`LIMIT` compte des lignes et se place après le `ORDER BY`.',
+				en: '`LIMIT` counts rows and comes after the `ORDER BY`.'
+			}
 		],
 		why: {
 			fr: '`LIMIT` garde la tête du tri : les `NULL` passent en premier, donc ils prennent une place dans la page.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'select a from t order by a limit 2 offset 1;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Il faut sauter une ligne puis en prendre deux : ni un filtre, ni un autre tri.',
+				en: 'Skip one row and then take two: neither a filter nor a different sort.'
+			},
+			{
+				fr: '`LIMIT 2` et `OFFSET 1` se combinent à la fin de la requête, dans cet ordre.',
+				en: '`LIMIT 2` and `OFFSET 1` combine at the end of the query, in that order.'
+			}
 		],
 		why: {
 			fr: '`OFFSET` saute avant que `LIMIT` compte : les deux ensemble font une page, pas un filtre.',
@@ -82,8 +100,14 @@ export const drills = [
 		],
 		solution: 'select a, b from t order by a, b;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une seule colonne de tri laisse l'ordre indécis : deux lignes au même `a` peuvent sortir dans n'importe quel sens.",
+				en: 'One sort key leaves the order undecided: two rows with the same `a` may come out either way.'
+			},
+			{
+				fr: 'La liste du `ORDER BY` accepte plusieurs colonnes, séparées par des virgules.',
+				en: 'The `ORDER BY` list takes several columns, separated by commas.'
+			}
 		],
 		why: {
 			fr: "Une seule clé ne départage pas les ex æquo : la seconde clé rend l'ordre reproductible.",
@@ -105,8 +129,14 @@ export const drills = [
 		],
 		solution: 'select name from people order by name collate nocase;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le tri attendu est alphabétique, toutes casses confondues : `alice` doit passer avant `Bob`.',
+				en: 'The expected sort is alphabetical whatever the case: `alice` must come before `Bob`.'
+			},
+			{
+				fr: "`COLLATE NOCASE` s'accroche à la colonne triée, à l'intérieur du `ORDER BY`.",
+				en: '`COLLATE NOCASE` attaches to the sorted column, inside the `ORDER BY`.'
+			}
 		],
 		why: {
 			fr: '`NOCASE` replie la casse ASCII avant de comparer : sans lui, `BINARY` place toutes les majuscules avant les minuscules.',
@@ -127,8 +157,14 @@ export const drills = [
 		],
 		solution: 'select a from t order by a is null, a;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La ligne sans valeur change de camp : cette fois elle doit sortir après toutes les autres.',
+				en: 'The row with no value switches sides: this time it must come out after all the others.'
+			},
+			{
+				fr: "Trie d'abord sur une expression `IS NULL`, puis sur `a` ; `NULLS LAST` fait aussi l'affaire.",
+				en: 'Sort first on an `IS NULL` expression, then on `a`; `NULLS LAST` does the same job.'
+			}
 		],
 		why: {
 			fr: "`a IS NULL` vaut 1 pour les `NULL` : trier d'abord dessus les envoie en dernier ; `NULLS LAST` fait pareil depuis SQLite 3.30.",

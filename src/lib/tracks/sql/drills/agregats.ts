@@ -22,8 +22,14 @@ export const drills = [
 		],
 		solution: 'SELECT client, count(*) FROM commandes GROUP BY client ORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une ligne par client seulement, et un client sans commande ne doit pas apparaître dans le résultat.',
+				en: 'One row per customer only, and a customer with no order must not appear in the result.'
+			},
+			{
+				fr: '`count(*)` plutôt que `count(total)`, avec un `GROUP BY` sur la colonne de regroupement.',
+				en: '`count(*)` rather than `count(total)`, with a `GROUP BY` on the grouping column.'
+			}
 		],
 		why: {
 			fr: '`GROUP BY` fait un groupe par valeur distincte, et `count(*)` compte les lignes du groupe — `count(total)` aurait ignoré la commande sans montant.',
@@ -44,8 +50,14 @@ export const drills = [
 		],
 		solution: 'SELECT client, sum(total) FROM commandes GROUP BY client ORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Un total par client, sans faire disparaître celui dont les commandes n'ont pas de montant.",
+				en: 'One total per customer, without losing the one whose orders carry no amount.'
+			},
+			{
+				fr: "`sum(total)` avec `GROUP BY client` : la somme se calcule à l'intérieur de chaque groupe.",
+				en: '`sum(total)` with `GROUP BY client`: the sum is computed inside each group.'
+			}
 		],
 		why: {
 			fr: '`sum` ignore les NULL : un client dont toutes les commandes sont sans montant a une somme NULL, pas 0.',
@@ -66,8 +78,14 @@ export const drills = [
 		],
 		solution: 'SELECT client FROM commandes GROUP BY client HAVING count(*) > 1 ORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le filtre porte sur un compte, pas sur une ligne : il ne peut s'appliquer qu'aux groupes formés.",
+				en: 'The filter acts on a count, not a row: it can only apply to groups once they exist.'
+			},
+			{
+				fr: "La clause qui filtre un agrégat s'appelle `HAVING` et se place après le `GROUP BY`.",
+				en: 'The clause that filters an aggregate is called `HAVING` and sits after the `GROUP BY`.'
+			}
 		],
 		why: {
 			fr: "`WHERE` ne voit pas les groupes : c'est `HAVING` qui filtre sur `count(*)`, une fois les groupes formés.",
@@ -85,8 +103,14 @@ export const drills = [
 		],
 		solution: 'SELECT avg(total) FROM commandes;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un seul nombre en sortie : une moyenne globale, sans regroupement par client.',
+				en: 'A single number out: one global average, with no grouping by customer.'
+			},
+			{
+				fr: '`avg(total)` fait le calcul en un appel, sans `sum` ni `count` à écrire.',
+				en: '`avg(total)` does the computation in one call, with no `sum` or `count` to write.'
+			}
 		],
 		why: {
 			fr: '`avg` divise par le nombre de valeurs non NULL, mais un 0 est une valeur : il compte et il tire la moyenne vers le bas.',
@@ -108,8 +132,14 @@ export const drills = [
 		solution:
 			'SELECT client, sum(total) FROM commandes WHERE total > 40 GROUP BY client ORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Écarte les commandes sous le seuil avant de totaliser, au lieu de filtrer les totaux obtenus.',
+				en: 'Drop the orders below the threshold before totalling, instead of filtering the totals.'
+			},
+			{
+				fr: '`WHERE total > 40` se place avant le `GROUP BY` ; `HAVING` ne verrait que les totaux.',
+				en: '`WHERE total > 40` comes before the `GROUP BY`; `HAVING` would only see the totals.'
+			}
 		],
 		why: {
 			fr: "`WHERE` filtre les lignes avant l'agrégat : un client dont aucune commande ne dépasse 40 n'apparaît pas du tout.",
@@ -131,8 +161,14 @@ export const drills = [
 		solution:
 			'SELECT client FROM commandes GROUP BY client HAVING count(*) = count(total) ORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une seule commande sans montant suffit à écarter un client : le test porte sur le groupe entier.',
+				en: 'One order with no amount is enough to rule a customer out: the test covers the whole group.'
+			},
+			{
+				fr: 'La différence entre `count(*)` et `count(total)` se lit dans un `HAVING`, sans `IS NULL`.',
+				en: 'The difference between `count(*)` and `count(total)` is read in a `HAVING`, with no `IS NULL`.'
+			}
 		],
 		why: {
 			fr: "Comparer `count(*)` à `count(colonne)` est le seul test qui repère les NULL d'un groupe, et il tient dans `HAVING`.",

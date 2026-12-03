@@ -52,8 +52,14 @@ export const drills = [
 		],
 		solution: 'SELECT trim(nom) FROM clients ORDER BY id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les espaces sont sur les bords, pas au milieu : le nom doit garder ses espaces internes.',
+				en: 'The spaces sit on the edges, not in the middle: the name keeps its inner spaces.'
+			},
+			{
+				fr: "`trim`, une fonction de chaîne, s'applique directement à `nom` dans le `SELECT`.",
+				en: '`trim`, a string function, applies directly to `nom` inside the `SELECT`.'
+			}
 		],
 		why: {
 			fr: '`trim` enlève les espaces des deux bords et laisse ceux du milieu : `replace` les enlèverait tous.',
@@ -77,8 +83,14 @@ export const drills = [
 		],
 		solution: 'SELECT jour, substr(jour, 7, 4) FROM mesures ORDER BY id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "L'année est en fin de chaîne, à une position fixe : le format de la date ne bouge pas.",
+				en: 'The year sits at the end of the string at a fixed position: the date format never moves.'
+			},
+			{
+				fr: '`substr` prend la position de départ puis la longueur, en comptant à partir de 1.',
+				en: '`substr` takes the start position then the length, counting from 1.'
+			}
 		],
 		why: {
 			fr: '`substr` compte à partir de 1 : `7, 4` prend la fin de la chaîne, pas le premier groupe de quatre.',
@@ -99,8 +111,14 @@ export const drills = [
 		],
 		solution: "SELECT jour FROM jours WHERE jour GLOB '????-??-??' ORDER BY jour;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Seule la forme compte ici, pas la validité calendaire : chaque caractère doit être à sa place.',
+				en: 'Only the shape matters here, not calendar validity: every character must sit in its place.'
+			},
+			{
+				fr: '`GLOB` avec le motif `????-??-??`, où `?` vaut exactement un caractère.',
+				en: '`GLOB` with the pattern `????-??-??`, where `?` stands for exactly one character.'
+			}
 		],
 		why: {
 			fr: '`GLOB` vérifie une forme caractère par caractère, pas un calendrier : `2024-13-01` passe, `date()` la refuserait.',
@@ -121,8 +139,14 @@ export const drills = [
 		],
 		solution: "SELECT strftime('%d/%m/%Y', jour) FROM livraisons ORDER BY id;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "C'est l'affichage qui change, pas la valeur stockée : la date reste au format ISO en base.",
+				en: 'The display changes, not the stored value: the date stays ISO in the table.'
+			},
+			{
+				fr: 'Le formatage de date passe par `strftime` et un motif `%d/%m/%Y`.',
+				en: 'Date formatting goes through `strftime` and a `%d/%m/%Y` pattern.'
+			}
 		],
 		why: {
 			fr: '`strftime` écrit le format demandé ; une date réécrite en `JJ/MM/AAAA` ne se relit plus avec `date()`.',
@@ -146,8 +170,14 @@ export const drills = [
 		],
 		solution: 'SELECT id, julianday(arrivee) - julianday(depart) FROM commandes ORDER BY id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Deux dates ne se soustraient pas directement en jours : il faut d'abord les ramener à un nombre.",
+				en: 'Two dates do not subtract into days directly: first reduce each one to a number.'
+			},
+			{
+				fr: '`julianday` convertit chaque date en réel ; la soustraction des deux donne des jours.',
+				en: '`julianday` turns each date into a real; subtracting the two yields days.'
+			}
 		],
 		why: {
 			fr: '`julianday` rend chaque date réelle, la soustraction donne des jours ; une arrivée `NULL` rend le délai `NULL`.',
@@ -172,8 +202,14 @@ export const drills = [
 		solution:
 			"SELECT debut, date(debut, 'start of month', '+1 month', '-1 day') FROM abos ORDER BY id;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Les mois n'ont pas tous la même longueur : le calcul doit en tenir compte sans table de correspondance.",
+				en: 'Months do not all last the same: the computation must cope without a lookup table.'
+			},
+			{
+				fr: '`date` accepte des modificateurs enchaînés : `start of month`, `+1 month`, `-1 day`.',
+				en: '`date` accepts chained modifiers: `start of month`, `+1 month`, `-1 day`.'
+			}
 		],
 		why: {
 			fr: 'Passer par le premier du mois évite le débordement : `+1 month` puis `-1 day` donne le dernier jour réel.',

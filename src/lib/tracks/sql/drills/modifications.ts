@@ -24,8 +24,14 @@ export const drills = [
 		],
 		solution: "INSERT INTO articles(nom, prix) VALUES ('cable', 5) RETURNING id, stock;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Deux colonnes manquent à l'écriture : ce sont les valeurs par défaut qu'il faut renvoyer.",
+				en: 'Two columns are missing from the write: the default values are what to return.'
+			},
+			{
+				fr: '`INSERT INTO … VALUES (…) RETURNING id, stock` renvoie la ligne écrite, sans second `SELECT`.',
+				en: '`INSERT INTO … VALUES (…) RETURNING id, stock` returns the written row, with no second `SELECT`.'
+			}
 		],
 		why: {
 			fr: 'Les colonnes absentes prennent leur défaut — le prochain `rowid` pour l’`id`, `0` pour le stock — et `RETURNING` renvoie la ligne écrite.',
@@ -46,8 +52,14 @@ export const drills = [
 		],
 		solution: 'UPDATE articles SET prix = prix + 5 RETURNING id, prix;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Toutes les lignes bougent, et l'ancien prix sert à calculer le nouveau.",
+				en: 'Every row moves, and the old price feeds the new one.'
+			},
+			{
+				fr: 'Un `UPDATE` sans `WHERE`, avec `RETURNING` pour récupérer `id` et le prix recalculé.',
+				en: 'An `UPDATE` with no `WHERE`, plus `RETURNING` to fetch `id` and the recomputed price.'
+			}
 		],
 		why: {
 			fr: 'Sans `WHERE`, l’`UPDATE` touche chaque ligne : c’est l’erreur qu’aucune sauvegarde ne rattrape.',
@@ -69,8 +81,14 @@ export const drills = [
 		solution:
 			"INSERT INTO articles(id, nom, prix, stock) VALUES (4, 'hub', 40, 5) ON CONFLICT(id) DO UPDATE SET stock = stock + excluded.stock RETURNING id, stock;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Un seul ordre doit marcher dans les deux cas : la ligne absente se crée, la ligne existante s'additionne.",
+				en: 'A single statement must work both ways: the missing row is created, the existing one accumulates.'
+			},
+			{
+				fr: 'Un `INSERT` avec `ON CONFLICT(id) DO UPDATE`, où `excluded` porte la valeur proposée.',
+				en: 'An `INSERT` with `ON CONFLICT(id) DO UPDATE`, where `excluded` carries the proposed value.'
+			}
 		],
 		why: {
 			fr: '`ON CONFLICT(id)` exige une contrainte unique sur `id`, et `excluded.stock` porte la valeur proposée par l’`INSERT`.',
@@ -92,8 +110,14 @@ export const drills = [
 		solution:
 			'UPDATE articles SET stock = stock + l.quantite FROM livraisons l WHERE l.article = articles.id RETURNING id, stock;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le stock de chaque article dépend d'une autre table : la correspondance doit se faire ligne à ligne.",
+				en: "Each article's stock depends on another table: the match must be made row by row."
+			},
+			{
+				fr: '`UPDATE articles SET … FROM livraisons l` avec la correspondance dans le `WHERE`, sans `ON`.',
+				en: '`UPDATE articles SET … FROM livraisons l` with the match in the `WHERE`, and no `ON`.'
+			}
 		],
 		why: {
 			fr: '`UPDATE … FROM` n’a pas d’`ON` : la correspondance vit dans le `WHERE`, et sans elle chaque ligne prend une livraison au hasard.',
@@ -114,8 +138,14 @@ export const drills = [
 		],
 		solution: 'DELETE FROM articles WHERE id IN (SELECT article FROM livraisons) RETURNING nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Plusieurs articles sont visés à la fois : une comparaison à une seule valeur n'en garderait qu'un.",
+				en: 'Several articles are targeted at once: a comparison to one value would keep only one.'
+			},
+			{
+				fr: "Un `DELETE` dont le `WHERE` teste l'appartenance à un ensemble, suivi d'un `RETURNING nom`.",
+				en: 'A `DELETE` whose `WHERE` tests membership in a set, followed by a `RETURNING nom`.'
+			}
 		],
 		why: {
 			fr: '`IN (SELECT …)` accepte plusieurs valeurs là où `= (SELECT …)` n’en garde qu’une, la première.',
@@ -137,8 +167,14 @@ export const drills = [
 		solution:
 			'BEGIN;\nUPDATE articles SET stock = stock - 1 WHERE id = 1;\nUPDATE articles SET stock = stock + 1 WHERE id = 3;\nCOMMIT;\nSELECT id, stock FROM articles WHERE id IN (1, 3) ORDER BY id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Les deux écritures réussissent ou échouent ensemble : entre les deux, aucune autre session ne doit lire l'état intermédiaire.",
+				en: 'Both writes succeed or fail together: in between, no other session may read the intermediate state.'
+			},
+			{
+				fr: 'Encadre les deux `UPDATE` par `BEGIN` et `COMMIT`, puis un `SELECT` final pour la sortie.',
+				en: 'Wrap the two `UPDATE`s in `BEGIN` and `COMMIT`, then a final `SELECT` for the output.'
+			}
 		],
 		why: {
 			fr: '`BEGIN … COMMIT` soude les deux `UPDATE` en une seule écriture : le `SELECT` final lit l’état validé, et une ligne absente ne reçoit rien sans faire échouer le `COMMIT`.',

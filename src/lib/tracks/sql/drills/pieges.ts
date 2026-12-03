@@ -16,8 +16,14 @@ export const drills = [
 		],
 		solution: "SELECT count(*)\nFROM fiche\nWHERE note = '';",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux choses se ressemblent sans être égales : seule la chaîne vide compte, pas la note absente.',
+				en: 'Two things look alike without being equal: only the empty string counts, not the missing note.'
+			},
+			{
+				fr: "`count(*)` sur un `WHERE note = ''`, sans `IS NULL` ni `COALESCE`.",
+				en: "`count(*)` over a `WHERE note = ''`, with no `IS NULL` or `COALESCE`."
+			}
 		],
 		why: {
 			fr: "`NULL` n’est jamais égal à `''` : une note absente ne compte pas dans `note = ''`, et `IS NULL` la chercherait à part.",
@@ -39,8 +45,14 @@ export const drills = [
 		],
 		solution: 'SELECT round(1.0 * sum(montant) / count(*), 2)\nFROM ventes;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La division doit produire un réel : la partie décimale doit survivre dès le premier calcul.',
+				en: 'The division must yield a real: the fractional part has to survive from the first step.'
+			},
+			{
+				fr: 'Un `1.0` en facteur avant la division change le type ; `round(…, 2)` arrondit ensuite.',
+				en: 'A `1.0` factor before the division changes the type; `round(…, 2)` rounds afterwards.'
+			}
 		],
 		why: {
 			fr: 'Deux entiers se divisent en entiers : sans `1.0` en tête, `37 / 3` vaut `12` et les décimales sont perdues avant l’arrondi.',
@@ -62,8 +74,14 @@ export const drills = [
 		],
 		solution: 'SELECT client, max(montant), ref\nFROM commandes\nGROUP BY client\nORDER BY client;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux informations sur la même ligne : le plus gros montant et la référence qui va avec, groupées par client.',
+				en: 'Two pieces of information from one row: the largest amount and its reference, grouped by customer.'
+			},
+			{
+				fr: 'Un `max(montant)` accompagné de la colonne `ref` non agrégée, avec `GROUP BY client`.',
+				en: 'A `max(montant)` alongside the unaggregated `ref` column, with `GROUP BY client`.'
+			}
 		],
 		why: {
 			fr: 'Avec `min` ou `max` seul, SQLite prend la colonne nue sur la ligne qui a produit l’extrême ; en groupant aussi par `ref`, chaque groupe tombe à une ligne et le maximum perd son sens.',
@@ -85,8 +103,14 @@ export const drills = [
 		],
 		solution: "SELECT code\nFROM articles\nWHERE code GLOB 'ab*'\nORDER BY code;",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "La casse compte ici : `AB34` ne doit pas sortir, alors que la comparaison par défaut l'accepterait.",
+				en: 'Case matters here: `AB34` must not come out, where the default comparison would accept it.'
+			},
+			{
+				fr: '`GLOB` reconnaît `*` pour plusieurs caractères et `?` pour un seul, sans replier la casse.',
+				en: '`GLOB` knows `*` for many characters and `?` for one, and never folds case.'
+			}
 		],
 		why: {
 			fr: '`LIKE` ignore la casse des lettres ASCII : pour distinguer `ab` de `AB`, il faut `GLOB`, dont le joker multi-caractères est `*`.',
@@ -108,8 +132,14 @@ export const drills = [
 		],
 		solution: 'SELECT id\nFROM taches\nWHERE fin IS NULL\nORDER BY id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une seule tâche n'a pas de date : une chaîne vide, elle, est une date et ne doit pas sortir.",
+				en: 'Only one task has no date: an empty string is a date, and must not come out.'
+			},
+			{
+				fr: "`WHERE fin IS NULL`, jamais `fin = NULL` ni `fin = ''`.",
+				en: "`WHERE fin IS NULL`, never `fin = NULL` or `fin = ''`."
+			}
 		],
 		why: {
 			fr: "`fin = NULL` vaut `NULL` pour chaque ligne, donc n’en garde aucune : seul `IS NULL` trouve les dates absentes, et `= ''` trouverait la date vide.",
@@ -131,8 +161,14 @@ export const drills = [
 		],
 		solution: 'SELECT code, typeof(code)\nFROM codes\nORDER BY code;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Ce qui est stocké ne correspond plus à ce qui a été inséré : il faut afficher la classe réelle.',
+				en: 'What is stored no longer matches what was inserted: show the real storage class.'
+			},
+			{
+				fr: "`typeof(code)` à côté de la valeur, puis `ORDER BY code` pour l'ordre du texte.",
+				en: '`typeof(code)` next to the value, then `ORDER BY code` for text order.'
+			}
 		],
 		why: {
 			fr: 'L’affinité `TEXT` convertit à l’écriture : les nombres deviennent du texte, et `ORDER BY` les trie alors caractère par caractère, 10 avant 2.5.',

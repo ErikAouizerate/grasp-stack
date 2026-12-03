@@ -29,8 +29,14 @@ export const drills = [
 		solution:
 			'SELECT o.id, c.nom FROM commandes o JOIN clients c ON c.id = o.client ORDER BY o.id;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une ligne par commande existante, avec le nom du client tiré de l'autre table par la clé étrangère.",
+				en: 'One row per existing order, with the customer name pulled from the other table by the foreign key.'
+			},
+			{
+				fr: "`JOIN clients ON c.id = o.client`, un alias par table, puis tri sur l'identifiant de commande.",
+				en: '`JOIN clients ON c.id = o.client`, one alias per table, then sort on the order id.'
+			}
 		],
 		why: {
 			fr: "`JOIN` sans correspondance ne renvoie rien : la commande du client 9 disparaît, là où un `LEFT JOIN` depuis `commandes` l'aurait gardée.",
@@ -51,8 +57,14 @@ export const drills = [
 		],
 		solution: 'SELECT count(*) FROM clients CROSS JOIN commandes;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Aucune condition à respecter : chaque client doit rencontrer chaque commande, sans exception.',
+				en: 'No condition to honour: every customer must meet every order, without exception.'
+			},
+			{
+				fr: '`CROSS JOIN` entre les deux tables, puis un `count(*)` sur le résultat.',
+				en: '`CROSS JOIN` between the two tables, then a `count(*)` over the result.'
+			}
 		],
 		why: {
 			fr: '`CROSS JOIN` combine chaque ligne de gauche avec chaque ligne de droite, sans condition : le nombre de lignes est le produit des deux.',
@@ -74,8 +86,14 @@ export const drills = [
 		solution:
 			'SELECT c.nom FROM clients c LEFT JOIN commandes o ON o.client = c.id WHERE o.id IS NULL ORDER BY c.nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le résultat est l'inverse d'une jointure ordinaire : ce sont les lignes sans correspondance qu'il faut garder.",
+				en: 'The result is the reverse of a plain join: the unmatched rows are the ones to keep.'
+			},
+			{
+				fr: '`LEFT JOIN` depuis `clients`, puis `WHERE o.id IS NULL` pour ne garder que les orphelins.',
+				en: '`LEFT JOIN` from `clients`, then `WHERE o.id IS NULL` to keep only the orphans.'
+			}
 		],
 		why: {
 			fr: "L'anti-join est un `LEFT JOIN` dont on ne garde que les lignes sans correspondance ; un `INNER JOIN` ne renverrait au contraire que celles qui en ont une.",
@@ -97,8 +115,14 @@ export const drills = [
 		solution:
 			'SELECT c.nom, o.total FROM clients c LEFT JOIN commandes o ON o.client = c.id AND o.total > 60 ORDER BY c.nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Tous les clients restent dans la sortie, y compris ceux dont aucune commande ne passe le seuil.',
+				en: 'Every customer stays in the output, including those with no order above the threshold.'
+			},
+			{
+				fr: "`LEFT JOIN` dont la condition supplémentaire s'ajoute dans le `ON` avec `AND`, jamais dans le `WHERE`.",
+				en: 'A `LEFT JOIN` whose extra condition goes into the `ON` after `AND`, never into the `WHERE`.'
+			}
 		],
 		why: {
 			fr: 'Une condition sur la table de droite se met dans `ON` pour garder toutes les lignes de gauche ; dans `WHERE`, elle les élimine.',
@@ -123,8 +147,14 @@ export const drills = [
 		solution:
 			'SELECT a.nom, b.nom FROM clients a JOIN clients b ON a.id < b.id ORDER BY a.nom, b.nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque paire une seule fois : la même table des deux côtés, avec deux alias et un ordre strict.',
+				en: 'Each pair once only: the same table on both sides, two aliases, and a strict order.'
+			},
+			{
+				fr: 'Une auto-jointure `clients a JOIN clients b ON a.id < b.id` suffit, sans `DISTINCT`.',
+				en: 'A self-join `clients a JOIN clients b ON a.id < b.id` is enough, with no `DISTINCT`.'
+			}
 		],
 		why: {
 			fr: "`a.id < b.id` ne garde chaque paire qu'une fois : avec `<>` chaque paire sort deux fois, avec `=` aucune.",
@@ -149,8 +179,14 @@ export const drills = [
 		solution:
 			'SELECT c.nom, count(l.id) FROM clients c LEFT JOIN commandes o ON o.client = c.id LEFT JOIN lignes l ON l.commande = o.id GROUP BY c.id ORDER BY c.nom;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le client sans commande doit sortir avec 0 : la chaîne de jointures doit le conserver jusqu'au bout.",
+				en: 'The customer with no order must come out with 0: the join chain has to carry them all the way.'
+			},
+			{
+				fr: 'Deux `LEFT JOIN` enchaînés, puis `count(l.id)` dans un `GROUP BY c.id`.',
+				en: 'Two chained `LEFT JOIN`s, then `count(l.id)` inside a `GROUP BY c.id`.'
+			}
 		],
 		why: {
 			fr: 'Il faut `count(l.id)`, jamais `count(*)` : la ligne complétée par NULL reste une ligne, et `count(*)` compterait 1 pour le client sans commande.',
