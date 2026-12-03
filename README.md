@@ -172,10 +172,10 @@ from the track registry. To add a language:
    Nothing else changes: the sandbox page, the progress window and the cache are already generic.
 
 5. **Ship its drill verifier**: `scripts/verify-<lang>-drills.mjs` and a `verify:<lang>` entry in
-   `package.json`, modelled on the three that exist. It wraps each drill's solution in
+   `package.json`, modelled on the ones that exist. It wraps each drill's solution in
    `drillSource` and runs every example against a local interpreter — the same door the drills page
-   uses — so a track proves its drills run before it lands. `pnpm run check`, which must stay runnable
-   without a local interpreter, keeps the content rules; the verifier keeps the execution honest.
+   uses — so a track's drills are run on a real engine instead of being taken on trust. `pnpm run
+check`, which must stay runnable without a local interpreter, keeps the content rules.
 
 Volume follows the two tiers of `TRACKS.md`: 10 themes with at least 12 questions and 4 drills each
 (120/40) to be mergeable, 30 and 6 each (300/60) to be complete.

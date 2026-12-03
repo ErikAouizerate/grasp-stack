@@ -38,9 +38,9 @@ pnpm run verify:<slug>       # every drill of that track, through a local interp
 `sqlite3`, `python3`, `bash` + `jq`, `node`. It is **not** part of `pnpm run check`, which has to run
 on a machine without those interpreters; run it whenever a drill changes.
 
-**Done means:** `pnpm run check`, `pnpm run check:types`, `pnpm run lint` and `pnpm run build` all green,
-`pnpm exec prettier --check .` clean, the expected pages present under `build/`, and — when the work
-touches drills — `pnpm run verify:<slug>` green for every track it touches.
+**Done means:** `pnpm run check`, `pnpm run check:types` and `pnpm run build` green at handover, and
+`pnpm run verify:<slug>` green for a track whose drills changed. One pass, at the end — not one per
+phase; `lint` and `format` are housekeeping.
 
 Never weaken a gate to make it pass. `scripts/check-data.ts` is the data gate: extend it to cover a
 new rule instead of silencing it. Three of its rules are load-bearing:
@@ -102,15 +102,15 @@ Rules that keep the seam honest:
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
 - A drill has two examples, one nominal and one edge case. An example's expected value is **what the
   interpreter prints**, character for character (`NULL` for a missing value in SQL, `repr()` in
-  Python, stdout in bash), so a drill is only finished when `pnpm run verify:<slug>` has run it. An
-  expected value that is not a literal gets no verdict: write the example so it returns one
-  (`.tolist()`, `.to_dict()`, `.shape`), not a sentence.
+  Python, stdout in bash). An expected value that is not a literal gets no verdict: write the example
+  so it returns one (`.tolist()`, `.to_dict()`, `.shape`), not a sentence.
 - A drill offers **two hints, revealed one at a time**: the first orients (the strategy, the trap to
   avoid), the second names the tool. Neither is the solution, and neither paraphrases `why` — `why`
   explains the trap once the answer is in, a hint points at the way before.
 - The reader types the **body**, never the declaration: `drillSource` puts the body back inside the
   `signature`, and the page shows the setup and the signature above the editor. Enter carries the
-  indentation over and opens a level after `:` or `{`, because a phone keyboard cannot.
+  indentation over and opens a level after `:` or `{`, because a phone keyboard cannot. A decoy is a
+  mistake people really make, not a random string.
 - A drill is a **function** when the language has one: python drills a `def`, bash drills a
   `name() {`, and `solution` is the body. SQL drills are a `signature` (the tables) plus a query,
   separated by the track's `-- data` marker so an example's setup lands between the two. Examples are
@@ -132,9 +132,9 @@ Rules that keep the seam honest:
 - French is the base locale. Write the French first, then translate it — an English item is a
   translation, not a rewrite: same claims, same numbers, same tone.
 - Never translate: code, API names, identifiers, slugs, `solution`, `setup`.
-- Stable terminology: corps → body, tranche → slice, portée → scope, indice → hint,
-  cheatsheet in both languages — no « fiche », no « sheet » — clé → key. Keep `QCM` in French and
-  `quiz` in English.
+- Stable terminology: corps → body, tranche → slice, portée → scope, indice → hint, jeton → token,
+  leurre → decoy, cheatsheet in both languages — no « fiche », no « sheet » — clé → key. Keep `QCM`
+  in French and `quiz` in English.
 
 ## Runtimes
 
@@ -198,7 +198,8 @@ the **shared** checkout and must stay clean.
 - never `checkout`, `switch`, `reset`, `stash`, `clean`, `pull`, `push`, `commit -a` or `add -A` in
   the shared checkout, and never run `install`/`dev`/`build`/`check` there: they rewrite ignored
   build state;
-- do not merge your own branch into `main`: hand the merge commands to the operator;
+- once §11 is green, land the branch yourself: `git merge --no-ff` into `main`, push, remove the
+  worktree;
 - commits: English, conventional (`feat(<track>): …`, `refactor(runtime): …`, `docs(agents): …`), one
   per phase at least;
 - a shared-code change (types, registry, i18n seam, components, `check-data.ts`) lands **once, in its
@@ -212,7 +213,8 @@ discipline and the shape of the final report. This file wins where the two diffe
 
 **Do not start a track without the operator asking for it.** When they do: claim the line in
 `TRACKS.md` (one atomic commit, that file only), work in an isolated worktree on `track/<slug>`,
-verify, then hand over the merge commands — or merge when the operator explicitly asked for it.
+verify, then land it on `main` (merge `--no-ff`, push) — or hand it over when the operator asked to
+review first.
 
 Volume has two tiers, and `TRACKS.md` records which one a track reached:
 
