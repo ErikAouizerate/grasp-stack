@@ -1,13 +1,13 @@
 # Grasp Stack
 
 A static, mobile-first practice ground for developers who want to **stay sharp**: themed cheatsheets, a
-quiz, token drills and a real interpreter in the page — one language at a time, in French or English.
+quiz, hinted drills and a real interpreter in the page — one language at a time, in French or English.
 
 > Stay a dev. Stay sharp.
 
 **The premise.** An LLM writes more and more of the code; reading it, understanding what it does and
 spotting what is wrong is what stays yours. This is not a course — it keeps the reflexes alive: read a
-cheatsheet, decode a behaviour, rebuild a snippet from its tokens, run it for real.
+cheatsheet, decode a behaviour, write a snippet body from its hints, run it for real.
 
 Stack: SvelteKit 3 + Svelte 5 runes, strict TypeScript, Vite, `@sveltejs/adapter-static`, Tailwind
 CSS v4 (utilities in markup, design tokens in `@theme`), Paraglide JS for the messages, `marked` for
@@ -19,27 +19,27 @@ and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 A **track** is one language, platform or framework, with its own themes, content, data and
 interpreter. Everything lives under one URL prefix per track:
 
-| URL                                | Content                                                |
-| ---------------------------------- | ------------------------------------------------------ |
-| `/`                                | redirects to `/fr/`                                    |
-| `/<locale>/`                       | language (track) chooser: `fr` or `en`                 |
-| `/<locale>/python/`                | track home: counts, how to use it                      |
-| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each          |
-| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants      |
-| `/<locale>/python/drills/`         | 77 short snippets rebuilt with **tap-to-build tokens** |
-| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)          |
-| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                  |
-| `/<locale>/sql/qcm/`               | 300 curated questions + variants                       |
-| `/<locale>/sql/drills/`            | 60 queries rebuilt with **tap-to-build tokens**        |
-| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)              |
-| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                  |
-| `/<locale>/bash/qcm/`              | 120 curated questions + variants                       |
-| `/<locale>/bash/drills/`           | 40 functions rebuilt with **tap-to-build tokens**      |
-| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)  |
-| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                  |
-| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                       |
-| `/<locale>/javascript/drills/`     | 40 functions rebuilt with **tap-to-build tokens**      |
-| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                |
+| URL                                | Content                                                  |
+| ---------------------------------- | -------------------------------------------------------- |
+| `/`                                | redirects to `/fr/`                                      |
+| `/<locale>/`                       | language (track) chooser: `fr` or `en`                   |
+| `/<locale>/python/`                | track home: counts, how to use it                        |
+| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each            |
+| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants        |
+| `/<locale>/python/drills/`         | 77 short snippets written from **two progressive hints** |
+| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)            |
+| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                    |
+| `/<locale>/sql/qcm/`               | 300 curated questions + variants                         |
+| `/<locale>/sql/drills/`            | 60 queries written from **two progressive hints**        |
+| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)                |
+| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                    |
+| `/<locale>/bash/qcm/`              | 120 curated questions + variants                         |
+| `/<locale>/bash/drills/`           | 40 functions written from **two progressive hints**      |
+| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)    |
+| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                    |
+| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                         |
+| `/<locale>/javascript/drills/`     | 40 functions written from **two progressive hints**      |
+| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                  |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -62,9 +62,9 @@ keeps the current page when it swaps the prefix, and every page declares
   (`cheatsheet/fr/`, `cheatsheet/en/`), and one file per theme for the questions
   and drills: the prose is per-locale inside the file (`{ fr, en }`), the code is
   written once.
-- **Never translated**: code, API names, identifiers, `answer` token sequences,
-  `solution`, `signature`, `decoys`, `examples`, and the answer index of a question.
-  Only prose changes: cheatsheets, `prompt`, `title`, `why`, labels.
+- **Never translated**: code, API names, identifiers, `solution`, `signature`,
+  `setup`, `examples`, and the answer index of a question.
+  Only prose changes: cheatsheets, `prompt`, `title`, `hints`, `why`, labels.
 - A cheatsheet missing in a locale falls back to French: `pnpm run check` lists every one
   of them. The interface and the question/drill prose cannot fall back: both
   locales are required.
@@ -148,15 +148,15 @@ from the track registry. To add a language:
 
 2. **Export the same surface from `buildTrack(lang)`** — it is the contract the pages rely on:
 
-   | Key                                                                                           | Used by                                    |
-   | --------------------------------------------------------------------------------------------- | ------------------------------------------ |
-   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox  |
-   | `editorLanguage`, `sandboxStarter`                                                            | the sandbox editor: grammar + initial code |
-   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter       |
-   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                        |
-   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                             |
-   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                            |
-   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                            |
+   | Key                                            | Used by                                    |
+   | ---------------------------------------------- | ------------------------------------------ |
+   | `slug`, `label`, `tagline`, `blurb`, `runtime` | header, chooser, home, `<title>`, sandbox  |
+   | `editorLanguage`, `sandboxStarter`             | the sandbox editor: grammar + initial code |
+   | `themes`, `themeMap`, `themeLabel`             | cheatsheet, QCM chips, drills filter       |
+   | `questions`, `byTheme`, `levelRank`            | QCM                                        |
+   | `generateQuestions`, `shuffleOptions`          | QCM (variants)                             |
+   | `drills`, `drillsByTheme`, `drillIndent`       | drills, sandbox                            |
+   | `drillSource`, `drillStarter`                  | drills, sandbox                            |
 
    `python/track.ts` builds it, and the `Track` type in `src/lib/types.ts` is the contract
    `svelte-check` enforces.
@@ -172,10 +172,10 @@ from the track registry. To add a language:
    Nothing else changes: the sandbox page, the progress window and the cache are already generic.
 
 5. **Ship its drill verifier**: `scripts/verify-<lang>-drills.mjs` and a `verify:<lang>` entry in
-   `package.json`, modelled on the three that exist. It renders each drill's tokens, wraps them in
+   `package.json`, modelled on the three that exist. It wraps each drill's solution in
    `drillSource` and runs every example against a local interpreter — the same door the drills page
    uses — so a track proves its drills run before it lands. `pnpm run check`, which must stay runnable
-   without a local interpreter, keeps the token rules; the verifier keeps the execution honest.
+   without a local interpreter, keeps the content rules; the verifier keeps the execution honest.
 
 Volume follows the two tiers of `TRACKS.md`: 10 themes with at least 12 questions and 4 drills each
 (120/40) to be mergeable, 30 and 6 each (300/60) to be complete.
@@ -215,39 +215,52 @@ Options are shuffled at session start, so the stored index only has to be correc
 In `drills/<theme>.ts`:
 
 ```js
-d(
-	'moyen',
-	{ fr: 'Somme des paires', en: 'Pair sums' },
-	'def pair_sums(xs):', // context line, empty for a full declaration
-	{
+d({
+	level: 'moyen',
+	title: { fr: 'Somme des paires', en: 'Pair sums' },
+	signature: 'def pair_sums(xs):', // context line, empty for a full declaration
+	prompt: {
 		fr: 'Renvoie la somme de chaque paire consécutive.',
 		en: 'Return the sum of each consecutive pair.'
 	},
-	[['pair_sums([1, 2, 3])', '[3, 5]']],
-	['return', '[a + b', 'for a, b in', 'zip(', 'xs,', 'xs[1:]', ')]'],
-	['sum(xs)', 'zip(xs, xs[-1:])'], // plausible wrong tokens
-	{
+	examples: [['pair_sums([1, 2, 3])', '[3, 5]']],
+	solution: 'return [a + b for a, b in zip(xs, xs[1:])]', // the body, shared
+	hints: [
+		{ fr: 'Les paires se forment sans index.', en: 'The pairs form without an index.' },
+		{
+			fr: 'Un décalage du même tableau donne les voisins : `zip`.',
+			en: 'The same list shifted gives the neighbours: `zip`.'
+		}
+	],
+	why: {
 		fr: 'zip(xs, xs[1:]) fabrique les paires voisines sans index.',
 		en: 'zip(xs, xs[1:]) builds the neighbouring pairs without an index.'
-	},
-	'return [a + b for a, b in zip(xs, xs[1:])]' // reference solution, shared
-);
+	}
+});
 ```
 
-`title`, `prompt` and `why` are prose; `signature`, `examples`, `answer`, `decoys` and `solution`
-are code and are written once for every locale.
-`answer` is the canonical token sequence; `'\n'` is a line break and is rendered as `⏎`. A token may
-carry the indentation of its line (`'    g[k].append(v)'`), and must: checking an answer **runs** it, so
-the tokens have to rebuild the reference script exactly. `pnpm run check` enforces that exact match,
-plus the structure, duplicate options, decoys equal to the solution, and fuzzes the generators for
-every locale.
+`title`, `prompt`, `hints` and `why` are prose; `setup`, `signature`, `examples` and `solution` are
+code and are written once for every locale.
+
+- `solution` is the reference answer. With a `signature`, it is the body of the declaration: the
+  reader types the body, `drillSource` puts it back inside the signature. Checking an answer **runs**
+  it, so any spelling that returns the same values passes.
+- `hints` holds exactly two nudges, revealed one at a time: the first orients (the strategy, the trap
+  to avoid), the second names the tool. A hint never gives the solution — `pnpm run check` fails one
+  whose plain text is the solution — and never paraphrases `why`, which explains the trap after the
+  attempt.
+- `setup` is the code the answer reads but never shows: the imports (`import numpy as np`) and the
+  values (`df = pd.DataFrame({...})`). It is prepended to the reference source and shown above the
+  editor.
 
 Each example is `[input, expected]`, and `expected` is what the interpreter prints, character for
-character: `NULL` for SQL's missing value, `repr()` in Python, stdout in bash. Two examples per drill,
-one nominal and one edge case. A drill is only written when both hold:
+character: `NULL` for SQL's missing value, `repr()` in Python, stdout in bash, the value in
+JavaScript. Two examples per drill, one nominal and one edge case, both graded: an expected value that
+is not a literal (`array([...])`, a sentence) gets no verdict, so write the expression so it returns a
+plain value. A drill is only written when both hold:
 
 ```bash
-pnpm run check            # the tokens render the solution, byte for byte
+pnpm run check            # two hints, a solution, two examples, a hint that is not the answer
 pnpm run verify:<lang>    # the examples pass through the real engine
 ```
 
@@ -331,20 +344,25 @@ the number of lines within a fixed range.
 
 The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example
 `pass` (repr or float match), `fail`, or `manual` when the expected value is a note rather than a
-Python value (`fichier écrit`). Drills assume the imports their token answers never show (`Counter`,
-`Path`, `date`, …): the harness loads a documented prelude, shown in the page.
+Python value (`fichier écrit`). Drills assume the imports their answers never show (`Counter`,
+`Path`, `date`, …): the harness loads a documented prelude, shown in the page, and a drill that needs
+more (`import numpy as np`) declares it in its own `setup`.
 
 Limits to know about:
 
-- **~25 MB on first use**, cached in Cache Storage afterwards (`lib/runtime/base.ts`), so a second
+- **~42 MB on first use**, cached in Cache Storage afterwards (`lib/runtime/base.ts`), so a second
   visit boots from disk. The _install_ is repeated at each page load (~3 s) because the guest's disk
   is in memory; there is no persistence.
 - **Downloaded when you enter the track**, not when you reach the sandbox: a small window reports
   the stage, the file being transferred and the bytes, and can be dismissed (it keeps loading).
 - **Modern browsers only**: JSPI is required (Chrome/Edge 137+, Firefox 153+, Safari 27+). The page
   checks support before downloading anything.
-- **Standard library only**: the numpy and pandas themes stay token-only on `/python/drills/`.
-- **15 s per run**: a hanging program is killed (SIGKILL) and the sandbox stays usable.
+- **numpy 2.4 and pandas 3.0 are installed**: they live in Alpine's `community` repository, so the
+  runtime serves two repositories instead of one (+18.1 MB). A drill that needs them says so in its
+  `setup` (`import numpy as np`, a `df`), and importing pandas in the guest takes about 10 s, which
+  is why the python track kills a run after 40 s instead of 15 s.
+- **40 s per run** in python (15 s in the other tracks): a hanging program is killed (SIGKILL) and
+  the sandbox stays usable.
 - The guest runs as root in `/tmp/drills`; changing it would only add friction.
 
 ## Sandbox (real SQLite)
@@ -356,8 +374,8 @@ a parser that imitates one.
 - **Free run**: the editor's script goes to `sqlite3 -batch :memory:` with `.headers on` and
   `.mode box` prepended, so `select 1;` prints a table. A script that sets its own `.mode` still
   wins — dot commands run in order.
-- **Drills**: a drill is a whole script — `signature` declares the tables and their rows, the tokens
-  rebuild the query. Each example is one `sqlite3` run against a **fresh in-memory database**, so a
+- **Drills**: a drill is a whole script — `signature` declares the tables and their rows, `solution`
+  is the query. Each example is one `sqlite3` run against a **fresh in-memory database**, so a
   drill that writes never leaks its state into the next case. An example's `setup` is injected at the
   script's `-- data` marker — after the declared tables, before the query — which is how the edge
   case changes the data the query sees. `NULL` prints as `NULL` (`.nullvalue`) so it stays
@@ -378,8 +396,8 @@ a parser that imitates one.
 
 - **Free run**: the editor's script goes to `bash -s`, so it behaves like a dropped snippet. A
   runaway loop is killed after 15 s like everywhere else.
-- **Drills**: a drill is a function. `signature` is its opening line (`count_lines() {`), the tokens
-  are the body, and the page closes the brace before running it. Each example is a command line
+- **Drills**: a drill is a function. `signature` is its opening line (`count_lines() {`), `solution`
+  is the body, and the page closes the brace before running it. Each example is a command line
   calling the function, compared on **stdout** (trailing newlines stripped); an expected value
   starting with `~` is a note, reported as `manual`.
 - **The harness is a shell script** (`runner/harness.sh`): it sources the candidate solution once,
@@ -494,7 +512,7 @@ src/
         localized.ts            resolve a { fr, en } value, reject a half translation
         questions/              curated QCM, one module per theme, both locales inside
         generators/index.ts     randomised variants (same trap, different values)
-        drills/                 drills with token sequences, one module per theme, both locales
+        drills/                 drills with a solution and two hints, one module per theme
         runner/kernel.ts        boots unkernel, installs Python, runs code in the guest (RuntimeModule)
         runner/harness.py       the example runner
         runner/fixtures.json    files the drills read (a.txt, data.json, data/...)
@@ -519,18 +537,20 @@ src/hooks.server.ts             writes <html lang> at prerender time
 scripts/check-data.ts           data validation, message parity, every track and locale
 scripts/fetch-runtime.mjs       downloads the interpreter assets from the descriptors + manifest.json
 scripts/prune-runtime.mjs       keeps them out of build/
-scripts/verify-<lang>-drills.mjs  one per track: tokens -> script -> a real local interpreter
+scripts/verify-<lang>-drills.mjs  one per track: solution -> script -> a real local interpreter
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
 ```
 
 ## Mobile design notes
 
-- Drills are answered by tapping tokens; newlines are explicit (`⏎`), decoys are plausible, and a
-  token may carry the indentation of its line so the assembled answer is the script that runs.
+- A drill shows its setup and its signature, then asks for the body: the reader types it, and
+  `drillSource` puts it back inside the declaration. Enter carries the current indentation over and
+  opens a new level after `:` or `{`, which is the part a phone keyboard cannot do.
+- A drill offers two hints, revealed one at a time: the first orients (the strategy, the trap to
+  avoid), the second names the tool. Neither is the solution, and neither repeats `why`, which
+  explains the trap once the answer is in.
 - Checking an answer executes it through the track's interpreter and grades the output, not the
-  spelling: a free-text mode exists for keyboard users, and a second spelling of the same query
-  passes because it returns the same rows. Themes the sandbox cannot run (numpy, pandas) keep their
-  token sequence as the reference.
+  spelling: a second spelling of the same query passes because it returns the same rows.
 - Markdown tables become stacked cards under 640 px instead of horizontally scrolling grids.
 - Everything is server-prerendered, so the content works before JS hydrates.

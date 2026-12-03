@@ -8,8 +8,8 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 ## What this repo is
 
-A static, mobile-first practice ground: themed cheatsheets, a quiz, token drills and a real interpreter
-in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript` today), fully
+A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
+interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -33,8 +33,8 @@ pnpm run build:full          # same + static/runtime/ inside build/ (~52 MB)
 pnpm run verify:<slug>       # every drill of that track, through a local interpreter
 ```
 
-`verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) renders each drill's tokens,
-wraps them in `drillSource` and runs every example against the real engine on this machine:
+`verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) wraps each drill's solution in
+`drillSource` and runs every example against the real engine on this machine:
 `sqlite3`, `python3`, `bash` + `jq`, `node`. It is **not** part of `pnpm run check`, which has to run
 on a machine without those interpreters; run it whenever a drill changes.
 
@@ -47,11 +47,10 @@ new rule instead of silencing it. Three of its rules are load-bearing:
 
 - a generator that cannot offer **four distinct options** throws — there is no "none of these
   answers" filler, and a short question must fail the check, not the user;
-- a drill's `solution` must equal what its tokens render, **exactly**: not modulo whitespace,
-  indentation included. An answer is executed, so a token carries the indentation of its line
-  (`'    g[k].append(v)'`) and the tokens rebuild the script that runs;
-- a drill the interpreter cannot run is declared, never guessed: `runnableDrills` is the track's own
-  list, and everything outside it is token-only on purpose.
+- a drill carries exactly **two hints** and a non-empty `solution`, and a hint whose plain text is
+  the solution fails: a hint guides, it never hands the answer over;
+- a drill has at least **two examples** — one nominal, one edge case — because a single case grades
+  nothing.
 
 `node_modules/`, `build/`, `.svelte-kit/`, `src/lib/paraglide/`, `static/runtime/` and
 `project.inlang/cache/` are generated: never commit them, never edit them by hand.
@@ -92,9 +91,9 @@ Rules that keep the seam honest:
 
 - A **seed** is what a content module exports: prose as `{ fr, en }`, code as a plain value. `q()`
   and `d()` reject a half-translated seed at import time, and so does `themes.ts`.
-- Everything that is code is written **once** and is identical in both locales: `answer`, `options`
-  that are code, `signature`, `examples`, `answer` token sequences, `decoys`, `solution`. Only
-  `title`, `prompt`, `why` and `blurb` are prose.
+- Everything that is code is written **once** and is identical in both locales: `options` that are
+  code, `signature`, `examples`, `setup`, `solution`. Only `title`, `prompt`, `hints`, `why` and
+  `blurb` are prose.
 - The correct option goes **first** (`answer: 0`); the QCM shuffles and remaps the index at session
   start. Never write an option order that depends on the locale.
 - One trap per item. Ask what surprises someone who reads code without running it; never ask for a
@@ -103,20 +102,23 @@ Rules that keep the seam honest:
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
 - A drill has two examples, one nominal and one edge case. An example's expected value is **what the
   interpreter prints**, character for character (`NULL` for a missing value in SQL, `repr()` in
-  Python, stdout in bash), so a drill is only finished when `pnpm run verify:<slug>` has run it.
-  Decoys are real mistakes, not random strings.
-- A drill's tokens are executed, not compared: `renderTokens(answer)` must reproduce `solution`
-  exactly, and the token palette shows the indentation a token carries (`whitespace-pre`), so a
-  block body is visible as well as correct.
+  Python, stdout in bash), so a drill is only finished when `pnpm run verify:<slug>` has run it. An
+  expected value that is not a literal gets no verdict: write the example so it returns one
+  (`.tolist()`, `.to_dict()`, `.shape`), not a sentence.
+- A drill offers **two hints, revealed one at a time**: the first orients (the strategy, the trap to
+  avoid), the second names the tool. Neither is the solution, and neither paraphrases `why` — `why`
+  explains the trap once the answer is in, a hint points at the way before.
+- The reader types the **body**, never the declaration: `drillSource` puts the body back inside the
+  `signature`, and the page shows the setup and the signature above the editor. Enter carries the
+  indentation over and opens a level after `:` or `{`, because a phone keyboard cannot.
 - A drill is a **function** when the language has one: python drills a `def`, bash drills a
-  `name() {`, and the tokens are the body — `drillSource` adds the last line (`}`). SQL drills are a
-  `signature` (the tables) plus a query, separated by the track's `-- data` marker so an example's
-  setup lands between the two. Examples are calls or queries, so a body that prints nothing fails
-  instead of passing on an empty comparison.
+  `name() {`, and `solution` is the body. SQL drills are a `signature` (the tables) plus a query,
+  separated by the track's `-- data` marker so an example's setup lands between the two. Examples are
+  calls or queries, so a body that prints nothing fails instead of passing on an empty comparison.
 - Drills assume the harness prelude (`runner/harness.py`, `runner/harness.sh`), and the page shows that
-  prelude. Anything outside it stays token-only, and a token-only theme is **named in the track**
-  (`PACKAGE_THEMES`, `runnableDrills`), never silently skipped: `numpy` and `pandas` are the current
-  examples.
+  prelude. What a drill needs beyond it is declared in its own `setup` (`import numpy as np`, the
+  `df` a drill reads), prepended to the source and shown above the editor. No drill is skipped for a
+  missing package: the python runtime installs numpy and pandas from Alpine's `community`.
 - Tone: direct, dense, `tu`, no marketing, no emoji. No school vocabulary either — no `réviser`,
   `cours`, `leçon`: the product keeps knowledge active, it does not teach or revise. Inline code in
   backticks — the `Inline` component renders them.
@@ -129,10 +131,10 @@ Rules that keep the seam honest:
 - The locale is a route parameter, never a guess: pages pass `{ locale: lang }` to every message call.
 - French is the base locale. Write the French first, then translate it — an English item is a
   translation, not a rewrite: same claims, same numbers, same tone.
-- Never translate: code, API names, identifiers, slugs, token sequences.
-- Stable terminology: corps → body, tranche → slice, portée → scope, jeton → token, leurre → decoy,
-  cheatsheet in both languages — no « fiche », no « sheet » — clé → key. Keep `QCM` in French and `quiz` in
-  English.
+- Never translate: code, API names, identifiers, slugs, `solution`, `setup`.
+- Stable terminology: corps → body, tranche → slice, portée → scope, indice → hint,
+  cheatsheet in both languages — no « fiche », no « sheet » — clé → key. Keep `QCM` in French and
+  `quiz` in English.
 
 ## Runtimes
 
@@ -157,12 +159,12 @@ server, no proxy.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
-  (`pass`, `fail`, `manual`). A run is killed after 15 s, never queued.
-- **The drills page executes answers**: it renders the tokens (or takes the typed text), wraps them
-  with the track's `drillSource` and calls the same `runDrill` as the sandbox. The verdict is the
-  output the interpreter printed, so a track without a working runtime cannot grade its drills — and
-  must not pretend to. That is why a runnable drill waits for the interpreter and says so, and why
-  `pnpm run verify:<slug>` exists: the session proves the drills run before handing them over.
+  (`pass`, `fail`, `manual`). A run is killed after 15 s (40 s in python, where importing pandas costs
+  about 10 s), never queued.
+- **The drills page executes answers**: it wraps the typed body with the track's `drillSource` and
+  calls the same `runDrill` as the sandbox. The verdict is the output the interpreter printed, so a
+  drill waits for the interpreter and says so; `pnpm run verify:<slug>` proves the drills run before
+  they are handed over.
 - A toolchain that cannot emit JSON (SQLite's CLI) grades **in the page**, inside its own kernel: the
   `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
   in that track's `drills/helpers.ts`.
@@ -227,7 +229,6 @@ A track is implemented, not declared:
   `questions/<theme>.ts`, `drills/<theme>.ts`, `generators/index.ts`, `runner/` when the sandbox runs it;
 - one line in `builders` (`src/lib/tracks/index.ts`), one `runner/packages.json`, one `TrackRuntime`,
   and a `runner/harness.*` for the drills when the toolchain can emit JSON;
-- `runnableDrills` declared by the track: every drill the guest can run, and only those;
 - `scripts/verify-<slug>-drills.mjs` and its `pnpm run verify:<slug>`: the drills executed locally,
   through the same `drillSource` and the same harness as the page;
 - the `TRACKS.md` line updated with the measured runtime size, `sandbox` yes/no and the tier reached.
@@ -258,8 +259,7 @@ Authorised, bounded, and the parent session keeps intent, routing, merges and ac
 - no new dependency without a written justification;
 - no server, no API key, no persistence, no analytics, no cookies;
 - no fake interpreter, no emulated output, no "coming soon" page shipped;
-- no drill graded by comparing its text with the reference: an answer is executed, or the drill is
-  declared token-only;
+- no drill graded by comparing its text with the reference: the answer is executed;
 - no placeholder content, no `TODO` in a cheatsheet, no dead code;
 - no rewriting the `python` track while adding another one: same counts, same pages, same sandbox;
 - no silent scope change: if a decision is needed, raise it and stop.
