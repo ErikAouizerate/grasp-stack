@@ -43,7 +43,7 @@ export const drills = [
 			fr: 'L’arrow n’a pas de `this` propre : elle lit celui de la fonction qui l’a créée, donc le receveur du `call`.',
 			en: 'The arrow has no `this` of its own: it reads the one of the function that created it, so the `call` receiver.'
 		},
-		'const read = () => this.name; return read();'
+		'const read = () => this.name;\nreturn read();'
 	),
 	d(
 		'moyen',
@@ -83,6 +83,6 @@ export const drills = [
 			fr: 'Une référence détachée perd son objet : `call` est ce qui remet le receveur, et l’objet d’origine n’a plus voix au chapitre.',
 			en: 'A detached reference loses its object: `call` puts the receiver back, and the original object no longer has a say.'
 		},
-		'const { read } = object; return read.call(receiver);'
+		'const { read } = object;\nreturn read.call(receiver);'
 	)
 ];

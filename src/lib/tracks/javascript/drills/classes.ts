@@ -98,6 +98,6 @@ export const drills = [
 			fr: 'Sans constructeur, la sous-classe en reçoit un qui relaie `...args` à `super` : les arguments arrivent au parent.',
 			en: 'With no constructor, the subclass gets one that forwards `...args` to `super`: the arguments reach the parent.'
 		},
-		'class Sub extends Base {} return new Sub(3).n;'
+		'class Sub extends Base {}\nreturn new Sub(3).n;'
 	)
 ];

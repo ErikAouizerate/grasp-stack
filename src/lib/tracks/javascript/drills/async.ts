@@ -89,6 +89,6 @@ export const drills = [
 			fr: 'Le corps d’une fonction `async` s’exécute en synchrone jusqu’au premier `await` : ce qui est écrit après n’est pas encore là.',
 			en: 'An `async` function’s body runs synchronously until the first `await`: what is written after it is not there yet.'
 		},
-		'const seen = []; fn(seen); return seen;'
+		'const seen = []; fn(seen);\nreturn seen;'
 	)
 ];

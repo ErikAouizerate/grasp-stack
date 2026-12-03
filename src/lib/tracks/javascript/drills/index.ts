@@ -57,12 +57,14 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 	);
 }
 
-/** Tokens glued to the token on their left: `f(x)`, `a.b`, `[i]: v`, `x;`. */
-const GLUED_LEFT = /^[)\]},;:.]/;
+/** Tokens glued to the token on their left: `f(x)`, `a.b`, `x,`, `x;`. */
+const GLUED_LEFT = /^[),;\]]|^\.[A-Za-z_$]/;
 /** Tokens after which a space would break the code: `f(`, `a.b`, `[`. */
-const GLUED_RIGHT = /[(.[{]$/;
+const GLUED_RIGHT = /[([.]$/;
 /** Prefix operators that stay glued to their operand: `!done`. */
 const PREFIX = new Set(['!', '~']);
+/** Keywords whose parenthesis keeps its space: `catch (e)`, `if (x)`. */
+const KEYWORDS = new Set(['catch', 'for', 'function', 'if', 'return', 'switch', 'typeof', 'while']);
 
 /** Render a token sequence as JavaScript source, with sensible spacing. */
 export function renderTokens(tokens: string[]): string {
@@ -82,8 +84,8 @@ export function renderTokens(tokens: string[]): string {
 			GLUED_LEFT.test(token) ||
 			GLUED_RIGHT.test(previous) ||
 			PREFIX.has(previous) ||
-			// A call: `map(`, `Number(`. A grouping parenthesis keeps its space.
-			(token.startsWith('(') && /[\w$)\]]$/.test(previous));
+			// A call: `map(`, `Number(`. A keyword parenthesis keeps its space.
+			(token.startsWith('(') && /[\w$)\]]$/.test(previous) && !KEYWORDS.has(previous));
 		out += (tight ? '' : ' ') + token;
 	});
 	return out;
