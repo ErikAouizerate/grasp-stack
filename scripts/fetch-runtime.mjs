@@ -23,6 +23,7 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { warmTrack } from './warm-runtime.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATIC = join(ROOT, 'static');
@@ -56,6 +57,23 @@ async function trackPackages() {
 	return out;
 }
 
+/**
+ * Every track's seed, keyed by slug: an asset that is generated once, in the
+ * guest, because no host ships it (Go's build cache). See `warm-runtime.mjs`.
+ */
+async function trackSeeds() {
+	const out = {};
+	for (const slug of await readdir(TRACKS)) {
+		if (!(await stat(join(TRACKS, slug))).isDirectory()) continue;
+		try {
+			out[slug] = await readJson(join(TRACKS, slug, 'runner/warm.json'));
+		} catch (error) {
+			if (error.code !== 'ENOENT') throw error;
+		}
+	}
+	return out;
+}
+
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
@@ -73,7 +91,7 @@ const RUNTIME_VERSION = createHash('sha256')
  * window needs a total before it fetches anything, and the cache needs a
  * version. Keys are the paths the loader and the guest ask for.
  */
-async function writeManifest(packages) {
+async function writeManifest(packages, seeds) {
 	const files = {};
 	for (const name of Object.keys(HOST.release)) {
 		files[name] = await sizeOf(join(RUNTIME, name));
@@ -85,6 +103,9 @@ async function writeManifest(packages) {
 		for (const name of Object.keys(list)) {
 			files[`${HOST.apkDir}/${name}`] = await sizeOf(join(RUNTIME, HOST.apkDir, name));
 		}
+	}
+	for (const spec of Object.values(seeds)) {
+		files[spec.file] = await sizeOf(join(RUNTIME, spec.file));
 	}
 	const total = Object.values(files).reduce((sum, size) => sum + size, 0);
 	await writeFile(
@@ -182,7 +203,12 @@ async function main() {
 		);
 	}
 
-	const manifest = await writeManifest(packages);
+	const seeds = await trackSeeds();
+	for (const [slug, spec] of Object.entries(seeds)) {
+		await warmTrack({ slug, spec, packages: packages[slug] ?? {}, runtimeDir: RUNTIME });
+	}
+
+	const manifest = await writeManifest(packages, seeds);
 	// What each track transfers on a first visit: the progress window shows it
 	// before the manifest lands, and README quotes it.
 	for (const [slug, list] of Object.entries(packages)) {
@@ -190,7 +216,8 @@ async function main() {
 		const keys = [
 			...Object.keys(HOST.release),
 			...Object.keys(HOST.alpine).filter((path) => repos.has(path.split('/')[0])),
-			...Object.keys(list).map((name) => `${HOST.apkDir}/${name}`)
+			...Object.keys(list).map((name) => `${HOST.apkDir}/${name}`),
+			...(seeds[slug] ? [seeds[slug].file] : [])
 		];
 		const total = keys.reduce((sum, key) => sum + (manifest.files[key] ?? 0), 0);
 		console.log(`  ${slug}: ${(total / 1e6).toFixed(1)} MB on a first visit`);
