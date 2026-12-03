@@ -165,10 +165,12 @@ server, no proxy.
   one accepted exception, at ~136 MB: `apk add go` pulls `gcc`, `binutils` and `musl-dev` (115.3 MB
   of packages, no flag skips them), plus 8.3 MB of build cache.
 - A toolchain that cannot compile, or compiles far too slowly, can ship **the cache it would have
-  built**. The recipe lives in `src/lib/tracks/<slug>/runner/warm.json`; `scripts/warm-runtime.mjs`
-  runs it once, in the guest, at `prepare:runtime`, and writes a file under `static/runtime/` named
-  after the toolchain version so a new one is never stale. Go needs it: a cold `go build` costs five
-  minutes in the guest, a warm one three seconds.
+  built**. `src/lib/tracks/<slug>/runner/warm.json` declares both the recipe and a published copy of
+  its result, pinned by sha256: `prepare:runtime` downloads that copy — named after the toolchain
+  version, so a new one is never stale — and `pnpm run warm <slug>` reruns the recipe in the guest
+  by hand, when the toolchain or the recipe changes. Go needs it: a cold `go build` costs five
+  minutes in the guest, a warm one three seconds, and those five minutes were paid by every
+  deployment that rebuilt the cache instead of downloading it.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out

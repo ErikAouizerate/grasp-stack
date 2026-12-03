@@ -327,8 +327,8 @@ src/lib/runtime/assets.json            the host: the kernel, the Alpine image, t
 src/lib/tracks/<track>/runner/packages.json
                                        the .apk files that track installs (sha256)
 src/lib/tracks/<track>/runner/warm.json
-                                       an asset no host ships: the recipe that builds it once,
-                                       in the guest, at prepare time (Go's build cache)
+                                       an asset no host ships: its published copy, pinned by
+                                       sha256, plus the recipe that regenerated it (Go's cache)
 ```
 
 The script downloads what is missing or wrong (pinned by version **and** sha256), writes
@@ -461,10 +461,11 @@ repository — a real toolchain, 1.26, compiled for arm64 like the rest of the g
   packages (`go` pulls `gcc`, `binutils` and `musl-dev` — `apk` has no way to skip them, and cgo
   needs them), and 8.3 MB of build cache.
 - **The build cache is shipped**, because a cold `go build` spends five minutes compiling the
-  standard library inside the guest; warm, it takes three seconds. `runner/warm.json` declares the
-  recipe, `scripts/warm-runtime.mjs` runs it once in the guest at `prepare:runtime`, and the guest
-  unpacks the tarball before the first compile. A new Go version is a new file name, so the cache is
-  never stale.
+  standard library inside the guest; warm, it takes three seconds. `runner/warm.json` pins the
+  published copy — the `runtime` release of this repository, sha256 checked at `prepare:runtime` —
+  and the guest unpacks it before the first compile. `pnpm run warm go` reruns the recipe in the
+  guest when the toolchain or the recipe changes. A new Go version is a new file name, so the cache
+  is never stale.
 - **`GOOS`/`GOARCH` are the guest's**: `linux/arm64`, `CGO_ENABLED=0`. A drill that needs cgo is out
   of scope, and `go test` does not exist here: the harness runs the compiled binary.
 
@@ -605,7 +606,7 @@ scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the 
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
 scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
 scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
-scripts/warm-runtime.mjs       builds the asset no host ships (Go's build cache), once
+scripts/warm-runtime.mjs       downloads the published Go build cache, or rebuilds it by hand
 ```
 
 ## Mobile design notes
