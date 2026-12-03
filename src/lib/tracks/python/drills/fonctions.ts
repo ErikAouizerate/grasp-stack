@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return sum(args)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Un nombre variable d'arguments à additionner, et zéro argument doit rendre zéro : aucune boucle à écrire.",
+				en: 'A variable number of arguments to add up, and zero arguments must give zero: no loop to write.'
+			},
+			{
+				fr: 'Le paramètre étoilé te donne déjà une séquence : `sum` se charge de la réduire.',
+				en: 'The starred parameter already gives you a sequence: `sum` does the reducing.'
+			}
 		],
 		why: {
 			fr: "`*args` est déjà un tuple : `sum(args)` suffit, `sum` gère l'absence d'argument.",
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'return lambda x: x + n',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Rien ne se calcule maintenant : tu rends un objet appelable qui garde `n` sous la main.',
+				en: 'Nothing is computed now: you hand back a callable that keeps `n` at hand.'
+			},
+			{
+				fr: 'Le mot-clé `lambda` crée la fonction en une expression, dans le corps de `make_adder`.',
+				en: 'The `lambda` keyword builds the function as one expression, inside `make_adder`.'
+			}
 		],
 		why: {
 			fr: "La lambda capture `n` dans sa portée englobante : c'est une closure.",
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'acc = [] if acc is None else acc\nacc.append(x)\nreturn acc',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux appels sans second argument ne doivent rien partager : la liste de départ se choisit à chaque appel.',
+				en: 'Two calls with no second argument must share nothing: the starting list is chosen per call.'
+			},
+			{
+				fr: "Teste `acc is None` pour poser une liste neuve, puis `list.append` l'allonge sur place.",
+				en: 'Test `acc is None` to plant a fresh list, then `list.append` grows it in place.'
+			}
 		],
 		why: {
 			fr: '`None` sert de sentinelle : une nouvelle liste est créée à chaque appel sans argument.',
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: '@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La classe reste vide de méthodes : les champs déclarés et leur immuabilité font tout le travail.',
+				en: 'The class stays free of methods: the declared fields and their immutability do the work.'
+			},
+			{
+				fr: 'Décore la classe avec `dataclass` et son drapeau `frozen`, puis annote les deux champs `int`.',
+				en: 'Decorate the class with `dataclass` and its `frozen` flag, then annotate both fields `int`.'
+			}
 		],
 		why: {
 			fr: '`frozen=True` génère `__init__`, `__repr__`, `__eq__` et bloque les affectations.',
@@ -103,8 +127,14 @@ export const drills = [
 		],
 		solution: '@property\ndef area(self):\n    return self.w * self.h',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Rien n'est stocké : `Rect(3, 4).area` doit recalculer à chaque lecture, sans parenthèses à l'appel.",
+				en: 'Nothing is stored: `Rect(3, 4).area` must recompute on every read, with no call parentheses.'
+			},
+			{
+				fr: "Place `@property` sur une méthode qui ne prend que `self` : l'accès déclenchera le calcul.",
+				en: 'Put `@property` on a method that takes only `self`: the access will run the computation.'
+			}
 		],
 		why: {
 			fr: '`@property` donne un accès comme un attribut, mais exécute du code.',
@@ -126,8 +156,14 @@ export const drills = [
 		solution:
 			'@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "La récursion est la bonne idée : ce sont les appels répétés aux mêmes valeurs qu'il faut supprimer.",
+				en: 'The recursion is the right idea: what you remove is the repeated calls on the same values.'
+			},
+			{
+				fr: 'Un décorateur de `functools` garde les résultats déjà vus : `lru_cache`, avec une taille illimitée.',
+				en: 'A `functools` decorator keeps the results already seen: `lru_cache`, with no size limit.'
+			}
 		],
 		why: {
 			fr: '`lru_cache` mémorise les résultats par arguments : la récursion devient linéaire.',

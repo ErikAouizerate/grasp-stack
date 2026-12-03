@@ -16,8 +16,14 @@ export const drills = [
 		solution:
 			'with open(path, encoding="utf-8") as f:\n    return [line.rstrip("\\n") for line in f]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque ligne arrive avec son saut de ligne : il faut le couper sans abîmer le reste du texte.',
+				en: 'Every line arrives with its newline: cut it off without damaging the rest of the text.'
+			},
+			{
+				fr: '`open` dans un `with`, puis une compréhension qui itère sur le fichier avec `rstrip`.',
+				en: '`open` inside a `with`, then a comprehension iterating over the file with `rstrip`.'
+			}
 		],
 		why: {
 			fr: '`with` referme le fichier ; itérer dessus évite de tout charger en mémoire.',
@@ -39,8 +45,14 @@ export const drills = [
 		solution:
 			'with open(path, "w", newline="", encoding="utf-8") as f:\n    csv.writer(f).writerows(rows)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une ligne vide s'intercale entre les lignes si l'ouverture laisse le système traduire les fins de ligne.",
+				en: 'A blank line slips between rows unless the open call stops the system translating line endings.'
+			},
+			{
+				fr: '`newline=""` dans `open`, puis `csv.writer(...).writerows(rows)` pour tout écrire en un appel.',
+				en: '`newline=""` in `open`, then `csv.writer(...).writerows(rows)` to write it all in one call.'
+			}
 		],
 		why: {
 			fr: '`newline=""` laisse `csv` gérer les fins de ligne ; `writerows` écrit tout d\'un coup.',
@@ -61,8 +73,14 @@ export const drills = [
 		],
 		solution: 'with open(path, encoding="utf-8") as f:\n    return json.load(f)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le fichier est un flux, pas une chaîne : tu lis dedans au lieu de parser un texte déjà extrait.',
+				en: 'The file is a stream, not a string: you read from it instead of parsing text pulled out first.'
+			},
+			{
+				fr: "`json.load` prend directement l'objet fichier, sans `.read()` intermédiaire.",
+				en: '`json.load` takes the file object directly, with no `.read()` in between.'
+			}
 		],
 		why: {
 			fr: '`json.load` lit un FLUX, `json.loads` lit une CHAÎNE.',
@@ -83,8 +101,14 @@ export const drills = [
 		],
 		solution: 'return json.dumps(obj, indent=2, ensure_ascii=False)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La sortie est une chaîne que tu renvoies, pas un fichier écrit ; les caractères accentués doivent survivre.',
+				en: 'The output is a string you return, not a file written out; accented characters must survive.'
+			},
+			{
+				fr: "`json.dumps` renvoie la chaîne ; son option d'échappement ASCII doit passer à `False`.",
+				en: '`json.dumps` returns the string; its ASCII-escaping option must be set to `False`.'
+			}
 		],
 		why: {
 			fr: '`ensure_ascii=False` garde les caractères accentués ; `dumps` renvoie une chaîne, `dump` écrit un fichier.',
@@ -105,8 +129,14 @@ export const drills = [
 		],
 		solution: 'return sorted(Path(folder).glob("*.csv"))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le motif filtre, il ne liste pas : seuls les `.csv` sortent, et l'ordre doit rester stable entre deux appels.",
+				en: 'The pattern filters, it does not list: only `.csv` files come out, in a stable order.'
+			},
+			{
+				fr: '`Path(...).glob("*.csv")` pour le motif, `sorted` pour rendre le résultat déterministe.',
+				en: '`Path(...).glob("*.csv")` for the pattern, `sorted` to make the result deterministic.'
+			}
 		],
 		why: {
 			fr: '`Path.glob` renvoie un itérateur de `Path` ; `sorted` le rend déterministe.',
@@ -127,8 +157,14 @@ export const drills = [
 		],
 		solution: 'return (date.fromisoformat(end) - date.fromisoformat(start)).days',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Soustraire deux dates donne une durée : c'est le nombre de jours entiers qu'on veut, pas des secondes.",
+				en: 'Subtracting two dates gives a duration: what you want is the whole days, not seconds.'
+			},
+			{
+				fr: '`date.fromisoformat` lit le format ISO, et la différence porte un attribut `days`.',
+				en: '`date.fromisoformat` reads the ISO format, and the difference carries a `days` attribute.'
+			}
 		],
 		why: {
 			fr: '`date.fromisoformat` évite `strptime` pour le format ISO ; la différence donne un `timedelta`.',
@@ -149,8 +185,14 @@ export const drills = [
 		],
 		solution: 'return [datetime.strptime(s, "%d/%m/%Y").date() for s in lines]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le format français ne se devine pas : le motif jour/mois/année doit être donné à l'analyseur, dans l'ordre.",
+				en: 'The French format is not guessed: the day/month/year pattern goes to the parser, in that order.'
+			},
+			{
+				fr: '`datetime.strptime` avec `"%d/%m/%Y"`, puis `.date()` pour ne garder que le jour.',
+				en: '`datetime.strptime` with `"%d/%m/%Y"`, then `.date()` to keep only the day.'
+			}
 		],
 		why: {
 			fr: '`strptime` renvoie un datetime ; `.date()` ne garde que la date.',

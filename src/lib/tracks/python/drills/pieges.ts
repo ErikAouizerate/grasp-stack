@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return deepcopy(matrix)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une copie de surface laisse les listes internes partagées : il faut descendre d'un niveau de plus.",
+				en: 'A shallow copy leaves the inner lists shared: the copy has to go one level deeper.'
+			},
+			{
+				fr: '`copy.deepcopy` copie récursivement, là où `list(...)` et `[:]` restent en surface.',
+				en: '`copy.deepcopy` copies recursively, where `list(...)` and `[:]` stay shallow.'
+			}
 		],
 		why: {
 			fr: 'Les trois autres ne copient que le premier niveau : les listes internes restent partagées.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'return math.isclose(a, b)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: '`0.1 + 0.2` ne fait pas exactement `0.3` en binaire : une égalité stricte dirait `False` ici.',
+				en: '`0.1 + 0.2` is not exactly `0.3` in binary: a strict equality would say `False` here.'
+			},
+			{
+				fr: '`math.isclose` compare à une tolérance relative, sans constante à choisir à la main.',
+				en: '`math.isclose` compares within a relative tolerance, with no constant to choose by hand.'
+			}
 		],
 		why: {
 			fr: 'Les flottants binaires ne sont pas exacts : `isclose` compare avec une tolérance.',
@@ -56,8 +68,14 @@ export const drills = [
 		],
 		solution: 'try:\n    return float(s)\nexcept ValueError:\n    return None',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une chaîne invalide lève au lieu de rendre une valeur : le corps doit l'attraper au lieu de la laisser remonter.",
+				en: 'An invalid string raises instead of returning a value: the body must catch it rather than let it out.'
+			},
+			{
+				fr: '`try` autour de `float(s)`, `except ValueError` pour renvoyer `None`.',
+				en: '`try` around `float(s)`, `except ValueError` to return `None`.'
+			}
 		],
 		why: {
 			fr: "On attrape l'exception précise (`ValueError`), pas un `except` nu.",
@@ -78,8 +96,14 @@ export const drills = [
 		],
 		solution: 'return len({x for x in xs})',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Compter les doublons un par un est inutile : l'unicité d'abord, le comptage ensuite.",
+				en: 'Counting duplicates one by one is pointless: uniqueness first, counting after.'
+			},
+			{
+				fr: "Un `set` construit en compréhension, puis `len` dessus : la liste vide tombe d'elle-même.",
+				en: 'A `set` built by a comprehension, then `len` on it: the empty list falls out by itself.'
+			}
 		],
 		why: {
 			fr: 'Un set comprehension déduplique directement ; `len(set(xs))` est équivalent ici.',
@@ -100,8 +124,14 @@ export const drills = [
 		],
 		solution: 'return d.get("a", {}).get("b")',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le premier niveau peut manquer : la lecture du second doit rester possible même sans lui.',
+				en: 'The first level may be missing: reading the second must still work without it.'
+			},
+			{
+				fr: '`dict.get` accepte une valeur par défaut : passe `{}` pour enchaîner le second `get`.',
+				en: '`dict.get` takes a default value: pass `{}` so a second `get` can chain on it.'
+			}
 		],
 		why: {
 			fr: '`get("a", {})` fournit un dict vide pour chaîner le second `get` sans erreur.',
@@ -119,8 +149,14 @@ export const drills = [
 		],
 		solution: 'return a / b if b else None',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une division par zéro lève au lieu de rendre une valeur : le test doit passer avant l'opération.",
+				en: 'A division by zero raises instead of returning a value: the test has to run before the operation.'
+			},
+			{
+				fr: "Une expression conditionnelle sur `b`, et l'opérateur `/` pour garder les décimales.",
+				en: 'A conditional expression on `b`, and the `/` operator to keep the decimals.'
+			}
 		],
 		why: {
 			fr: 'Un `if` explicite évite de confondre 0 avec les autres valeurs falsy.',
@@ -141,8 +177,14 @@ export const drills = [
 		],
 		solution: 'return [x for x in xs if x]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Aucune valeur à comparer une par une : en Python, le vide et le zéro sont déjà faux dans un test.',
+				en: 'No value to compare one by one: in Python, emptiness and zero are already false in a test.'
+			},
+			{
+				fr: 'Une compréhension de liste dont la clause de filtre est la valeur elle-même.',
+				en: 'A list comprehension whose filter clause is the value itself.'
+			}
 		],
 		why: {
 			fr: 'La clause `if x` filtre toutes les valeurs falsy en une passe.',

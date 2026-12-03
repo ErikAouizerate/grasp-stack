@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'i = bisect_left(xs, x)\nxs.insert(i, x)\nreturn xs',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "La liste est déjà triée : la retrier serait du travail perdu, c'est la position d'insertion qu'il faut trouver.",
+				en: 'The list is already sorted: sorting it again is wasted work, the insertion point is what you need.'
+			},
+			{
+				fr: '`bisect_left` trouve cet index en O(log n), `list.insert` y glisse la valeur.',
+				en: '`bisect_left` finds that index in O(log n), `list.insert` slips the value in there.'
+			}
 		],
 		why: {
 			fr: '`bisect_left` donne la position en O(log n) ; `insort` ferait les deux en un appel.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'return heapq.nlargest(k, xs)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le paramètre `k` reste petit devant la taille de la liste, et le résultat sort déjà du plus grand au plus petit.',
+				en: 'The parameter `k` stays small against the list size, and the result already comes out largest first.'
+			},
+			{
+				fr: 'Le module `heapq` a une fonction dédiée aux k plus grandes : `nlargest`.',
+				en: 'The `heapq` module has one function for the k largest, `nlargest`.'
+			}
 		],
 		why: {
 			fr: "`nlargest` est plus efficace qu'un tri complet quand k est petit.",
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'return statistics.median(xs)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le cas pair demande une moyenne là où ta main ne placerait qu'un seul index : cherche une fonction qui gère les deux.",
+				en: 'The even case asks for an average where you would place a single index: find one function handling both.'
+			},
+			{
+				fr: '`statistics.median` trie, prend le milieu et fait la moyenne du couple central.',
+				en: '`statistics.median` sorts, takes the middle, and averages the central pair.'
+			}
 		],
 		why: {
 			fr: '`statistics.median` gère le cas pair et ne modifie pas la liste.',
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: 's = sorted(xs)\ni = ceil(p / 100 * len(s)) - 1\nreturn s[i]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le rang demandé part de 1 et arrondit vers le haut, alors que la liste indexe à partir de 0 : deux décalages à corriger.',
+				en: 'The requested rank starts at 1 and rounds up, while the list indexes from 0: two shifts to fix.'
+			},
+			{
+				fr: '`math.ceil` sur `p / 100 * len(xs)`, puis un index décalé de 1 sur une copie triée.',
+				en: '`math.ceil` on `p / 100 * len(xs)`, then an index shifted by 1 on a sorted copy.'
+			}
 		],
 		why: {
 			fr: '`ceil` puis -1 convertit un rang 1-indexé en index 0-indexé.',
@@ -100,8 +124,14 @@ export const drills = [
 		],
 		solution: 'return sum(x * w for x, w in pairs) / sum(w for _, w in pairs)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux accumulations en parallèle, valeur × poids et poids seuls, que la division finale réunit.',
+				en: 'Two accumulations side by side, value × weight and the weights alone, joined by the final division.'
+			},
+			{
+				fr: 'Deux `sum` sur des générateurs dépaquetés, séparés par une barre de division.',
+				en: 'Two `sum` calls over unpacked generators, separated by a division sign.'
+			}
 		],
 		why: {
 			fr: 'Une somme de générateurs évite les listes intermédiaires ; attention à la somme des poids nulle.',
@@ -122,8 +152,14 @@ export const drills = [
 		],
 		solution: 'return list(accumulate(xs, max))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque position combine ce qui est déjà accumulé et la valeur courante : un seul parcours, sans boucle écrite.',
+				en: 'Every position combines what is already accumulated with the current value: one pass, no loop written.'
+			},
+			{
+				fr: '`itertools.accumulate` accepte une fonction à deux arguments : donne-lui `max`, puis `list` le résultat.',
+				en: '`itertools.accumulate` takes a two-argument function: hand it `max`, then `list` the result.'
+			}
 		],
 		why: {
 			fr: '`accumulate(xs, max)` applique le maximum au fur et à mesure.',
