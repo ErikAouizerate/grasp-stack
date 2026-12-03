@@ -11,7 +11,7 @@ cheatsheet, decode a behaviour, write a snippet body from its hints, run it for 
 
 Stack: SvelteKit 3 + Svelte 5 runes, strict TypeScript, Vite, `@sveltejs/adapter-static`, Tailwind
 CSS v4 (utilities in markup, design tokens in `@theme`), Paraglide JS for the messages, `marked` for
-the markdown, `highlight.js` for the sandbox editor, ESLint + Prettier. No backend, no persistence,
+the markdown, `highlight.js` for code (the sandbox editor, the drills), ESLint + Prettier. No backend, no persistence,
 and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 
 ## Tracks
@@ -339,8 +339,10 @@ Python level:
    execution (`exec`, with an `AbortSignal` so a runaway loop is killed).
 
 The editor (`lib/components/CodeEditor.svelte`) is a transparent textarea over a highlighted `<pre>`
-(highlight.js, one grammar per track), with a synced line-number gutter; `Tab` indents, and its height follows
-the number of lines within a fixed range.
+(highlight.js, one grammar per track, registered once in `lib/highlight.ts`), with a synced
+line-number gutter; `Tab` indents, and its height follows the number of lines within a fixed range.
+The drills page highlights with the same module: the declaration, the examples and the solution
+read like the sandbox the answer runs in.
 
 The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example
 `pass` (repr or float match), `fail`, or `manual` when the expected value is a note rather than a
@@ -524,6 +526,7 @@ src/
         runner/packages.json    sqlite3, readline, ncurses
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
+    highlight.ts                one highlight.js instance, its grammars and their theme
     types.ts                    the data contract: Localized, Question, Drill, Theme, Track
     components/Button.svelte    the shared control: button or link, 3 variants, 2 sizes
     components/Chip.svelte      filter chip, styled by aria-pressed

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { highlightCode } from '#lib/highlight.ts';
 	import { getLocale, levelLabel, m, runtimeFailureLabel } from '#lib/i18n/index.ts';
 	import { requireTrack } from '#lib/tracks/index.ts';
 	import { makeRng, pick } from '#lib/random.ts';
@@ -14,7 +15,8 @@
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const { themes, drills, drillsByTheme, themeLabel, drillIndent, drillSource } = track;
+	const { themes, drills, drillsByTheme, themeLabel, editorLanguage, drillIndent, drillSource } =
+		track;
 
 	const ALL = 'tous';
 
@@ -51,6 +53,11 @@
 		'flex w-full cursor-pointer items-center gap-[0.7rem] rounded-[10px] border border-line bg-bg-soft px-3.5 py-2.5 text-left text-fg hover:border-accent';
 	const editor =
 		'w-full resize-y rounded-[10px] border border-line bg-bg-sunk p-2.5 font-mono text-[0.9rem] leading-relaxed text-fg tab-4 focus:outline-2 focus:-outline-offset-1 focus:outline-accent';
+	/**
+	 * Code shown as code: the declaration, the examples and the solution carry the
+	 * track's grammar, so they read like the sandbox the answer is executed in.
+	 */
+	const codeHtml = (text: string) => highlightCode(text, editorLanguage);
 
 	function open(item: Drill) {
 		openId = item.id;
@@ -139,6 +146,7 @@
 	}
 </script>
 
+<!-- eslint-disable svelte/no-at-html-tags -- highlight.js output over repository code: declaration, examples and solution, never the typed answer -->
 <svelte:head>
 	<title>{m['drills.headTitle']({ label: track.label }, { locale: lang })}</title>
 	<meta name="description" content={m['drills.lede']({}, { locale: lang })} />
@@ -209,7 +217,7 @@
 				the editor below only asks for the body.
 			-->
 			{#if head}
-				<pre><code>{head}</code></pre>
+				<pre><code>{@html codeHtml(head)}</code></pre>
 			{/if}
 
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
@@ -220,9 +228,13 @@
 				-->
 				{#each drill.examples as [input, output], index (index)}
 					<div class="flex gap-2 overflow-x-auto whitespace-nowrap">
-						<span class={input ? '' : 'text-fg-muted'}>
-							{input || m['drills.baseState']({}, { locale: lang })}
-						</span>
+						{#if input}
+							<span>{@html codeHtml(input)}</span>
+						{:else}
+							<span class="text-fg-muted">
+								{m['drills.baseState']({}, { locale: lang })}
+							</span>
+						{/if}
 						<span class="text-fg-muted">→</span>
 						<span class="whitespace-pre">{output}</span>
 					</div>
@@ -324,7 +336,7 @@
 					<p class="mb-1.5 text-[0.85rem] text-fg-muted">
 						{m['drills.solution']({}, { locale: lang })}
 					</p>
-					<pre class="m-0"><code>{drill.solution}</code></pre>
+					<pre class="m-0"><code>{@html codeHtml(drill.solution)}</code></pre>
 				</div>
 			{/if}
 		</div>
