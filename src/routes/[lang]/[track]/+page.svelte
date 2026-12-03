@@ -60,7 +60,7 @@
 	<p class="text-[0.85rem] tracking-[0.08em] text-fg-muted uppercase">
 		{track.label} · {track.tagline}
 	</p>
-	<h1 class="m-0">{m['track.title']({}, { locale: lang })}</h1>
+	<h1 class="m-0">{m['track.title']({ label: track.label }, { locale: lang })}</h1>
 	<p class="max-w-184 text-[1.02rem] text-fg-muted">
 		{m['track.lede']({ runtime: track.runtime.label }, { locale: lang })}
 	</p>

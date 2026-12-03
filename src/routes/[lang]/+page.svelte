@@ -90,19 +90,19 @@
 	<div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
 		<div>
 			<p
-				class="m-0 inline-flex items-center gap-2 rounded-full border border-line bg-bg-soft px-3 py-1 font-mono text-[0.72rem] font-bold tracking-[0.14em] text-accent uppercase"
+				class="m-0 inline-flex items-center gap-2 rounded-full border border-line bg-bg-soft px-3 py-1 font-mono text-[0.72rem] font-bold tracking-[0.14em] text-accent uppercase max-sm:text-[0.64rem] max-sm:tracking-[0.06em]"
 			>
 				<span class="size-1.5 animate-pulse rounded-full bg-accent"></span>
-				{m['site.tagline']({}, { locale: lang })}
+				{m['home.kicker']({}, { locale: lang })}
 			</p>
 
 			<!--
-				Two lines, never three: the size is capped so the longest line
-				("Retrouve tes réflexes") still fits the column, on a 320 px phone
-				as well as in the desktop grid's left column.
+				Two lines, never three: "Stay a dev." and "Stay sharp." are short, so
+				the cap is set by the layout, not by an overflow. It still has to fit a
+				320 px phone and the desktop grid's left column.
 			-->
 			<h1
-				class="mt-4 text-[clamp(1.6rem,6.4vw,3.4rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
+				class="mt-4 text-[clamp(2.1rem,9vw,4rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
 			>
 				<span class="block text-fg">{m['home.hero.1']({}, { locale: lang })}</span>
 				<span
