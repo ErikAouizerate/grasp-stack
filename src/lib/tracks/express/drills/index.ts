@@ -22,6 +22,7 @@ import * as routers from './routers.ts';
 import * as routing from './routing.ts';
 import * as staticFiles from './static.ts';
 import * as testing from './testing.ts';
+import * as traps from './traps.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
 	body: body,
@@ -32,7 +33,8 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	routers: routers,
 	routing: routing,
 	static: staticFiles,
-	testing: testing
+	testing: testing,
+	traps: traps
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */

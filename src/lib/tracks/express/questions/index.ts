@@ -19,6 +19,7 @@ import * as routers from './routers.ts';
 import * as routing from './routing.ts';
 import * as staticFiles from './static.ts';
 import * as testing from './testing.ts';
+import * as traps from './traps.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
 	body: body,
@@ -29,7 +30,8 @@ const banks: Record<string, { questions: QuestionSeed[] }> = {
 	routers: routers,
 	routing: routing,
 	static: staticFiles,
-	testing: testing
+	testing: testing,
+	traps: traps
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
