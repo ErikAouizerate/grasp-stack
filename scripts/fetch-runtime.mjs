@@ -115,7 +115,8 @@ async function download(url, dest, expected) {
 	if (!res.ok) throw new Error(`${url} -> ${res.status} ${res.statusText}`);
 	const bytes = Buffer.from(await res.arrayBuffer());
 	const got = sha256(bytes);
-	if (expected && got !== expected) {
+	if (!expected) throw new Error(`${url}: no sha256 pin in the descriptors`);
+	if (got !== expected) {
 		throw new Error(`${url}: sha256 ${got}, expected ${expected}`);
 	}
 	await mkdir(dirname(dest), { recursive: true });

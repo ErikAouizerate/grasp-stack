@@ -103,10 +103,10 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	}
 
 	const kernel = await gunzip(
-		await fetchAsset(manifest, 'unkernel.wasm.gz', (bytes) => count(bytes, 'noyau Linux'))
+		await fetchAsset(manifest, 'unkernel.wasm.gz', (bytes) => count(bytes, 'unkernel.wasm.gz'))
 	);
 
-	report({ stage: 'boot', file: 'image Alpine' });
+	report({ stage: 'boot', file: 'alpine.erofs' });
 	count(manifest.files['alpine.erofs'] ?? 0);
 	const vm = await sdk.createKernel({
 		kernel,

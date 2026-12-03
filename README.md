@@ -30,6 +30,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants      |
 | `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens** |
 | `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)          |
+| `/<locale>/sql/cheatsheet/`    | 10 themed cheatsheets                                  |
+| `/<locale>/sql/qcm/`           | 300 curated questions + variants                       |
+| `/<locale>/sql/drills/`        | 60 queries rebuilt with **tap-to-build tokens**        |
+| `/<locale>/sql/sandbox/`       | a real `sqlite3` in the page (same guest)              |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -100,6 +104,7 @@ pnpm run preview      # serves build/ locally (no /runtime: use build:full to tr
 pnpm run i18n         # compiles the message catalogue into src/lib/paraglide/
 pnpm run check        # validates the question and drill data, for every track and locale
 pnpm run check:types  # svelte-check: types of every module, component and script
+pnpm run verify:sql   # runs every SQL drill example through the local sqlite3
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
 pnpm run format       # Prettier on the source
@@ -112,8 +117,9 @@ pnpm run prepare:runtime   # fetches the interpreter assets (also run by dev/bui
 (`eslint-plugin-better-tailwindcss`, pointed at `src/app.css` so it compiles the real class list).
 
 `pnpm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
-the Alpine image and Python's `.apk` files into `static/` (25 MB, git-ignored). `dev` and `build` run
-it automatically, so a fresh checkout only needs `pnpm install && ppnpm run dev`.
+the Alpine image and every track's `.apk` files into `static/` (26 MB, git-ignored, ~10 MB per track
+on a first visit). `dev` and `build` run it automatically, so a fresh checkout only needs
+`pnpm install && pnpm run dev`.
 
 ## Add a language
 
@@ -244,7 +250,7 @@ and optionally `stop` — and exposing it from the track:
 export const runtime: TrackRuntime = {
 	id: 'sql',
 	label: 'SQLite 3',
-	bytes: 8_000_000,
+	bytes: 11_000_000,
 	load: async () => (await import('./runner/kernel.ts')).default
 };
 ```
@@ -293,7 +299,7 @@ Python level:
    execution (`exec`, with an `AbortSignal` so a runaway loop is killed).
 
 The editor (`lib/components/CodeEditor.svelte`) is a transparent textarea over a highlighted `<pre>`
-(highlight.js, Python only), with a synced line-number gutter; `Tab` indents, and its height follows
+(highlight.js, one grammar per track), with a synced line-number gutter; `Tab` indents, and its height follows
 the number of lines within a fixed range.
 
 The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example

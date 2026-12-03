@@ -20,12 +20,16 @@ import { themesFor } from './themes.ts';
 export const slug = 'sql';
 export const label = 'SQL';
 /** Language-neutral: these are names, not prose. */
-export const tagline = 'SQLite, requêtes, pièges';
+export const tagline = 'SELECT, JOIN, NULL';
 
 /**
  * The engine the sandbox boots. `load()` is a dynamic import: the runner and
  * the assets it downloads are only touched when the user enters the track.
  */
+/** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
+export const editorLanguage = 'sql';
+export const sandboxStarter = 'select 1;\n';
+
 export const runtime: TrackRuntime = {
 	id: 'sql',
 	label: 'SQLite 3',
@@ -52,8 +56,8 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		runtime,
-		editorLanguage: 'sql',
-		sandboxStarter: 'select 1;\n',
+		editorLanguage,
+		sandboxStarter,
 		lang: locale,
 		blurb: localized(blurb, locale),
 		themes,
