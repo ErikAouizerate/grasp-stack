@@ -18,13 +18,18 @@ import * as errors from './errors.ts';
 import * as middleware from './middleware.ts';
 import * as request from './request.ts';
 import * as routing from './routing.ts';
+// `static` is a keyword: the module is imported under its file name.
+import * as staticFiles from './static.ts';
+import * as testing from './testing.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
 	body: body,
 	errors: errors,
 	middleware: middleware,
 	request: request,
-	routing: routing
+	routing: routing,
+	static: staticFiles,
+	testing: testing
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
