@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return Counter(words).most_common(3)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un classement par fréquence, tronqué à trois, rendu sous la forme de couples.',
+				en: 'A frequency ranking, cut to three, handed back as pairs.'
+			},
+			{
+				fr: 'Un `Counter` construit sur la liste, puis `most_common` avec le nombre demandé.',
+				en: 'A `Counter` built on the list, then `most_common` with the requested number.'
+			}
 		],
 		why: {
 			fr: "`most_common(3)` trie par compte décroissant ; l'ordre à égalité n'est pas garanti.",
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'g = defaultdict(list)\nfor k, v in rows:\n    g[k].append(v)\nreturn dict(g)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque clé reçoit une liste qui doit déjà exister au premier passage.',
+				en: 'Each key gets a list that must already exist on the first pass.'
+			},
+			{
+				fr: '`defaultdict` avec une `list` en fabrique, et un `dict` à la sortie.',
+				en: '`defaultdict` with a `list` factory, and a `dict` on the way out.'
+			}
 		],
 		why: {
 			fr: "`defaultdict(list)` crée la liste à la lecture ; `dict(g)` rend l'objet imprimable et neutre.",
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'return list(deque(xs, maxlen=n))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Quand n dépasse la longueur, tout ressort : ni erreur, ni remplissage.',
+				en: 'When n exceeds the length, everything comes out: no error, no padding.'
+			},
+			{
+				fr: '`deque` avec `maxlen`, puis `list` pour la sortie demandée.',
+				en: '`deque` with `maxlen`, then `list` for the requested output.'
+			}
 		],
 		why: {
 			fr: "`deque(maxlen=n)` garde automatiquement les n derniers éléments de n'importe quel itérable.",
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: 'return sorted((Counter(a) - Counter(b)).elements())',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque exemplaire de b retire un exemplaire de a, sans descendre sous zéro.',
+				en: 'Each copy in b removes one from a, never going below zero.'
+			},
+			{
+				fr: '`Counter` se soustrait par `-`, `elements` redonne les exemplaires, `sorted` range.',
+				en: '`Counter` subtracts with `-`, `elements` gives the copies back, `sorted` orders.'
+			}
 		],
 		why: {
 			fr: '`-` sur les Counter soustrait les comptes et jette les non-positifs ; `subtract` les garde.',
@@ -103,8 +127,14 @@ export const drills = [
 		],
 		solution: 'return Counter(a) == Counter(b)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Même longueur et mêmes lettres, chacune au bon nombre d'exemplaires.",
+				en: 'Same length and the same letters, each in the right number of copies.'
+			},
+			{
+				fr: 'Deux `Counter` comparés par `==` suffisent, sans trier les lettres.',
+				en: 'Two `Counter` objects compared with `==` are enough, with no letter sorting.'
+			}
 		],
 		why: {
 			fr: 'Un Counter est un multi-ensemble : `==` compare les comptes, pas les positions.',
@@ -125,8 +155,14 @@ export const drills = [
 		],
 		solution: 'return Counter(text).most_common(1)[0][0]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le résultat voulu est un caractère, pas le couple que te rend le comptage.',
+				en: 'The wanted result is a character, not the pair the counting hands back.'
+			},
+			{
+				fr: "`Counter` puis `most_common` avec `1`, et l'indexation jusqu'au caractère.",
+				en: '`Counter` then `most_common` with `1`, and indexing down to the character.'
+			}
 		],
 		why: {
 			fr: '`most_common(1)` renvoie un couple, `[0][0]` extrait le caractère.',

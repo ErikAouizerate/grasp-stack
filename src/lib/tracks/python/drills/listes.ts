@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return [a + b for a, b in zip(xs, xs[1:])]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une liste d'un seul élément ne donne aucune paire : la sortie doit rester vide.",
+				en: 'A one-element list yields no pair: the output must stay empty.'
+			},
+			{
+				fr: "`zip` sur la liste et sur la même liste décalée d'un cran.",
+				en: '`zip` over the list and over the same list shifted by one.'
+			}
 		],
 		why: {
 			fr: '`zip(xs, xs[1:])` fabrique les paires voisines sans index, et la liste vide reste vide.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'return [xs[i:i + n] for i in range(0, len(xs), n)]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le dernier bloc peut être incomplet : ni complété, ni jeté.',
+				en: 'The last block may be incomplete: neither padded nor dropped.'
+			},
+			{
+				fr: '`range` avec trois arguments, et un slice pour chaque bloc.',
+				en: '`range` with three arguments, and a slice for each block.'
+			}
 		],
 		why: {
 			fr: '`range` avec un pas de n donne les débuts de blocs ; le slicing gère la fin courte.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'return list(dict.fromkeys(xs))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La première apparition de chaque valeur fixe sa place : la sortie suit cet ordre-là.',
+				en: 'The first appearance of each value fixes its place: the output follows that order.'
+			},
+			{
+				fr: "Les clés d'un `dict` sont uniques : `dict.fromkeys`, puis `list`.",
+				en: "A `dict`'s keys are unique: `dict.fromkeys`, then `list`."
+			}
 		],
 		why: {
 			fr: "`dict.fromkeys` déduplique en conservant l'ordre ; `set` le perd.",
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: 'return [x for row in rows for x in row]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux niveaux en entrée, un seul en sortie : chaque ligne est parcourue, pas gardée.',
+				en: 'Two levels in, a single one out: each row is walked, not kept.'
+			},
+			{
+				fr: "Une compréhension avec deux `for`, le second à l'intérieur du premier.",
+				en: 'A comprehension with two `for` clauses, the second inside the first.'
+			}
 		],
 		why: {
 			fr: 'Deux `for` dans une compréhension équivalent à deux boucles imbriquées.',
@@ -103,8 +127,14 @@ export const drills = [
 		],
 		solution: 'return sorted(d.items(), key=lambda kv: (-kv[1], kv[0]))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux critères de sens contraire : un `reverse` global inverserait aussi le second.',
+				en: 'Two criteria of opposite direction: a global `reverse` would flip the second one too.'
+			},
+			{
+				fr: '`sorted` sur `items`, avec une `key` qui rend un tuple de deux termes.',
+				en: '`sorted` over `items`, with a `key` returning a two-term tuple.'
+			}
 		],
 		why: {
 			fr: "La clé est un tuple : on négative la valeur pour l'ordre décroissant, la clé reste croissante.",
@@ -123,8 +153,14 @@ export const drills = [
 		],
 		solution: 'return [list(row) for row in zip(*rows)]',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Chaque ligne d'entrée devient une colonne de sortie : le résultat reste une liste de listes.",
+				en: 'Each input row becomes an output column: the result stays a list of lists.'
+			},
+			{
+				fr: "`zip` précédé d'une étoile sur les lignes, puis `list` sur chaque tuple.",
+				en: '`zip` with a star on the rows, then `list` on each tuple.'
+			}
 		],
 		why: {
 			fr: '`zip(*rows)` dépaquette les lignes en colonnes ; `list` matérialise chaque tuple.',

@@ -12,8 +12,14 @@ export const drills = [
 		],
 		solution: 'return n % 2 == 0',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le corps tient en une comparaison : le nombre n'est pas la réponse, le booléen l'est.",
+				en: 'The body is one comparison: the number is not the answer, the boolean is.'
+			},
+			{
+				fr: "L'opérateur `%` te donne le reste de la division par `2`.",
+				en: 'The `%` operator gives you the remainder of the division by `2`.'
+			}
 		],
 		why: {
 			fr: '`%` donne le reste : on le compare à 0, on ne teste pas le reste lui-même.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'return max(lo, min(x, hi))',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux bornes à faire respecter et une seule valeur en sortie : ramène le haut, puis le bas.',
+				en: 'Two bounds to respect and one value out: bring the top down first, then the bottom up.'
+			},
+			{
+				fr: 'Deux fonctions natives imbriquées suffisent, sans `if` : `min` et `max`.',
+				en: 'Two nested builtins do it without an `if`: `min` and `max`.'
+			}
 		],
 		why: {
 			fr: '`min` puis `max` borne les deux côtés en une seule expression.',
@@ -53,8 +65,14 @@ export const drills = [
 		],
 		solution: 'return lo <= x <= hi',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les bornes elles-mêmes doivent passer : `in_range(10, 0, 10)` doit rendre `True`.',
+				en: 'The bounds themselves must pass: `in_range(10, 0, 10)` must return `True`.'
+			},
+			{
+				fr: 'Une comparaison chaînée sur `x`, entre `lo` et `hi`, en une expression.',
+				en: 'A chained comparison on `x`, between `lo` and `hi`, as one expression.'
+			}
 		],
 		why: {
 			fr: 'Python chaîne les comparaisons : pas besoin de `and`, et la borne haute est incluse.',
@@ -75,8 +93,14 @@ export const drills = [
 		],
 		solution: 'return round(100 * part / total, 1)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le résultat est un pourcentage, pas un ratio : l'échelle se pose avant l'arrondi.",
+				en: 'The result is a percentage, not a ratio: the scale is set before rounding.'
+			},
+			{
+				fr: '`round` prend un second argument pour le nombre de décimales voulu.',
+				en: '`round` takes a second argument for the number of decimals you want.'
+			}
 		],
 		why: {
 			fr: "On multiplie AVANT de diviser, sinon on arrondit un ratio au lieu d'un pourcentage.",
@@ -97,8 +121,14 @@ export const drills = [
 		],
 		solution: 'return abs(a - b)',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "L'ordre des deux arguments ne change rien : l'écart est toujours positif.",
+				en: 'The order of the two arguments changes nothing: the gap is always positive.'
+			},
+			{
+				fr: "Une fonction intégrée, `abs`, s'applique sans importer `math`.",
+				en: 'A single builtin, `abs`, applies with no `math` import.'
+			}
 		],
 		why: {
 			fr: "`abs` est une fonction intégrée ; `math.abs` n'existe pas.",

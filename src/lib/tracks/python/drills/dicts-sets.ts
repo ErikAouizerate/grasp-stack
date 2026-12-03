@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return {**defaults, **overrides}',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les clés propres à chaque source survivent, celles de la seconde écrasent les mêmes clés.',
+				en: 'The keys of each source survive, those of the second overwrite the shared ones.'
+			},
+			{
+				fr: 'Le dépaquetage `**`, appliqué deux fois dans un même littéral de dict.',
+				en: 'The `**` unpacking, applied twice inside one dict literal.'
+			}
 		],
 		why: {
 			fr: 'Le dépaquetage `**` crée un nouveau dict, sans muter les entrées.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'return {v: k for k, v in d.items()}',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Les valeurs deviennent les clés : le sens de lecture du dict s'inverse complètement.",
+				en: 'Values become the keys: the dict now reads in the opposite direction.'
+			},
+			{
+				fr: "Une compréhension de dict plutôt qu'une boucle, et `items` pour les couples.",
+				en: 'A dict comprehension rather than a loop, and `items` for the pairs.'
+			}
 		],
 		why: {
 			fr: 'Un dict comprehension peut inverser clés et valeurs ; `items()` est indispensable.',
@@ -56,8 +68,14 @@ export const drills = [
 		],
 		solution: 'return d[key] if key in d else default',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une valeur `0` ou `""` est une vraie réponse : ne la confonds pas avec une clé absente.',
+				en: 'A value of `0` or `""` is a real answer: do not mistake it for a missing key.'
+			},
+			{
+				fr: "`in` teste la présence, l'accès par crochets lit la valeur.",
+				en: '`in` tests presence, the bracket access reads the value.'
+			}
 		],
 		why: {
 			fr: '`d.get(key) or default` remplacerait aussi les valeurs falsy : tester la présence, pas la vérité.',
@@ -78,8 +96,14 @@ export const drills = [
 		],
 		solution: 'return sorted(a.keys() & b.keys())',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Le résultat doit être ordonné, et une clé absente d'un des deux dicts est écartée.",
+				en: 'The result must be ordered, and a key missing from either dict is left out.'
+			},
+			{
+				fr: 'Les vues `keys` se croisent avec `&`, puis `sorted` range le tout.',
+				en: 'The `keys` views intersect with `&`, then `sorted` orders the whole thing.'
+			}
 		],
 		why: {
 			fr: "Les vues `keys()` sont ensemblistes : `&` fait l'intersection sans boucle.",
@@ -100,8 +124,14 @@ export const drills = [
 		],
 		solution: 'return a ^ b',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les éléments présents des deux côtés sont à écarter, pas à garder.',
+				en: 'Items present on both sides must be dropped, not kept.'
+			},
+			{
+				fr: 'Un opérateur unique, `^`, appliqué directement aux deux sets.',
+				en: 'One operator alone, `^`, applied straight to the two sets.'
+			}
 		],
 		why: {
 			fr: '`^` est la différence symétrique : union moins intersection.',
@@ -122,8 +152,14 @@ export const drills = [
 		],
 		solution: 'out = {}\nfor k in keys:\n    out[k] = out.get(k, 0) + 1\nreturn out',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: "Une clé vue pour la première fois n'a pas encore de compte : la boucle part de zéro.",
+				en: 'A key seen for the first time has no count yet: the loop starts from zero.'
+			},
+			{
+				fr: 'Un dict vide rempli dans une boucle, avec `get` et une valeur de repli.',
+				en: 'An empty dict filled in a loop, with `get` and a fallback value.'
+			}
 		],
 		why: {
 			fr: '`out.get(k, 0)` fournit la valeur de départ sans créer de clé inutile.',
