@@ -2,29 +2,41 @@
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
 	import python from 'highlight.js/lib/languages/python';
+	import sql from 'highlight.js/lib/languages/sql';
 
-	// Registered once per module, not per instance: `registerLanguage` mutates a
-	// global registry, and a second registration is pure waste.
+	// One grammar per track, registered once per module: `registerLanguage`
+	// mutates a global registry, and this component is prerendered, so the
+	// grammar has to be there synchronously (a lazy import would highlight on
+	// hydration only). A grammar is ~4 kB gzipped.
 	hljs.registerLanguage('python', python);
+	hljs.registerLanguage('sql', sql);
 
 	let {
 		value = $bindable(''),
-		language = 'python',
+		language,
 		label = 'Code'
-	}: { value?: string; language?: string; label?: string } = $props();
+	}: { value?: string; language: string; label?: string } = $props();
 
 	let area = $state<HTMLTextAreaElement | null>(null);
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
 	/** A track whose grammar is not registered still gets a plain editor. */
-	const grammar = $derived(hljs.getLanguage(language) ? language : 'plaintext');
+	const grammar = $derived(hljs.getLanguage(language) ? language : null);
 
 	// A textarea shows the empty line after a trailing newline, a <pre> does
 	// not: paint one extra character so both have the same height, and the
 	// line numbers stay aligned.
 	const painted = $derived(value === '' ? ' ' : value + (value.endsWith('\n') ? ' ' : ''));
-	const html = $derived(hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value);
+	/** highlight.js output is HTML: the fallback has to escape as carefully. */
+	const escapeHtml = (text: string): string =>
+		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+	const html = $derived(
+		grammar
+			? hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
+			: escapeHtml(painted)
+	);
 	const lines = $derived(value.split('\n').length);
 	const numbers = $derived(Array.from({ length: lines }, (_, index) => index + 1));
 	// Tall enough for the code, clamped so a pasted file does not push the

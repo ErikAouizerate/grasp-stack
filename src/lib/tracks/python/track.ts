@@ -39,6 +39,10 @@ export const blurb: Record<Locale, string> = {
 	en: 'Structures, traps, stdlib, NumPy and pandas: the foundation you lose when you stop reading your code.'
 };
 
+/** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
+export const editorLanguage = 'python';
+export const sandboxStarter = 'print("bonjour")\n';
+
 const cache = new Map<Locale, Track>();
 
 export function buildTrack(lang: unknown = defaultLocale): Track {
@@ -52,6 +56,8 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		runtime,
+		editorLanguage,
+		sandboxStarter,
 		lang: locale,
 		blurb: localized(blurb, locale),
 		themes,

@@ -9,7 +9,7 @@
  * translation fails the build instead of rendering `undefined`.
  */
 import type { DrillSeed, Example, Level, Localized } from '../../../types.ts';
-import { assertLocalized } from '../localized.ts';
+import { assertBilingual, assertLocalized } from '../localized.ts';
 
 const label = (value: Localized) => (typeof value === 'string' ? value : value.fr);
 
@@ -33,8 +33,10 @@ export function d(
 	solution?: string
 ): DrillSeed {
 	const where = `drill "${label(title).slice(0, 40)}"`;
+	// A title may be a name shared by both locales (`Palindrome`); the prompt
+	// and the why are sentences.
 	assertLocalized(title, `${where} (title)`);
-	assertLocalized(prompt, `${where} (prompt)`);
-	assertLocalized(why, `${where} (why)`);
+	assertBilingual(prompt, `${where} (prompt)`);
+	assertBilingual(why, `${where} (why)`);
 	return { level, title, signature, prompt, examples, answer, decoys, why, solution };
 }
