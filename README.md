@@ -134,15 +134,15 @@ from the track registry. To add a language:
 
 2. **Export the same surface from `buildTrack(lang)`** — it is the contract the pages rely on:
 
-   | Key                                                                                           | Used by                                   |
-   | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
-   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox |
+   | Key                                                                                           | Used by                                    |
+   | --------------------------------------------------------------------------------------------- | ------------------------------------------ |
+   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox  |
    | `editorLanguage`, `sandboxStarter`                                                            | the sandbox editor: grammar + initial code |
-   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter      |
-   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                       |
-   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                            |
-   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                           |
-   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                           |
+   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter       |
+   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                        |
+   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                             |
+   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                            |
+   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                            |
 
    `python/track.ts` builds it, and the `Track` type in `src/lib/types.ts` is the contract
    `svelte-check` enforces.
@@ -261,8 +261,20 @@ What you get without writing anything else:
 - **Out of the build**: assets are served from `PUBLIC_RUNTIME_BASE_URL`, deleted from `build/` by
   `scripts/prune-runtime.mjs` unless you ask for `build:full`.
 
-`scripts/fetch-runtime.mjs` is the Python one (pinned version, sha256, `manifest.json` with the file
-sizes the progress bar needs). A second interpreter adds its own download list, in the same shape.
+`scripts/fetch-runtime.mjs` fetches everything the guest may ask for, from two kinds of descriptor, so
+a second interpreter never edits it:
+
+```
+src/lib/runtime/assets.json            the host: the kernel, the Alpine image, the apk index (sha256)
+src/lib/tracks/<track>/runner/packages.json
+                                       the .apk files that track installs (sha256)
+```
+
+The script downloads what is missing or wrong (pinned by version **and** sha256), writes
+`runtime/manifest.json` — the version the browser keys its cache on, and the size of every file the
+progress bar needs — and prints what each track transfers on a first visit. The manifest is shared by
+every track; a runtime reports the sum of its own file list (`totalBytes` in `lib/runtime/base.ts`),
+so entering SQLite first counts ~10 MB, not the union.
 
 ## Sandbox (real Python)
 
@@ -301,6 +313,28 @@ Limits to know about:
 - **Standard library only**: the numpy and pandas themes stay token-only on `/python/drills/`.
 - **15 s per run**: a hanging program is killed (SIGKILL) and the sandbox stays usable.
 - The guest runs as root in `/tmp/drills`; changing it would only add friction.
+
+## Sandbox (real SQLite)
+
+`/sql/sandbox/` boots the same Linux guest, installs the `sqlite` package (1.1 MB, its `readline`
+dependency included) and runs the real `sqlite3` command-line tool: the engine production uses, not
+a parser that imitates one.
+
+- **Free run**: the editor's script goes to `sqlite3 -batch :memory:` with `.headers on` and
+  `.mode box` prepended, so `select 1;` prints a table. A script that sets its own `.mode` still
+  wins — dot commands run in order.
+- **Drills**: a drill is a whole script — `signature` declares the tables and their rows, the tokens
+  rebuild the query. Each example is one `sqlite3` run against a **fresh in-memory database**
+  (`signature`, then the candidate's script, then the example's `setup`), so a drill that writes
+  never leaks its state into the next case. `NULL` prints as `NULL` (`.nullvalue`) so it stays
+  distinguishable from an empty string.
+- **Grading happens in the page**, not in the guest: the SQLite CLI emits no JSON. Rows are compared
+  after trimming trailing spaces; `error: <message>` means the script must fail, `-- <note>` means
+  "look, no verdict". The `RuntimeModule` contract is unchanged — `runDrill(source, examples)` still
+  returns the same `DrillReport`.
+- **~10 MB on first use**, 15 s per run, same browser requirement (JSPI) and same cache.
+- `PRAGMA foreign_keys` is per connection and off by default: the sandbox enables nothing, so a
+  drill that relies on it says so.
 
 ## Deploy
 
