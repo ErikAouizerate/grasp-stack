@@ -196,13 +196,13 @@ export const questions = [
 		["'OK'", 'Un `TypeError`', 'undefined', "'ok'"],
 		0,
 		{
-			fr: 'La valeur **est** déjà une chaîne : le cast lève seulement l’incertitude du compilateur.',
-			en: 'The value **is** already a string: the cast only lifts the compiler’s doubt.'
+			fr: 'La valeur est déjà une chaîne : le cast lève seulement l’incertitude du compilateur.',
+			en: 'The value already is a string: the cast only lifts the compiler’s doubt.'
 		},
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Que devient `const fn = (x: number): number => x * 2` une fois les types effacés ?',
 			en: 'What is left of `const fn = (x: number): number => x * 2` once the types are erased?'

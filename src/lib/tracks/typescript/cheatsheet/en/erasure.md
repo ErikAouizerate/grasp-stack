@@ -100,7 +100,8 @@ console.log(Tone[1]); // 'High'
 
 A numeric `enum` emits an object with the reverse mapping. A string `enum` emits
 the forward direction only (`Tone.Low === 'Low'`), with no reverse index. A
-`const enum` needs a full compilation and is refused by modern node.
+`const enum` is not inlined by per-file erasure: transform mode emits an
+ordinary enum, strip mode refuses the syntax like any other `enum`.
 
 A `namespace` survives too: it becomes a self-calling function that puts its
 exports on an object.
@@ -109,7 +110,7 @@ exports on an object.
 
 | Mode | What it accepts | Where |
 |---|---|---|
-| strip | erasable syntax only | node by default on `.ts`, esbuild |
+| strip | erasable syntax only | node by default on `.ts`, `ts-blank-space` |
 | transform | `enum`, `namespace`, parameter properties | `tsc`, `--experimental-transform-types` |
 | no emit | types checked, then erased | `tsc --noEmit` + a bundler |
 

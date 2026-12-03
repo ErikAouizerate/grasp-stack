@@ -63,11 +63,11 @@ export const questions = [
 			fr: 'Type de retour inféré de `function f(flag: boolean) { return flag ? 1 : \'one\' }` ?',
 			en: 'Inferred return type of `function f(flag: boolean) { return flag ? 1 : \'one\' }`?'
 		},
-		['1 | \'one\'', 'number | string', 'any', 'boolean'],
+		['number | string', "1 | 'one'", 'any', 'boolean'],
 		0,
 		{
-			fr: 'Le compilateur garde le littéral de chaque branche et réunit les deux : `1 | \'one\'`.',
-			en: 'The compiler keeps each branch’s literal and unions them: `1 | \'one\'`.'
+			fr: 'En position de retour, les littéraux sont élargis : `1 | \'one\'` demande une annotation ou un `as const`.',
+			en: 'In return position, literals widen: `1 | \'one\'` needs an annotation or an `as const`.'
 		},
 		{ mono: true }
 	),
@@ -136,7 +136,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Une fonction sans type de retour écrit : d’où vient son type de retour ?',
 			en: 'A function with no written return type: where does its return type come from?'

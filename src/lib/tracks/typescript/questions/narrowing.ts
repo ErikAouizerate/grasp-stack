@@ -94,26 +94,22 @@ export const questions = [
 	q(
 		'facile',
 		{
-			fr: '`function f(value: string | number) { if (value) return value.trim() }` — quelle valeur passe le test sans être une chaîne non vide ?',
-			en: '`function f(value: string | number) { if (value) return value.trim() }` — which value passes the test without being a non-empty string?'
+			fr: '`function f(value?: string) { if (value) return value.length; return 0 }` — que vaut `f(\'\')` ?',
+			en: '`function f(value?: string) { if (value) return value.length; return 0 }` — what is `f(\'\')`?'
 		},
-		[
-			{ fr: 'Aucune : `0` et `\'\'` sont falsy, donc écartés.', en: 'None: `0` and `\'\'` are falsy, so they are excluded.' },
-			{ fr: '`0`, qui reste un nombre.', en: '`0`, which stays a number.' },
-			{ fr: '`null`, qui est truthy.', en: '`null`, which is truthy.' },
-			{ fr: '`NaN`, qui est truthy.', en: '`NaN`, which is truthy.' }
-		],
+		['0', 'undefined', 'NaN', 'Une erreur'],
 		0,
 		{
-			fr: 'Un test de vérité écarte tout le falsy : le compilateur rétrécit à `string` en excluant `0`, `\'\'` et `NaN`.',
-			en: 'A truthiness test excludes all falsy values: the compiler narrows to `string`, dropping `0`, `\'\'` and `NaN`.'
-		}
+			fr: 'La chaîne vide est falsy : le test l’écarte comme une absence, et le retour de secours décide.',
+			en: 'The empty string is falsy: the test drops it like an absence, and the fallback return decides.'
+		},
+		{ mono: true }
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
-			fr: 'Pourquoi `let name: string | null; xs.forEach(() => name.length)` est-il refusé ?',
-			en: 'Why is `let name: string | null; xs.forEach(() => name.length)` rejected?'
+			fr: '`let name: string | null = \'ada\'; if (name !== null) xs.forEach(() => name.length);` — pourquoi le corps du callback est-il refusé ?',
+			en: '`let name: string | null = \'ada\'; if (name !== null) xs.forEach(() => name.length);` — why is the callback body rejected?'
 		},
 		[
 			{ fr: 'Le rétrécissement ne survit pas à un callback qui peut partir plus tard.', en: 'Narrowing does not survive a callback that may run later.' },
@@ -173,8 +169,8 @@ export const questions = [
 		],
 		0,
 		{
-			fr: '`in` teste la présence réelle de la clé, héritage exclu : les membres sans la propriété sont écartés.',
-			en: '`in` tests the key’s presence, inherited ones excluded: members without it are dropped.'
+			fr: 'Le compilateur rétrécit sur les propriétés déclarées ; à l’exécution, `in` remonte toute la chaîne de prototypes.',
+			en: 'The compiler narrows on declared properties; at runtime, `in` walks the whole prototype chain.'
 		}
 	),
 	q(

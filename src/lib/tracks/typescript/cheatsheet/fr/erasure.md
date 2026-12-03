@@ -101,8 +101,9 @@ console.log(Tone[1]); // 'High'
 ```
 
 Un `enum` numérique émet un objet avec le mapping inverse. Un `enum` de chaînes
-n'émet que l'aller (`Tone.Low === 'Low'`), sans index inverse. `const enum`
-demande, lui, une compilation complète : les node modernes refusent.
+n'émet que l'aller (`Tone.Low === 'Low'`), sans index inverse. Un `const enum`
+n'est pas inliné par un effacement fichier par fichier : le mode transform émet
+un enum ordinaire, le mode strip refuse la syntaxe comme pour tout `enum`.
 
 Un `namespace` survit aussi : il devient une fonction auto-appelée qui pose ses
 exports sur un objet.
@@ -111,7 +112,7 @@ exports sur un objet.
 
 | Mode | Ce qu'il accepte | Où |
 |---|---|---|
-| strip | syntaxe effaçable seulement | node par défaut sur `.ts`, esbuild |
+| strip | syntaxe effaçable seulement | node par défaut sur `.ts`, `ts-blank-space` |
 | transform | `enum`, `namespace`, propriétés de paramètre | `tsc`, `--experimental-transform-types` |
 | sans compilation | types contrôlés puis effacés | `tsc --noEmit` + bundler |
 

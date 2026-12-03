@@ -75,8 +75,8 @@ export const questions = [
 		],
 		0,
 		{
-			fr: 'Un effacement par fichier ne peut pas inliner un `const enum` importé : node refuse la syntaxe.',
-			en: 'Per-file erasure cannot inline an imported `const enum`: node refuses the syntax.'
+			fr: 'Inliner chaque usage demande une compilation qui voit tous les fichiers, pas un effacement fichier par fichier.',
+			en: 'Inlining every use needs a compilation that sees every file, not a file-by-file erasure.'
 		}
 	),
 	q(

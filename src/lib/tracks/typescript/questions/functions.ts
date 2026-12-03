@@ -108,8 +108,8 @@ export const questions = [
 	q(
 		'difficile',
 		{
-			fr: 'Avec `strictFunctionTypes`, pourquoi une méthode de classe accepte-t-elle un paramètre plus large que la fonction fléchée équivalente l’interdit-elle ?',
-			en: 'With `strictFunctionTypes`, why does a class method accept a wider parameter where the equivalent arrow function forbids it?'
+			fr: 'Avec `strictFunctionTypes`, pourquoi une méthode peut-elle prendre un paramètre plus large, là où la fonction fléchée équivalente est refusée ?',
+			en: 'With `strictFunctionTypes`, why can a method take a wider parameter where the equivalent arrow function is rejected?'
 		},
 		[
 			{ fr: 'Les paramètres de méthode restent bivariants, les fonctions sont contravarinats.', en: 'Method parameters stay bivariant, functions are contravariant.' },
@@ -142,7 +142,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
 			fr: 'Avec `strictFunctionTypes`, `const f: (n: number) => void = (n: number | string) => {}` compile-t-il ?',
 			en: 'With `strictFunctionTypes`, does `const f: (n: number) => void = (n: number | string) => {}` compile?'
@@ -178,7 +178,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`function f(x?: number)` appelé avec `f()` : que vaut `x` dans le corps ?',
 			en: '`function f(x?: number)` called as `f()`: what is `x` inside the body?'

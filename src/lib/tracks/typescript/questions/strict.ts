@@ -174,7 +174,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`config.retries ??= 3;` — que fait cette ligne ?',
 			en: '`config.retries ??= 3;` — what does that line do?'
@@ -192,7 +192,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
 			fr: '`const data: unknown = JSON.parse(raw); data.name` : que dit le compilateur ?',
 			en: '`const data: unknown = JSON.parse(raw); data.name`: what does the compiler say?'

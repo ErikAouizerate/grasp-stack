@@ -97,9 +97,10 @@ expected. The `push` that follows writes a number into `xs`, declared
 `string[]`. Nothing was copied: `ys` and `xs` are the same array, and
 `xs[0].toUpperCase()` would throw on that element.
 
-`readonly string[]` has no such hole: the assignment is rejected, because no
-method can write into the array. That is one more reason to pass `readonly T[]`
-to a parameter that modifies nothing.
+`readonly string[]` closes the hole differently: the type stays covariant, but
+it exposes no write method, so the `push` that would dirty the original array
+does not compile. That is one more reason to pass `readonly T[]` to a parameter
+that modifies nothing.
 
 ## `<const T>` keeps literals
 

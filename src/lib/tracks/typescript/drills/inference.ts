@@ -60,7 +60,7 @@ export const drills = [
 	d({
 		level: 'moyen',
 		title: { fr: 'Lecture seule décorative', en: 'Decorative read-only' },
-		signature: 'function frozen(): readonly number[] {',
+		signature: 'function frozen(): readonly [1, 2, 3] {',
 		prompt: {
 			fr: 'Rends le tableau `[1, 2, 3]` avec le type le plus étroit possible.',
 			en: 'Return the `[1, 2, 3]` array with the narrowest possible type.'

@@ -74,7 +74,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
 			fr: 'Avec `useDefineForClassFields` (cible ES2022), que pose `class A { x: number }` sur une instance ?',
 			en: 'With `useDefineForClassFields` (ES2022 target), what does `class A { x: number }` put on an instance?'
@@ -182,7 +182,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`super.method()` dans une sous-classe : sur quoi porte l’appel ?',
 			en: '`super.method()` in a subclass: what does the call target?'

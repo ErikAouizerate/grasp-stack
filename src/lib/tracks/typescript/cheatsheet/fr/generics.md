@@ -98,9 +98,10 @@ l'union. Le `push` qui suit écrit un nombre dans `xs`, déclaré `string[]`. Ri
 n'a été copié : `ys` et `xs` sont le même tableau, et `xs[0].toUpperCase()`
 lèverait sur cet élément.
 
-`readonly string[]` n'a pas ce trou : l'affectation est refusée, parce
-qu'aucune méthode ne peut écrire dans le tableau. C'est une raison de plus de
-passer `readonly T[]` à un paramètre qui ne modifie rien.
+`readonly string[]` ferme le trou autrement : le type reste covariant, mais
+il n'expose aucune méthode d'écriture, donc le `push` qui salirait le tableau
+d'origine ne compile pas. C'est une raison de plus de passer `readonly T[]` à
+un paramètre qui ne modifie rien.
 
 ## `<const T>` garde les littéraux
 

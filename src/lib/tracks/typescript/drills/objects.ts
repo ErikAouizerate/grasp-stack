@@ -40,7 +40,10 @@ export const drills = [
 			en: 'Return an object keeping only the requested keys; a missing key is ignored.'
 		},
 		examples: [
-			['pick<Source, "id" | "name">({ id: 1, name: "ada" }, ["id", "name"])', '{"id":1,"name":"ada"}'],
+			[
+				'pick<Source, "id" | "name">({ id: 1, name: "ada" }, ["id", "name"])',
+				'{"id":1,"name":"ada"}'
+			],
 			['pick<Source, "name">({ id: 1 }, ["name"])', '{}']
 		],
 		solution: [
@@ -61,8 +64,8 @@ export const drills = [
 			}
 		],
 		why: {
-			fr: '`Pick` est un type : à l’exécution, c’est la boucle qui décide des clés réellement copiées. Sans clé copiée, `out` reste `{}`… et un `undefined` explicite disparaît au passage.',
-			en: '`Pick` is a type: at runtime the loop decides which keys are really copied. With no key copied, `out` stays `{}` — and an explicit `undefined` vanishes on the way.'
+			fr: '`Pick` est un type : à l’exécution, c’est la boucle et son test `in` qui décident des clés réellement copiées.',
+			en: '`Pick` is a type: at runtime, the loop and its `in` test decide which keys are really copied.'
 		}
 	}),
 	d({

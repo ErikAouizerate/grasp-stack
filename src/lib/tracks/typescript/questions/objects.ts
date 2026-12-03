@@ -106,7 +106,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un objet qui a tous les champs d’une interface satisfait-il l’interface ?',
 			en: 'Does an object with every field of an interface satisfy the interface?'
@@ -169,7 +169,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
 			fr: '`Partial<T>` sur un objet imbriqué : que devient le sous-objet ?',
 			en: '`Partial<T>` on a nested object: what happens to the sub-object?'

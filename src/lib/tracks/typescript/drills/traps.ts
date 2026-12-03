@@ -86,7 +86,7 @@ export const drills = [
 		}
 	}),
 	d({
-		level: 'moyen',
+		level: 'difficile',
 		title: { fr: 'Copie en surface', en: 'Shallow copy' },
 		signature: 'function clone<T extends object>(value: T): T {',
 		prompt: {

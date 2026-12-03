@@ -25,7 +25,7 @@ export const questions = [
 			{ fr: "Les clés entières croissantes, puis les autres : `['1', '2', 'b']`", en: "Integer keys ascending, then the rest: `['1', '2', 'b']`" },
 			{ fr: "L’ordre d’écriture : `['b', '2', '1']`", en: "The written order: `['b', '2', '1']`" },
 			{ fr: 'Un ordre aléatoire.', en: 'A random order.' },
-			{ fr: "Les clés triées comme du texte : `['1', '2', 'b']` par hasard", en: "Keys sorted as text: `['1', '2', 'b']` by accident" }
+			{ fr: 'Toujours l’ordre d’insertion, entiers compris.', en: 'Always insertion order, integers included.' }
 		],
 		0,
 		{
@@ -104,7 +104,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`Object.freeze(obj)` puis `obj.nested.value = 2` : que se passe-t-il ?',
 			en: '`Object.freeze(obj)` then `obj.nested.value = 2`: what happens?'
@@ -213,7 +213,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'difficile',
 		{
 			fr: '`\'toString\' in {}` vaut `true` : pourquoi ?',
 			en: '`\'toString\' in {}` is `true`: why?'

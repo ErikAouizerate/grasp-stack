@@ -86,7 +86,7 @@ export const drills = [
 		}
 	}),
 	d({
-		level: 'moyen',
+		level: 'difficile',
 		title: { fr: 'Grouper', en: 'Group by' },
 		signature:
 			'function groupBy<T, K extends string>(items: T[], key: (item: T) => K): Record<K, T[]> {',

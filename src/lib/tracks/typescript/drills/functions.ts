@@ -6,7 +6,7 @@ export const drills = [
 		title: { fr: 'Salutation', en: 'Greeting' },
 		signature: "function greet(name: string, greeting: string = 'hello'): string {",
 		prompt: {
-			fr: 'Rends « hello ada » ; sans second argument, le salutation par défaut sert.',
+			fr: 'Rends « hello ada » ; sans second argument, la salutation par défaut sert.',
 			en: 'Return “hello ada”; with no second argument, the default greeting is used.'
 		},
 		examples: [

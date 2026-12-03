@@ -86,8 +86,10 @@ function double(n: number) {
 A parameter has no value at its declaration: nothing to infer, hence `any`,
 rejected by `noImplicitAny` (part of `strict`). The return type, on the other
 hand, is inferred from the body: `function f(flag: boolean) { return flag ? 1 : 'one' }`
-gives `1 | 'one'`. Annotate the return of an exported function: the contract is
-pinned and a contradictory branch surfaces at its source.
+gives `number | string`, because literals widen in return position. To keep
+`1 | 'one'`, annotate the return or write `as const` on it. Annotate the return
+of an exported function: the contract is pinned and a contradictory branch
+surfaces at its source.
 
 ## The context types the callback
 

@@ -89,8 +89,10 @@ function double(n: number) {
 Un paramètre n'a pas de valeur à sa déclaration : rien à inférer, donc `any`,
 refusé par `noImplicitAny` (compris dans `strict`). Le type de retour, lui,
 s'infère du corps : `function f(flag: boolean) { return flag ? 1 : 'one' }` a
-pour type `1 | 'one'`. Annote le retour d'une fonction exportée : le contrat
-est figé et une branche contradictoire remonte à sa source.
+pour type `number | string`, car les littéraux sont élargis en position de
+retour. Pour garder `1 | 'one'`, il faut l'annoter ou écrire `as const` sur le
+retour. Annote le retour d'une fonction exportée : le contrat est figé et une
+branche contradictoire remonte à sa source.
 
 ## Le contexte type le callback
 

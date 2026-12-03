@@ -84,7 +84,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un paramètre de type `T` existe-t-il à l’exécution ?',
 			en: 'Does a type parameter `T` exist at runtime?'
