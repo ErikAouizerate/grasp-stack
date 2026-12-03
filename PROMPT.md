@@ -196,7 +196,7 @@ The sandbox runs a real interpreter, never a fake one. Decide with a measurement
 - The runtime reports the sum of **its own** files (`totalBytes`), never `manifest.total`.
 - `unkernel`'s SDK is MIT, the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep `THIRD-PARTY.md`.
 - A track declares its editor: `editorLanguage` (highlight.js grammar, registered in
-  `CodeEditor.svelte`) and `sandboxStarter`.
+  `src/lib/highlight.ts`) and `sandboxStarter`.
 - Modern browsers only (JSPI). The page checks support before downloading anything.
 
 ## 8. Plan, with gates

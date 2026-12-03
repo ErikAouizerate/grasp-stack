@@ -169,7 +169,7 @@ server, no proxy.
   `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
   in that track's `drills/helpers.ts`.
 - A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
-  `CodeEditor.svelte`) and `sandboxStarter` (the code the editor holds before a keystroke).
+  `src/lib/highlight.ts`) and `sandboxStarter` (the code the editor holds before a keystroke).
 - `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
   with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
   rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script
@@ -182,7 +182,9 @@ server, no proxy.
 Tailwind v4, utilities in markup, design tokens in `@theme` (`src/app.css`). `eslint-plugin-better-tailwindcss`
 is pointed at `src/app.css` and reports non-canonical classes (`max-w-[44rem]` → `max-w-176`): run
 `pnpm run lint:fix` rather than hand-editing. Two classes are ours and not Tailwind's — `prose` and
-the `.hljs-*` set — and the files that use them say so with a file-level disable.
+the `.hljs-*` set — and the files that use them say so with a file-level disable. The highlight.js
+theme lives in `src/app.css`, one palette per surface: a `pre` keeps the dark code background in
+both colour schemes, code on the page background (the drills' token chips) follows the scheme.
 
 ## Git and parallel sessions
 

@@ -1,19 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import hljs from 'highlight.js/lib/core';
-	import bash from 'highlight.js/lib/languages/bash';
-	import javascript from 'highlight.js/lib/languages/javascript';
-	import python from 'highlight.js/lib/languages/python';
-	import sql from 'highlight.js/lib/languages/sql';
-
-	// One grammar per track, registered once per module: `registerLanguage`
-	// mutates a global registry, and this component is prerendered, so the
-	// grammar has to be there synchronously (a lazy import would highlight on
-	// hydration only). A grammar is ~4 kB gzipped.
-	hljs.registerLanguage('bash', bash);
-	hljs.registerLanguage('javascript', javascript);
-	hljs.registerLanguage('python', python);
-	hljs.registerLanguage('sql', sql);
+	import { highlightCode } from '#lib/highlight.ts';
 
 	let {
 		value = $bindable(''),
@@ -25,22 +12,11 @@
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
-	/** A track whose grammar is not registered still gets a plain editor. */
-	const grammar = $derived(hljs.getLanguage(language) ? language : null);
-
 	// A textarea shows the empty line after a trailing newline, a <pre> does
 	// not: paint one extra character so both have the same height, and the
 	// line numbers stay aligned.
 	const painted = $derived(value === '' ? ' ' : value + (value.endsWith('\n') ? ' ' : ''));
-	/** highlight.js output is HTML: the fallback has to escape as carefully. */
-	const escapeHtml = (text: string): string =>
-		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
-	const html = $derived(
-		grammar
-			? hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
-			: escapeHtml(painted)
-	);
+	const html = $derived(highlightCode(painted, language));
 	const lines = $derived(value.split('\n').length);
 	const numbers = $derived(Array.from({ length: lines }, (_, index) => index + 1));
 	// Tall enough for the code, clamped so a pasted file does not push the
@@ -123,33 +99,5 @@
 	}
 	textarea::-webkit-scrollbar {
 		display: none;
-	}
-
-	/* highlight.js token colours on the dark code background: not expressible
-	   as utilities without a wall of arbitrary selectors. */
-	:global(.hljs-comment) {
-		color: #7f8799;
-		font-style: italic;
-	}
-	:global(.hljs-keyword) {
-		color: #ff7b72;
-	}
-	:global(.hljs-string) {
-		color: #a5d6ff;
-	}
-	:global(.hljs-number),
-	:global(.hljs-literal) {
-		color: #79c0ff;
-	}
-	:global(.hljs-built_in),
-	:global(.hljs-title.class_) {
-		color: #ffa657;
-	}
-	:global(.hljs-title),
-	:global(.hljs-meta) {
-		color: #d2a8ff;
-	}
-	:global(.hljs-variable) {
-		color: #ffa657;
 	}
 </style>

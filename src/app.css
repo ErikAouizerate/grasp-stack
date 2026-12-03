@@ -291,3 +291,63 @@
 		display: block;
 	}
 }
+
+/*
+ * highlight.js output. It emits class names, so its theme lives here rather than
+ * in utilities: `--hljs-*` carries the palette, one declaration per token type.
+ *
+ * Two surfaces. A `pre` keeps the dark `--code-bg` in both colour schemes, so it
+ * takes the bright palette; code that sits on the page background (the drills'
+ * token chips, their examples) needs dark ink instead, and `:root` re-declares
+ * it in light mode. The bright palette is the shared default for that reason.
+ */
+pre,
+:root {
+	--hljs-comment: #7f8799;
+	--hljs-keyword: #ff7b72;
+	--hljs-string: #a5d6ff;
+	--hljs-number: #79c0ff;
+	--hljs-built-in: #ffa657;
+	--hljs-title: #d2a8ff;
+	--hljs-variable: #ffa657;
+}
+
+@media (prefers-color-scheme: light) {
+	:root {
+		--hljs-comment: #6a737d;
+		--hljs-keyword: #b91c1c;
+		--hljs-string: #0b6f6a;
+		--hljs-number: #0b5cad;
+		--hljs-built-in: #b45309;
+		--hljs-title: #8250df;
+		--hljs-variable: #b45309;
+	}
+}
+
+@layer components {
+	.hljs-comment {
+		color: var(--hljs-comment);
+		font-style: italic;
+	}
+	.hljs-keyword {
+		color: var(--hljs-keyword);
+	}
+	.hljs-string {
+		color: var(--hljs-string);
+	}
+	.hljs-number,
+	.hljs-literal {
+		color: var(--hljs-number);
+	}
+	.hljs-built_in,
+	.hljs-title.class_ {
+		color: var(--hljs-built-in);
+	}
+	.hljs-title,
+	.hljs-meta {
+		color: var(--hljs-title);
+	}
+	.hljs-variable {
+		color: var(--hljs-variable);
+	}
+}
