@@ -154,6 +154,7 @@
 
 	<CodeEditor
 		bind:value={code}
+		language={track.editorLanguage}
 		label={m['sandbox.editorLabel']({ runtime: runtime.label }, { locale: lang })}
 	/>
 

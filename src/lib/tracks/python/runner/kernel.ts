@@ -15,6 +15,7 @@ import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
 	getManifest,
+	runtimeTotal,
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
@@ -85,7 +86,12 @@ export function boot(): Promise<{ version: string; prelude: string }> {
 
 async function run(): Promise<{ version: string; prelude: string }> {
 	const manifest = await getManifest();
-	report({ stage: 'download', loaded: 0, total: manifest.total, file: undefined });
+	report({
+		stage: 'download',
+		loaded: 0,
+		total: runtimeTotal(manifest, 'python'),
+		file: undefined
+	});
 
 	const sdk = (await import(
 		/* @vite-ignore */ versionedUrl(manifest, 'vendor/unkernel/web.mjs')

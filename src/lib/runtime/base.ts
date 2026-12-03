@@ -38,7 +38,17 @@ export type RuntimeManifest = {
 	/** Total bytes of the files this manifest lists. */
 	total: number;
 	files: Record<string, number>;
+	/**
+	 * First-visit bytes per interpreter, for the progress window: the assets live
+	 * in one directory shared by every track, and a track only downloads the
+	 * packages its own installer asks for.
+	 */
+	runtimes?: Record<string, { total: number }>;
 };
+
+/** The bytes one interpreter has to transfer on a first visit. */
+export const runtimeTotal = (manifest: RuntimeManifest, id: string): number =>
+	manifest.runtimes?.[id]?.total ?? manifest.total;
 
 let manifestPromise: Promise<RuntimeManifest> | null = null;
 

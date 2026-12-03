@@ -1,15 +1,22 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
-	import python from 'highlight.js/lib/languages/python';
+	import type { LanguageFn } from 'highlight.js';
 
-	// Registered once per module, not per instance: `registerLanguage` mutates a
-	// global registry, and a second registration is pure waste.
-	hljs.registerLanguage('python', python);
+	/**
+	 * The grammars a track can ask for, loaded on demand: a track declares its own
+	 * `editorLanguage`, and a page that never opens the sandbox never pays for the
+	 * grammar. Registering is once per module — `registerLanguage` mutates a
+	 * global registry, and a second registration is pure waste.
+	 */
+	const grammars: Record<string, () => Promise<{ default: LanguageFn }>> = {
+		python: () => import('highlight.js/lib/languages/python'),
+		bash: () => import('highlight.js/lib/languages/bash')
+	};
 
 	let {
 		value = $bindable(''),
-		language = 'python',
+		language = 'plaintext',
 		label = 'Code'
 	}: { value?: string; language?: string; label?: string } = $props();
 
@@ -17,14 +24,43 @@
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
-	/** A track whose grammar is not registered still gets a plain editor. */
-	const grammar = $derived(hljs.getLanguage(language) ? language : 'plaintext');
+	/** A track whose grammar is unknown still gets a plain editor. */
+	let grammar = $state('plaintext');
+	$effect(() => {
+		const name = language;
+		if (hljs.getLanguage(name)) {
+			grammar = name;
+			return;
+		}
+		const load = grammars[name];
+		if (!load) {
+			grammar = 'plaintext';
+			return;
+		}
+		let alive = true;
+		void load().then((module) => {
+			if (!alive) return;
+			hljs.registerLanguage(name, module.default);
+			grammar = name;
+		});
+		return () => {
+			alive = false;
+		};
+	});
+
+	/** `highlight.js` core has no plaintext grammar: escape by hand instead. */
+	const escapeHtml = (text: string) =>
+		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 	// A textarea shows the empty line after a trailing newline, a <pre> does
 	// not: paint one extra character so both have the same height, and the
 	// line numbers stay aligned.
 	const painted = $derived(value === '' ? ' ' : value + (value.endsWith('\n') ? ' ' : ''));
-	const html = $derived(hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value);
+	const html = $derived(
+		grammar === 'plaintext'
+			? escapeHtml(painted)
+			: hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
+	);
 	const lines = $derived(value.split('\n').length);
 	const numbers = $derived(Array.from({ length: lines }, (_, index) => index + 1));
 	// Tall enough for the code, clamped so a pasted file does not push the

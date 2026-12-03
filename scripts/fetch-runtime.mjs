@@ -55,7 +55,47 @@ const ALPINE_FILES = {
 	'gdbm-1.26-r0.apk': 'bad50eb26533e2f58e014fbcd3c1744f2fdb79954af6e3c188ccd059251c7790',
 	'python3-ndbm-3.14.10-r3.apk': '3c38ca3d623a6a4e32f81245d469c315ef63bfd4944d50b8f7abc00429273019',
 	'python3-pycache-pyc0-3.14.10-r2.apk':
-		'6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de'
+		'6c9c1ec8d5be14c19e333a33a09839fc397a814822868661e886eaa5d94398de',
+	// The bash track's toolchain: a real bash 5 (busybox ash has no `[[ ]]`,
+	// no arrays, no `${v//a/b}`), plus jq so its harness reads the same JSON
+	// protocol as Python's. readline and ncurses are already in the list above.
+	'bash-5.3.9-r1.apk': '95f4f976bdf2f4ca18ff41c32916eb6d7b12a0dae12504d55d04427460d6542f',
+	'jq-1.8.2-r0.apk': '1c146410d19ea643e81414352bc259ef9d2bf75d8c7208334614cca124a13f43',
+	'oniguruma-6.9.10-r0.apk': 'df2b17f23b16edb362db6cc4750c4e51afe91573616c2c123365b94fdec29036'
+};
+
+// What each interpreter's installer asks apk for. One shared directory, so a
+// package pinned for both is downloaded once; the manifest carries a total per
+// interpreter, which is what its progress window reports.
+const TRACK_PACKAGES = {
+	python: [
+		'APKINDEX.tar.gz.bin',
+		'libexpat-2.11.0-r0.apk',
+		'libbz2-1.0.8-r6.apk',
+		'libffi-3.8.2-r0.apk',
+		'xz-libs-5.8.4-r0.apk',
+		'libgcc-15.2.0-r5.apk',
+		'libstdc++-15.2.0-r5.apk',
+		'mpdecimal-4.0.1-r0.apk',
+		'ncurses-terminfo-base-6.6_p20260516-r0.apk',
+		'libncursesw-6.6_p20260516-r0.apk',
+		'libpanelw-6.6_p20260516-r0.apk',
+		'readline-8.3.3-r1.apk',
+		'sqlite-libs-3.53.4-r0.apk',
+		'python3-3.14.10-r2.apk',
+		'gdbm-1.26-r0.apk',
+		'python3-ndbm-3.14.10-r3.apk',
+		'python3-pycache-pyc0-3.14.10-r2.apk'
+	],
+	bash: [
+		'APKINDEX.tar.gz.bin',
+		'readline-8.3.3-r1.apk',
+		'libncursesw-6.6_p20260516-r0.apk',
+		'ncurses-terminfo-base-6.6_p20260516-r0.apk',
+		'bash-5.3.9-r1.apk',
+		'jq-1.8.2-r0.apk',
+		'oniguruma-6.9.10-r0.apk'
+	]
 };
 
 // The kernel is decompressed in the browser (DecompressionStream): 4.8 MB
@@ -94,11 +134,26 @@ async function writeManifest() {
 		);
 	}
 	const total = Object.values(files).reduce((sum, size) => sum + size, 0);
+
+	// A first visit downloads the kernel, the image and its own packages only.
+	const apkKey = (name) => `alpine/v3.24/main/aarch64/${name}`;
+	const releaseKeys = Object.keys(RELEASE_FILES);
+	const runtimes = Object.fromEntries(
+		Object.entries(TRACK_PACKAGES).map(([track, packages]) => [
+			track,
+			{
+				total: [...releaseKeys, ...packages.map(apkKey)].reduce(
+					(sum, key) => sum + (files[key] ?? 0),
+					0
+				)
+			}
+		])
+	);
 	await writeFile(
 		join(RUNTIME, 'manifest.json'),
-		`${JSON.stringify({ version: RUNTIME_VERSION, total, files }, null, '\t')}\n`
+		`${JSON.stringify({ version: RUNTIME_VERSION, total, files, runtimes }, null, '\t')}\n`
 	);
-	return { version: RUNTIME_VERSION, total, files };
+	return { version: RUNTIME_VERSION, total, files, runtimes };
 }
 
 async function sizeOf(path) {
