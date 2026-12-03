@@ -32,6 +32,9 @@ export function d(seed: DrillSeed): DrillSeed {
 	assertLocalized(seed.title, `${where} (title)`);
 	assertBilingual(seed.prompt, `${where} (prompt)`);
 	assertBilingual(seed.why, `${where} (why)`);
+	if (seed.hints.length !== HINTS) {
+		throw new Error(`${where}: ${seed.hints.length} hints, ${HINTS} expected`);
+	}
 	seed.hints.forEach((hint, index) => assertBilingual(hint, `${where} (hint ${index + 1})`));
 	return seed;
 }

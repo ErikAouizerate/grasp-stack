@@ -18,15 +18,8 @@
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const {
-		themes,
-		drills,
-		drillSource,
-		drillStarter,
-		runtime,
-		editorLanguage,
-		sandboxStarter
-	} = track;
+	const { themes, drills, drillSource, drillStarter, runtime, editorLanguage, sandboxStarter } =
+		track;
 
 	let drillId = $state('');
 	let code = $state(sandboxStarter);

@@ -30,7 +30,7 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	functions,
 	'this-binding': thisBinding,
 	classes,
-	'async': asyncModules,
+	async: asyncModules,
 	modules,
 	traps
 };

@@ -56,7 +56,7 @@ export const runtimeFiles = (packages: Record<string, string>): string[] => [
 	// track that installs nothing from `community` never fetches its index.
 	...apkRepositories(packages).flatMap((repo) =>
 		Object.keys(assets.alpine)
-			.filter((path) => path.startsWith(`${repoOf(path)}/`))
+			.filter((path) => path.startsWith(`${repo}/`))
 			.map((path) => `${assets.apkDir}/${path}`)
 	),
 	...Object.keys(packages).map(apkPath)

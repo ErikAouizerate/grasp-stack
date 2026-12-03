@@ -50,9 +50,7 @@ const missing = ['numpy', 'pandas'].filter((name) => {
 	}
 });
 for (const theme of missing) console.warn(`- ${theme} : paquet absent ici, thème ignoré`);
-const themes = asked
-	? [asked]
-	: all.filter((theme) => !missing.includes(theme));
+const themes = asked ? [asked] : all.filter((theme) => !missing.includes(theme));
 
 /**
  * The guest writes the fixtures to its working directory and the drills read
@@ -126,8 +124,8 @@ try {
 				: `\n${module.drills.length} drills ${theme} OK`
 		);
 	}
-	if (skipped.length && !asked) {
-		console.log(`\nignorés (paquets absents de la sandbox) : ${skipped.join(', ')}`);
+	if (missing.length && !asked) {
+		console.log(`\nignorés (paquet absent de cette machine) : ${missing.join(', ')}`);
 	}
 } finally {
 	rmSync(work, { recursive: true, force: true });

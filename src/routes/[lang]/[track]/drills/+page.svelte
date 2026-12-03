@@ -114,12 +114,10 @@
 					: m['drills.notReady']({}, { locale: lang });
 				return;
 			}
-			const run = await module.runDrill(
-				drillSource({ ...drill, solution: typed }),
-				drill.examples
-			);
+			const run = await module.runDrill(drillSource({ ...drill, solution: typed }), drill.examples);
 			report = run;
-			const failed = run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
+			const failed =
+				run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
 			result = failed ? 'wrong' : 'correct';
 		} catch (problem) {
 			const failure = asFailure(problem);
@@ -262,11 +260,7 @@
 				placeholder={m['drills.typedPlaceholder']({}, { locale: lang })}></textarea>
 
 			<div class="flex flex-wrap items-center gap-2.5">
-				<Button
-					variant="primary"
-					disabled={busy || !ready || typed.trim() === ''}
-					onclick={check}
-				>
+				<Button variant="primary" disabled={busy || !ready || typed.trim() === ''} onclick={check}>
 					{busy
 						? m['drills.checking']({}, { locale: lang })
 						: m['drills.validate']({}, { locale: lang })}
@@ -274,10 +268,7 @@
 				<Button onclick={reset}>{m['drills.clear']({}, { locale: lang })}</Button>
 				{#if revealed < drill.hints.length}
 					<Button variant="ghost" onclick={() => (revealed += 1)}>
-						{m['drills.hint'](
-							{ n: revealed + 1, total: drill.hints.length },
-							{ locale: lang }
-						)}
+						{m['drills.hint']({ n: revealed + 1, total: drill.hints.length }, { locale: lang })}
 					</Button>
 				{/if}
 				<Button variant="ghost" onclick={() => (result = 'revealed')}>
