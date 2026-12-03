@@ -12,14 +12,18 @@ import { getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
-import * as modules from './modules.ts';
-import * as eventLoop from './event-loop.ts';
 import * as asyncPatterns from './async-patterns.ts';
+import * as errors from './errors.ts';
+import * as eventLoop from './event-loop.ts';
+import * as modules from './modules.ts';
+import * as traps from './traps.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
 	modules,
 	'event-loop': eventLoop,
-	'async-patterns': asyncPatterns
+	'async-patterns': asyncPatterns,
+	errors,
+	traps
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
