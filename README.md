@@ -40,6 +40,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/javascript/qcm/`        | 128 curated questions + variants                         |
 | `/<locale>/javascript/drills/`     | 40 functions written from **two progressive hints**      |
 | `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                  |
+| `/<locale>/typescript/cheatsheet/` | 10 themed cheatsheets                                    |
+| `/<locale>/typescript/qcm/`        | 130 curated questions + variants                         |
+| `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**      |
+| `/<locale>/typescript/sandbox/`    | a real Node 24 that erases the types (same guest)        |
 | `/<locale>/go/cheatsheet/`         | 10 themed cheatsheets                                    |
 | `/<locale>/go/qcm/`                | 120 curated questions + variants                         |
 | `/<locale>/go/drills/`             | 40 functions written from **two progressive hints**      |
@@ -117,6 +121,8 @@ pnpm run check:types  # svelte-check: types of every module, component and scrip
 pnpm run verify:sql   # runs every SQL drill example through the local sqlite3
 pnpm run verify:python  # same for Python: python3 + the track's harness.py
 pnpm run verify:bash    # same for bash: bash + jq + the track's harness.sh
+pnpm run verify:javascript  # same for JavaScript: node + the track's harness.mjs
+pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
 pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
@@ -419,6 +425,23 @@ a parser that imitates one.
 - **BusyBox applets, not GNU coreutils**: `find -printf`, `grep -P` and `xargs -d` do not exist. The
   fiches and the drills stay inside what the guest ships.
 
+## Sandbox (real TypeScript)
+
+`/typescript/sandbox/` boots the same guest and installs the same `nodejs` packages as the
+`javascript` track: nothing more is downloaded. What differs is how node is asked to run the code.
+
+- **Node 24 erases the types itself.** Free runs go to `node --input-type=module-typescript
+--experimental-transform-types`, so `enum` and `namespace` are compiled instead of rejected; no
+  compiler, no build step, and what runs is the JavaScript that is left.
+- **Drills** go through `runner/harness.mjs`, which erases the solution and every example with
+  `stripTypeScriptTypes(..., { mode: 'transform' })` and grades what the erased code prints: `pass`,
+  `fail`, or `manual` when the expected value is a note. A drill is always valid TypeScript, so the
+  verdict is the runtime's, never the compiler's.
+- **The static side lives in the QCM and the fiches**: a drill shows what the eraser leaves behind,
+  a question asks what the compiler infers.
+- **0 MB on top of the `javascript` track**: same packages, same cache entry, and `pnpm run
+verify:typescript` typechecks every drill body and runs its examples on the host.
+
 ## Sandbox (real Go)
 
 `/go/sandbox/` boots the same Linux guest and installs the `go` package from Alpine's `community`
@@ -444,6 +467,8 @@ repository — a real toolchain, 1.26, compiled for arm64 like the rest of the g
   never stale.
 - **`GOOS`/`GOARCH` are the guest's**: `linux/arm64`, `CGO_ENABLED=0`. A drill that needs cgo is out
   of scope, and `go test` does not exist here: the harness runs the compiled binary.
+
+> > > > > > > main
 
 ## Deploy
 
@@ -578,6 +603,7 @@ scripts/prune-runtime.mjs       keeps them out of build/
 scripts/verify-<lang>-drills.mjs  one per track: solution -> script -> a real local interpreter
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
+scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
 scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
 scripts/warm-runtime.mjs       builds the asset no host ships (Go's build cache), once
 ```

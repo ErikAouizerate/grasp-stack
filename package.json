@@ -28,6 +28,7 @@
 		"verify:bash": "node scripts/verify-bash-drills.mjs",
 		"verify:javascript": "node --experimental-strip-types scripts/verify-javascript-drills.mjs",
 		"verify:go": "node --experimental-strip-types scripts/verify-go-drills.mjs",
+		"verify:typescript": "node --experimental-strip-types scripts/verify-typescript-drills.mjs",
 		"precheck": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",
 		"check:types": "svelte-check --tsconfig ./tsconfig.json",
 		"precheck:types": "svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",

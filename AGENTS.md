@@ -9,7 +9,8 @@ comments, docs, commits and this file in English.** Site content is French **and
 ## What this repo is
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
-interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`, `go` today), fully
+interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
+`typescript`, `go` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -34,9 +35,11 @@ pnpm run verify:<slug>       # every drill of that track, through a local interp
 ```
 
 `verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) wraps each drill's solution in
-`drillSource` and runs every example against the real engine on this machine:
-`sqlite3`, `python3`, `bash` + `jq`, `node`, `go`. It is **not** part of `pnpm run check`, which has to run
-on a machine without those interpreters; run it whenever a drill changes.
+`drillSource` and runs every example against the real engine on this machine: `sqlite3`, `python3`,
+`bash` + `jq`, `node` (javascript and typescript), `go`. The typescript one also runs `tsc --strict`
+over every drill body, because its sandbox holds no compiler and `check:types` never sees a
+solution. It is **not** part of `pnpm run check`, which has to run on a machine without those
+interpreters; run it whenever a drill changes.
 
 **Done means:** `pnpm run check`, `pnpm run check:types` and `pnpm run build` green at handover, and
 `pnpm run verify:<slug>` green for a track whose drills changed. One pass, at the end — not one per
@@ -119,6 +122,9 @@ Rules that keep the seam honest:
   prelude. What a drill needs beyond it is declared in its own `setup` (`import numpy as np`, the
   `df` a drill reads), prepended to the source and shown above the editor. No drill is skipped for a
   missing package: the python runtime installs numpy and pandas from Alpine's `community`.
+- A `typescript` drill is **valid TypeScript**: the harness holds no compiler, so a drill never grades
+  a type error — it grades what the erased JavaScript prints. The static side lives in the QCM and
+  the fiches, where inference, narrowing and the strict flags are asked instead of executed.
 - Tone: direct, dense, `tu`, no marketing, no emoji. No school vocabulary either — no `réviser`,
   `cours`, `leçon`: the product keeps knowledge active, it does not teach or revise. Inline code in
   backticks — the `Inline` component renders them.
@@ -177,6 +183,15 @@ server, no proxy.
   in that track's `drills/helpers.ts`.
 - A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
   `src/lib/highlight.ts`) and `sandboxStarter` (the code the editor holds before a keystroke).
+- `typescript` reuses the `javascript` guest rather than a new one: same Alpine image, and a
+  `runner/packages.json` that pins the same `nodejs` files, so a first visit downloads **0 MB** more
+  (same URLs, same Cache Storage entry). It is still a second `TrackRuntime` with its own
+  `runner/kernel.ts`, because what runs inside the guest differs: Node 24 erases the types
+  (`--input-type=module-typescript --experimental-transform-types`, so an `enum` compiles instead of
+  raising `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), and `runner/harness.mjs` erases the solution and
+  every example with `stripTypeScriptTypes(..., { mode: 'transform' })` before V8 sees them. No
+  compiler is vendored and no build step is added: the eraser is the engine's own. No gate compares
+  the two package pins, so a node bump touches both files.
 - `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
   with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
   rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script

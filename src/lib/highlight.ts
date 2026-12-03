@@ -11,12 +11,14 @@ import go from 'highlight.js/lib/languages/go';
 import javascript from 'highlight.js/lib/languages/javascript';
 import python from 'highlight.js/lib/languages/python';
 import sql from 'highlight.js/lib/languages/sql';
+import typescript from 'highlight.js/lib/languages/typescript';
 
 hljs.registerLanguage('bash', bash);
 hljs.registerLanguage('go', go);
 hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('python', python);
 hljs.registerLanguage('sql', sql);
+hljs.registerLanguage('typescript', typescript);
 
 /** highlight.js emits HTML: the fallback has to escape just as carefully. */
 const escapeHtml = (text: string): string =>
