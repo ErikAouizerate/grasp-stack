@@ -7,13 +7,30 @@ import { getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
+import * as agregats from './agregats.ts';
+import * as bases from './bases.ts';
+import * as chainesDates from './chaines-dates.ts';
+import * as jointures from './jointures.ts';
+import * as modifications from './modifications.ts';
+import * as schema from './schema.ts';
+import * as sousRequetes from './sous-requetes.ts';
+import * as tri from './tri.ts';
 
 /**
  * The theme modules. One import and one entry per theme, in `themeSlugs` order:
  * the slug is the key, the file name and the cheatsheet name, all the same
  * string.
  */
-const banks: Record<string, { drills: DrillSeed[] }> = {};
+const banks: Record<string, { drills: DrillSeed[] }> = {
+	bases,
+	tri,
+	agregats,
+	jointures,
+	'sous-requetes': sousRequetes,
+	modifications,
+	schema,
+	'chaines-dates': chainesDates
+};
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
 const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale): Drill => ({
