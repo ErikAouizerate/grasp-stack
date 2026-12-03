@@ -39,8 +39,8 @@ export const runtime: TrackRuntime = {
 };
 
 export const blurb: Record<Locale, string> = {
-	fr: "Guillemets, pipes, codes de retour : le shell qu'on écrit sans le relire, et qui échoue en silence.",
-	en: 'Quoting, pipes, exit codes: the shell you write without rereading it, and that fails silently.'
+	fr: 'Commandes, redirections, pipes, variables et scripts : le shell sans les mauvaises surprises.',
+	en: 'Commands, redirections, pipes, variables and scripts: the shell without the surprises.'
 };
 
 const cache = new Map<Locale, Track>();

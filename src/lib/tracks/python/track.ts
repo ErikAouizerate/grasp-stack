@@ -35,8 +35,8 @@ export const runtime: TrackRuntime = {
 };
 
 export const blurb: Record<Locale, string> = {
-	fr: "Structures, pièges, stdlib, NumPy et pandas : le socle qu'on perd quand on ne lit plus son code.",
-	en: 'Structures, traps, stdlib, NumPy and pandas: the foundation you lose when you stop reading your code.'
+	fr: 'Syntaxe, structures de données, fonctions, stdlib, NumPy et pandas : les fondamentaux à réviser thème par thème.',
+	en: 'Syntax, data structures, functions, stdlib, NumPy and pandas: the fundamentals, one theme at a time.'
 };
 
 /** The grammar the sandbox editor highlights, and what it holds before a keystroke. */

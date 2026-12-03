@@ -20,7 +20,7 @@ import { themesFor } from './themes.ts';
 export const slug = 'javascript';
 export const label = 'JavaScript';
 /** Language-neutral: these are names, not prose. */
-export const tagline = 'ESM, closures, prototypes, promesses';
+export const tagline = 'ESM, closures, prototypes, promises';
 
 /**
  * The interpreter the sandbox boots. `load()` is a dynamic import: the runner
@@ -35,8 +35,8 @@ export const runtime: TrackRuntime = {
 };
 
 export const blurb: Record<Locale, string> = {
-	fr: "Coercion, closures, `this`, prototypes, promesses : les règles que le moteur applique, pas celles qu'on croit lire.",
-	en: 'Coercion, closures, `this`, prototypes, promises: the rules the engine applies, not the ones you think you read.'
+	fr: "Types, closures, objets, asynchronisme, promesses et fonctionnement du moteur : le langage tel qu'il s'exécute.",
+	en: 'Types, closures, objects, async, promises and how the engine runs: the language as it executes.'
 };
 
 /** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
