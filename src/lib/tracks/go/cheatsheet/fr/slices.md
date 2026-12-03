@@ -74,11 +74,12 @@ capacité du parent.
 
 ```go
 a := []int{1, 2, 3, 4}
-b := a[1:3]     // [2 3]  len 2 cap 3 → append écrit dans a[3]
 c := a[1:3:3]   // [2 3]  len 2 cap 2 → append alloue un nouveau tableau
+c = append(c, 9) // c vaut [2 3 9], a reste [1 2 3 4]
 
+a = []int{1, 2, 3, 4}
+b := a[1:3]     // [2 3]  len 2 cap 3 → append écrit dans a[3]
 b = append(b, 9) // a devient [1 2 3 9]
-c = append(c, 9) // a reste   [1 2 3 4]
 ```
 
 C’est la seule façon de promettre à un appelant que son `append` ne piétinera pas

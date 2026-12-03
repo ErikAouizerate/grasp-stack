@@ -134,5 +134,5 @@ for _, v := range m { … }   // when the key is unused
 delete(m, key)              // removing, idempotent
 ```
 
-`m[key]++` and `m[key] += x` work on a missing key, and on a `nil` map… they
-both panic: it is the write that needs an allocated map.
+`m[key]++` and `m[key] += x` work on a missing key. On a `nil` map, both
+panic: it is the write that needs an allocated map.

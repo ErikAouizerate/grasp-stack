@@ -91,12 +91,12 @@ function genConversion(rng: Rng, l: Localizer): DrawnQuestion {
 	const value = Number(`${whole}.${decimal}`);
 	return build(whole, [whole + 1, `${whole}.${decimal}`, whole - 1], rng, {
 		prompt: l({
-			fr: `Que vaut \`int(${value})\` ?`,
-			en: `What is \`int(${value})\`?`
+			fr: `Que vaut \`int(f)\` avec \`var f float64 = ${value}\` ?`,
+			en: `What is \`int(f)\` with \`var f float64 = ${value}\`?`
 		}),
 		why: l({
-			fr: 'La conversion vers `int` tronque la partie décimale : aucun arrondi n’est fait.',
-			en: 'Converting to `int` truncates the fractional part: nothing is rounded.'
+			fr: 'Sur une variable, la conversion vers `int` tronque la partie décimale : aucun arrondi n’est fait.',
+			en: 'On a variable, converting to `int` truncates the fractional part: nothing is rounded.'
 		}),
 		mono: true
 	});

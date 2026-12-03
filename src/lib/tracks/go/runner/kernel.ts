@@ -215,7 +215,8 @@ function installScript(): string {
 		// apk uses https; the route can only answer plain HTTP.
 		// The track's own repositories, served by the site: plain HTTP, no proxy.
 		writeFile('/etc/apk/repositories', `${apkRepositoryUrls(packages).join('\n')}\n`),
-		'apk add -q --no-progress go',
+		// The package the seed's recipe installs as well: one name, one place.
+		`apk add -q --no-progress ${warm.add}`,
 		`mkdir -p ${quote(DRILLS)} /tmp/run`,
 		// The cache is what makes a drill compile in seconds instead of minutes:
 		// it is the content the toolchain would have written itself.

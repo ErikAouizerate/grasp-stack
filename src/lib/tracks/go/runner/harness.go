@@ -72,8 +72,10 @@ var (
 )`
 
 // buildTimeout bounds one `go build`: warm, a drill compiles in about three
-// seconds; cold, the cache is missing and the run is lost anyway.
-const buildTimeout = 120 * time.Second
+// seconds; cold, the cache is missing and the run is lost anyway. It stays
+// below the page's 40 s drill timeout, so a slow build reports this diagnostic
+// instead of being killed as a timeout.
+const buildTimeout = 25 * time.Second
 
 type payload struct {
 	Solution string      `json:"solution"`
@@ -130,7 +132,11 @@ func main() {
 	build.Dir = work
 	build.Env = append(os.Environ(), "GOCACHE=/tmp/gocache", "CGO_ENABLED=0", "HOME=/tmp")
 	if output, err := build.CombinedOutput(); err != nil {
-		emit(report{Stage: "exec_error", Error: strings.TrimSpace(string(output))})
+		detail := strings.TrimSpace(string(output))
+		if ctx.Err() != nil {
+			detail = "go build: no result after 25 s, the build cache is missing: " + detail
+		}
+		emit(report{Stage: "exec_error", Error: detail})
 		return
 	}
 

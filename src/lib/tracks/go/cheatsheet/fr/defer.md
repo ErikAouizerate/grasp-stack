@@ -137,7 +137,7 @@ fmt.Println(x)   // 1
 if v, err := load(); err == nil {
 	// v et err vivent dans le if
 } else {
-	// v vaut la valeur zéro ici : err seul est renseigné
+	// convention : seule l'erreur est renseignée dans la branche d'échec
 }
 ```
 

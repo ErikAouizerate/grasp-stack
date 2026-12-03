@@ -39,12 +39,15 @@ export const questions = [
 	),
 	q(
 		'facile',
-		{ fr: 'Que vaut `int(9.99)` ?', en: 'What is `int(9.99)`?' },
+		{
+			fr: 'Que vaut `int(f)` avec `var f float64 = 9.99` ?',
+			en: 'What is `int(f)` with `var f float64 = 9.99`?'
+		},
 		['9', '10', '9.99', 'Une erreur de compilation'],
 		0,
 		{
-			fr: 'La conversion vers `int` tronque : elle enlève la partie décimale au lieu d’arrondir.',
-			en: 'Converting to `int` truncates: it drops the fractional part instead of rounding.'
+			fr: 'Sur une variable, la conversion vers `int` tronque : elle enlève la partie décimale au lieu d’arrondir.',
+			en: 'On a variable, converting to `int` truncates: it drops the fractional part instead of rounding.'
 		},
 		{ mono: true }
 	),
@@ -130,12 +133,15 @@ export const questions = [
 	),
 	q(
 		'difficile',
-		{ fr: 'Que vaut `0.1 + 0.2 == 0.3` ?', en: 'What is `0.1 + 0.2 == 0.3`?' },
+		{
+			fr: 'Que vaut `a + b == 0.3` avec `var a, b float64 = 0.1, 0.2` ?',
+			en: 'What is `a + b == 0.3` with `var a, b float64 = 0.1, 0.2`?'
+		},
 		['false', 'true', 'Une erreur de compilation', '0.30000000000000004'],
 		0,
 		{
-			fr: 'Les flottants sont binaires : `0.1 + 0.2` vaut `0.30000000000000004`, donc l’égalité est fausse.',
-			en: 'Floats are binary: `0.1 + 0.2` is `0.30000000000000004`, so the equality is false.'
+			fr: 'Deux variables `float64` s’additionnent en binaire : `a + b` vaut `0.30000000000000004`, l’égalité est fausse.',
+			en: 'Two `float64` variables add up in binary: `a + b` is `0.30000000000000004`, so the equality is false.'
 		},
 		{ mono: true }
 	),

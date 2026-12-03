@@ -11,7 +11,7 @@ et chaque type a une valeur par défaut : la valeur zéro.
 | `int8` … `int64` | 1 à 8 octets | `0` | se replient en silence au dépassement |
 | `uint8` = `byte` | 1 octet | `0` | s’affiche comme un nombre |
 | `int32` = `rune` | 4 octets | `0` | un point de code Unicode, s’affiche comme un nombre |
-| `float64` | 8 octets | `0` | binaire : `0.1 + 0.2 != 0.3` |
+| `float64` | 8 octets | `0` | binaire : `a + b == c` y est presque toujours faux |
 | `string` | 16 octets | `""` | immuable, `len` compte les **octets** |
 | `bool` | 1 octet | `false` | pas de conversion depuis un entier |
 | `[]T`, `map`, `func`, `chan`, `*T`, `interface` | — | `nil` | `nil` n’est pas une chaîne vide |
@@ -39,8 +39,9 @@ len(string(r))   // 2 — le caractère est encodé en UTF-8 sur deux octets
 
 | Expression | Résultat | Pourquoi |
 |---|---|---|
-| `int(9.99)` | `9` | troncature vers zéro |
-| `int(-9.99)` | `-9` | troncature vers zéro, pas vers `-Inf` |
+| `var f float64 = 9.99; int(f)` | `9` | troncature vers zéro |
+| `var f float64 = -9.99; int(f)` | `-9` | troncature vers zéro, pas vers `-Inf` |
+| `int(9.99)` | erreur de compilation | `9.99` est une constante : la conversion doit être exacte |
 | `7 / 2` | `3` | deux entiers : division entière |
 | `7.0 / 2` | `3.5` | un flottant suffit |
 | `7 % 2` | `1` | `%` n’existe pas pour les flottants |
@@ -97,8 +98,11 @@ toujours positif (index circulaire, `hash % n`) : `((n % m) + m) % m`.
 ## Flottants
 
 ```go
-0.1 + 0.2        // 0.30000000000000004
-0.1 + 0.2 == 0.3 // false
+a, b := 0.1, 0.2 // deux variables float64
+a + b            // 0.30000000000000004
+a + b == 0.3     // false
+0.1 + 0.2        // 0.3 : deux constantes, arithmétique exacte
+0.1 + 0.2 == 0.3 // true, pour la même raison
 math.Abs(a-b) < 1e-9 // la comparaison correcte
 
 math.Round(2.5)  // 3 — les demi-entiers s'éloignent de zéro

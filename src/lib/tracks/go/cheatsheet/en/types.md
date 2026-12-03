@@ -11,7 +11,7 @@ type has a default value: the zero value.
 | `int8` … `int64` | 1 to 8 bytes | `0` | wrap silently on overflow |
 | `uint8` = `byte` | 1 byte | `0` | prints as a number |
 | `int32` = `rune` | 4 bytes | `0` | a Unicode code point, prints as a number |
-| `float64` | 8 bytes | `0` | binary: `0.1 + 0.2 != 0.3` |
+| `float64` | 8 bytes | `0` | binary: `a + b == c` is almost always false there |
 | `string` | 16 bytes | `""` | immutable, `len` counts **bytes** |
 | `bool` | 1 byte | `false` | no conversion from an integer |
 | `[]T`, `map`, `func`, `chan`, `*T`, `interface` | — | `nil` | `nil` is not an empty string |
@@ -39,8 +39,9 @@ len(string(r))   // 2 — the character is encoded in UTF-8 on two bytes
 
 | Expression | Result | Why |
 |---|---|---|
-| `int(9.99)` | `9` | truncation toward zero |
-| `int(-9.99)` | `-9` | truncation toward zero, not toward `-Inf` |
+| `var f float64 = 9.99; int(f)` | `9` | truncation toward zero |
+| `var f float64 = -9.99; int(f)` | `-9` | truncation toward zero, not toward `-Inf` |
+| `int(9.99)` | compile error | `9.99` is a constant: the conversion has to be exact |
 | `7 / 2` | `3` | two integers: integer division |
 | `7.0 / 2` | `3.5` | one float is enough |
 | `7 % 2` | `1` | `%` does not exist for floats |
@@ -96,8 +97,11 @@ modulo (a circular index, `hash % n`): `((n % m) + m) % m`.
 ## Floats
 
 ```go
-0.1 + 0.2        // 0.30000000000000004
-0.1 + 0.2 == 0.3 // false
+a, b := 0.1, 0.2 // two float64 variables
+a + b            // 0.30000000000000004
+a + b == 0.3     // false
+0.1 + 0.2        // 0.3: two constants, exact arithmetic
+0.1 + 0.2 == 0.3 // true, for the same reason
 math.Abs(a-b) < 1e-9 // the correct comparison
 
 math.Round(2.5)  // 3 — halves go away from zero

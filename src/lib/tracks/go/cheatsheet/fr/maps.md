@@ -136,6 +136,5 @@ for _, v := range m { … }   // si la clé ne sert pas
 delete(m, key)              // retirer, idempotent
 ```
 
-`m[key]++` et `m[key] += x` fonctionnent sur une clé absente, et sur une map
-`nil`… ils paniquent tous les deux : c'est l'écriture qui exige une map
-allouée.
+`m[key]++` et `m[key] += x` fonctionnent sur une clé absente. Sur une map `nil`,
+les deux paniquent : c'est l'écriture qui exige une map allouée.

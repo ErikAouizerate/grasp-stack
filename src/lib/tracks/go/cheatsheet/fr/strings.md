@@ -15,7 +15,7 @@ découle de cette unique phrase.
 ```go
 var b byte = 'a'   // 97
 var r rune = 'é'   // 233
-'é'                // litéral rune  (guillemets simples)
+'é'                // littéral rune  (guillemets simples)
 "é"                // chaîne : deux octets en UTF-8
 `é`                // chaîne brute, sans échappement
 fmt.Println('é')   // 233 — une rune s'affiche comme un nombre

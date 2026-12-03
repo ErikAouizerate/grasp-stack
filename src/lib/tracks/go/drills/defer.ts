@@ -114,8 +114,8 @@ export const drills = [
 				en: 'Each iteration can stack its own print: the stack hands the elements back in reverse order.'
 			},
 			{
-				fr: '`for _, v := range items { defer fmt.Println(v) }` : une seule ligne dans la boucle.',
-				en: '`for _, v := range items { defer fmt.Println(v) }`: a single line in the loop.'
+				fr: 'Un `defer` par élément, posé dans le corps de la boucle : la valeur du tour est celle qui sera imprimée.',
+				en: 'One `defer` per element, placed in the loop body: the iteration’s value is the one that will be printed.'
 			}
 		],
 		why: {

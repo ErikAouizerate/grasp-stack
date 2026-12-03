@@ -74,11 +74,12 @@ the parent’s capacity.
 
 ```go
 a := []int{1, 2, 3, 4}
-b := a[1:3]     // [2 3]  len 2 cap 3 → append writes into a[3]
 c := a[1:3:3]   // [2 3]  len 2 cap 2 → append allocates a new array
+c = append(c, 9) // c is [2 3 9], a stays [1 2 3 4]
 
+a = []int{1, 2, 3, 4}
+b := a[1:3]     // [2 3]  len 2 cap 3 → append writes into a[3]
 b = append(b, 9) // a becomes [1 2 3 9]
-c = append(c, 9) // a stays   [1 2 3 4]
 ```
 
 It is the only way to promise a caller that its `append` will not trample your

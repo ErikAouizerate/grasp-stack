@@ -134,7 +134,7 @@ fmt.Println(x)   // 1
 if v, err := load(); err == nil {
 	// v and err live inside the if
 } else {
-	// v holds its zero value here: only err is set
+	// convention: only the error is set in the failure branch
 }
 ```
 

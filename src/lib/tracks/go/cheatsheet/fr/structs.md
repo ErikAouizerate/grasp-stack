@@ -26,7 +26,7 @@ pp := new(Point)              // la même chose
 | `%+v` | `{X:1 Y:2 Name:origine}` |
 | `%#v` | `main.Point{X:1, Y:2, Name:"origine"}` |
 | `Point{1, 2} == Point{1, 2}` | `true` — comparaison champ à champ |
-| `p.X` sur `pp` (`*Point`) | `X`, Go déréférence pour vous |
+| `p.X` sur `pp` (`*Point`) | `X` : Go déréférence à ta place |
 
 Une struct qui contient une tranche, une map ou une fonction ne se compare plus :
 `==` devient une erreur de compilation.

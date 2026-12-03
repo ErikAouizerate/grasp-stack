@@ -30,7 +30,7 @@ export const runtime: TrackRuntime = {
 	id: 'go',
 	label: 'Go 1.26',
 	/** First-visit download, for the copy shown before the manifest lands. */
-	bytes: 133_000_000,
+	bytes: 136_000_000,
 	load: async () => (await import('./runner/kernel.ts')).default
 };
 
