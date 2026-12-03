@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`typescript` today), fully
+`typescript`, `go` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -36,10 +36,10 @@ pnpm run verify:<slug>       # every drill of that track, through a local interp
 
 `verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) wraps each drill's solution in
 `drillSource` and runs every example against the real engine on this machine: `sqlite3`, `python3`,
-`bash` + `jq`, `node` (javascript and typescript). The typescript one also runs `tsc --strict` over
-every drill body, because its sandbox holds no compiler and `check:types` never sees a solution. It
-is **not** part of `pnpm run check`, which has to run on a machine without those interpreters; run it
-whenever a drill changes.
+`bash` + `jq`, `node` (javascript and typescript), `go`. The typescript one also runs `tsc --strict`
+over every drill body, because its sandbox holds no compiler and `check:types` never sees a
+solution. It is **not** part of `pnpm run check`, which has to run on a machine without those
+interpreters; run it whenever a drill changes.
 
 **Done means:** `pnpm run check`, `pnpm run check:types` and `pnpm run build` green at handover, and
 `pnpm run verify:<slug>` green for a track whose drills changed. One pass, at the end — not one per
@@ -161,7 +161,14 @@ server, no proxy.
   per-file sizes the progress bar needs — adding an interpreter never edits that script.
 - The manifest is shared by every track, so a runtime reports the sum of **its own** files
   (`totalBytes` in `src/lib/runtime/base.ts`), never `manifest.total`.
-- Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it.
+- Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it. `go` is the
+  one accepted exception, at ~136 MB: `apk add go` pulls `gcc`, `binutils` and `musl-dev` (115.3 MB
+  of packages, no flag skips them), plus 8.3 MB of build cache.
+- A toolchain that cannot compile, or compiles far too slowly, can ship **the cache it would have
+  built**. The recipe lives in `src/lib/tracks/<slug>/runner/warm.json`; `scripts/warm-runtime.mjs`
+  runs it once, in the guest, at `prepare:runtime`, and writes a file under `static/runtime/` named
+  after the toolchain version so a new one is never stale. Go needs it: a cold `go build` costs five
+  minutes in the guest, a warm one three seconds.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
@@ -190,6 +197,10 @@ server, no proxy.
   rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script
   that sources the solution and compares stdout. The applets stay BusyBox: no `find -printf`, no
   `grep -P`, no `xargs -d` in any drill or fiche.
+- `go` compiles inside the guest: Linux has no Go REPL and no `eval`, so a drill is one program —
+  the answer inside its signature, then a `main` that runs one example — compiled once and run once
+  per example. Examples are statements (`fmt.Println(Sum(2, 3))`), never expressions: the harness
+  cannot evaluate one.
 - Modern browsers only (JSPI). The page checks support before downloading anything.
 
 ## Styling

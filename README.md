@@ -44,6 +44,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/typescript/qcm/`        | 130 curated questions + variants                         |
 | `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**      |
 | `/<locale>/typescript/sandbox/`    | a real Node 24 that erases the types (same guest)        |
+| `/<locale>/go/cheatsheet/`         | 10 themed cheatsheets                                    |
+| `/<locale>/go/qcm/`                | 120 curated questions + variants                         |
+| `/<locale>/go/drills/`             | 40 functions written from **two progressive hints**      |
+| `/<locale>/go/sandbox/`            | a real Go 1.26 in the page (same guest)                  |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -119,6 +123,7 @@ pnpm run verify:python  # same for Python: python3 + the track's harness.py
 pnpm run verify:bash    # same for bash: bash + jq + the track's harness.sh
 pnpm run verify:javascript  # same for JavaScript: node + the track's harness.mjs
 pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
+pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
 pnpm run format       # Prettier on the source
@@ -131,9 +136,10 @@ pnpm run prepare:runtime   # fetches the interpreter assets (also run by dev/bui
 (`eslint-plugin-better-tailwindcss`, pointed at `src/app.css` so it compiles the real class list).
 
 `pnpm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
-the Alpine image and every track's `.apk` files into `static/` (26 MB, git-ignored, ~10 MB per track
-on a first visit). `dev` and `build` run it automatically, so a fresh checkout only needs
-`pnpm install && pnpm run dev`.
+the Alpine image and every track's `.apk` files into `static/` (git-ignored; 10 MB to 132 MB per
+track on a first visit). `dev` and `build` run it automatically, so a fresh checkout only needs
+`pnpm install && pnpm run dev`. One track cannot be downloaded: Go's build cache, which costs five
+minutes to compile in the guest, so `prepare:runtime` builds it once (see "Sandbox (real Go)").
 
 ## Add a language
 
@@ -261,7 +267,7 @@ code and are written once for every locale.
 
 Each example is `[input, expected]`, and `expected` is what the interpreter prints, character for
 character: `NULL` for SQL's missing value, `repr()` in Python, stdout in bash, the value in
-JavaScript. Two examples per drill, one nominal and one edge case, both graded: an expected value that
+JavaScript, what the statement prints in Go. Two examples per drill, one nominal and one edge case, both graded: an expected value that
 is not a literal (`array([...])`, a sentence) gets no verdict, so write the expression so it returns a
 plain value. A drill is only written when both hold:
 
@@ -320,6 +326,9 @@ a second interpreter never edits it:
 src/lib/runtime/assets.json            the host: the kernel, the Alpine image, the apk index (sha256)
 src/lib/tracks/<track>/runner/packages.json
                                        the .apk files that track installs (sha256)
+src/lib/tracks/<track>/runner/warm.json
+                                       an asset no host ships: the recipe that builds it once,
+                                       in the guest, at prepare time (Go's build cache)
 ```
 
 The script downloads what is missing or wrong (pinned by version **and** sha256), writes
@@ -431,7 +440,35 @@ a parser that imitates one.
 - **The static side lives in the QCM and the fiches**: a drill shows what the eraser leaves behind,
   a question asks what the compiler infers.
 - **0 MB on top of the `javascript` track**: same packages, same cache entry, and `pnpm run
-verify:typescript` runs the same harness on the host.
+verify:typescript` typechecks every drill body and runs its examples on the host.
+
+## Sandbox (real Go)
+
+`/go/sandbox/` boots the same Linux guest and installs the `go` package from Alpine's `community`
+repository — a real toolchain, 1.26, compiled for arm64 like the rest of the guest.
+
+- **Free run**: the editor's program goes to a file and through `go run`, so it behaves like a
+  dropped `main.go`. A runaway program is killed after 40 s.
+- **Drills**: a drill is a function. `signature` is its opening line
+  (`func Sum(xs []int) int {`), `solution` is the body, and the page closes the brace. Go has no
+  `eval`, so an example is a **statement** — `fmt.Println(Sum([]int{1, 2}))` — and the expected value
+  is what it prints, character for character, trailing newline aside.
+- **The harness compiles** (`runner/harness.go`): it writes one program — the answer inside its
+  signature, then a `main` that switches on the example index — compiles it once with `go build`, and
+  runs it once per example, so each case gets clean stdout. A compiler error is the verdict, with
+  Go's own message.
+- **~136 MB on first use**: 4.9 MB kernel, 4.0 MB image, 3.0 MB of apk indexes, 115.3 MB of
+  packages (`go` pulls `gcc`, `binutils` and `musl-dev` — `apk` has no way to skip them, and cgo
+  needs them), and 8.3 MB of build cache.
+- **The build cache is shipped**, because a cold `go build` spends five minutes compiling the
+  standard library inside the guest; warm, it takes three seconds. `runner/warm.json` declares the
+  recipe, `scripts/warm-runtime.mjs` runs it once in the guest at `prepare:runtime`, and the guest
+  unpacks the tarball before the first compile. A new Go version is a new file name, so the cache is
+  never stale.
+- **`GOOS`/`GOARCH` are the guest's**: `linux/arm64`, `CGO_ENABLED=0`. A drill that needs cgo is out
+  of scope, and `go test` does not exist here: the harness runs the compiled binary.
+
+> > > > > > > main
 
 ## Deploy
 
@@ -465,8 +502,8 @@ first visit. Caching is already wired: `/runtime/*` is `immutable` (asset URLs c
 version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*` is `immutable`.
 
 **Bandwidth.** The Hobby plan includes 100 GB a month, and a first visit to a track downloads between
-10 MB (`sql`, `bash`) and 61 MB (`python`, numpy and pandas included): `build:full` covers roughly
-2 500 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
+10 MB (`sql`, `bash`) and 136 MB (`go`, toolchain and build cache included; 61 MB for `python`, numpy
+and pandas included): `build:full` covers roughly 730 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
 (Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
 `PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `pnpm run build` for
 a ~2 MB deployment. That base must let the browser read the files cross-origin
@@ -566,7 +603,9 @@ scripts/prune-runtime.mjs       keeps them out of build/
 scripts/verify-<lang>-drills.mjs  one per track: solution -> script -> a real local interpreter
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
-scripts/verify-typescript-drills.mjs  the TS one: same harness, types erased before the run
+scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
+scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
+scripts/warm-runtime.mjs       builds the asset no host ships (Go's build cache), once
 ```
 
 ## Mobile design notes
