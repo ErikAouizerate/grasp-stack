@@ -372,7 +372,7 @@
 				<div
 					class="rounded-r-lg border-l-[3px] border-danger bg-danger-soft px-3.5 py-2.5 text-[0.9rem]"
 				>
-					<strong>{m['sandbox.error']({}, { locale: lang })}</strong>
+					<strong>{m['runtime.error']({}, { locale: lang })}</strong>
 					<span class="wrap-break-word whitespace-pre-wrap">{error}</span>
 				</div>
 			{/if}

@@ -25,7 +25,7 @@
 
 <div class="space-y-[0.9rem]">
 	{#if report.stage === 'exec_error'}
-		<p class="m-0"><strong>{m['sandbox.compileTitle']({}, { locale: lang })}</strong></p>
+		<p class="m-0"><strong>{m['runtime.compileTitle']({}, { locale: lang })}</strong></p>
 		<pre class="m-0 bg-danger-soft text-fg"><code>{report.error}</code></pre>
 	{:else}
 		<ul class="m-0 grid list-none gap-1.5 p-0">
@@ -45,7 +45,7 @@
 						<span class="{mono} text-fg-muted">{result.got}</span>
 					{:else}
 						<span class={mono}>
-							{m['sandbox.expected'](
+							{m['runtime.expected'](
 								{ expected: result.expected, got: result.got },
 								{ locale: lang }
 							)}
@@ -55,7 +55,7 @@
 			{/each}
 		</ul>
 		<p class="m-0 text-[0.85rem] text-fg-muted">
-			{(allPassed ? m['sandbox.allPassed'] : m['sandbox.someFailed'])(
+			{(allPassed ? m['runtime.allPassed'] : m['runtime.someFailed'])(
 				{ passed, total: report.results?.length ?? 0 },
 				{ locale: lang }
 			)}
@@ -65,7 +65,7 @@
 	{#if report.output}
 		<div>
 			<p class="mt-0 mb-1.5 text-[0.85rem] text-fg-muted">
-				{m['sandbox.codeOutput']({}, { locale: lang })}
+				{m['runtime.codeOutput']({}, { locale: lang })}
 			</p>
 			<pre class="m-0"><code>{report.output}</code></pre>
 		</div>
