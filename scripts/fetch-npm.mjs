@@ -24,6 +24,11 @@
  * lock, or a new lock, produces a different hash and this script stops with the
  * new one to pin; it never silently ships a tree nobody vouched for.
  *
+ * Normalising the archive takes **GNU tar** (`--sort`, `--mtime`); BSD tar, the
+ * default on macOS, does not have them. `brew install gnu-tar` and run it as
+ * `tar` if `prepare:runtime` ever has to build the tree there: an already
+ * verified tree is never rebuilt, so only a fresh checkout is affected.
+ *
  * Run by `scripts/fetch-runtime.mjs`; `node scripts/fetch-npm.mjs` alone does
  * the same job outside it.
  */
@@ -81,11 +86,30 @@ async function build({ slug, spec, run }) {
 		);
 
 		// Sorted, ownerless, timeless: the same tree is the same file everywhere.
-		const tar = execFileSync(
-			'tar',
-			['--sort=name', '--owner=0', '--group=0', '--numeric-owner', '--mtime=@0', '-cf', '-', 'node_modules'],
-			{ cwd: work, maxBuffer: 64 << 20 }
-		);
+		let tar;
+		try {
+			tar = execFileSync(
+				'tar',
+				[
+					'--sort=name',
+					'--owner=0',
+					'--group=0',
+					'--numeric-owner',
+					'--mtime=@0',
+					'-cf',
+					'-',
+					'node_modules'
+				],
+				{ cwd: work, maxBuffer: 64 << 20 }
+			);
+		} catch (error) {
+			throw new Error(
+				`GNU tar is required to normalise the tree (--sort, --mtime); this tar refused: ` +
+					`${(error.stderr ?? '').toString().trim().split('\n')[0] || error.message}. ` +
+					`On macOS install gnu-tar and put it first as tar.`,
+				{ cause: error }
+			);
+		}
 		const gzip = execFileSync('gzip', ['-9', '-n'], { input: tar, maxBuffer: 64 << 20 });
 		const target = join(RUNTIME, spec.file);
 		await mkdir(dirname(target), { recursive: true });
@@ -114,7 +138,9 @@ export async function npmTrack({ slug, spec, runtimeDir = RUNTIME, run = console
 		await rm(target, { force: true });
 		throw new Error(
 			`${slug}: ${spec.file} hashes to ${got}, npm.json pins ${spec.sha256}. ` +
-				`A changed lock or a registry that moved a version: check the diff, then pin ${got}.`
+				`A changed lock, a registry that moved a version, or a different npm/tar ` +
+				`(${process.version}, ${execFileSync('tar', ['--version'], { encoding: 'utf8' }).split('\n')[0]}): ` +
+				`check the diff, then pin ${got}.`
 		);
 	}
 	run(`  ${slug}: ${spec.file} ... ${(bytes.length / 1e6).toFixed(1)} MB`);

@@ -94,7 +94,7 @@ export const drills = [
 		}
 	}),
 	d({
-		level: 'moyen',
+		level: 'difficile',
 		title: { fr: 'Deux versions', en: 'Two versions' },
 		signature: 'export function swapped(app) {',
 		prompt: {

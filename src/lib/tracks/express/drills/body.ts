@@ -104,7 +104,7 @@ export const drills = [
 		}
 	}),
 	d({
-		level: 'moyen',
+		level: 'difficile',
 		title: { fr: 'JSON invalide', en: 'Invalid JSON' },
 		signature: 'export function data(app) {',
 		prompt: {
@@ -129,8 +129,8 @@ export const drills = [
 				en: 'An invalid body fails before the route: the answer cannot come from the route’s handler.'
 			},
 			{
-				fr: "Un gestionnaire d’erreur se déclare avec quatre arguments, et l’erreur du parseur porte le `type` `entity.parse.failed`.",
-				en: "An error handler is declared with four arguments, and the parser’s error carries the `type` `entity.parse.failed`."
+				fr: 'Un gestionnaire d’erreur se déclare avec quatre arguments, et l’erreur du parseur porte le `type` `entity.parse.failed`.',
+				en: 'An error handler is declared with four arguments, and the parser’s error carries the `type` `entity.parse.failed`.'
 			}
 		],
 		why: {

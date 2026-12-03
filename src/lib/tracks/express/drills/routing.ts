@@ -77,8 +77,8 @@ export const drills = [
 				en: 'The query arrives as text, and a missing value is not like the others: two conversions hide here.'
 			},
 			{
-				fr: '`req.query.page` lit la clé, `?? 1` couvre l’absence, et `Number` la ramène en nombre.',
-				en: '`req.query.page` reads the key, `?? 1` covers absence, and `Number` brings it back to a number.'
+				fr: '`req.query` porte la clé ; `??` pose le défaut quand elle manque, `Number` convertit.',
+				en: '`req.query` holds the key; `??` sets the default when it is missing, `Number` converts.'
 			}
 		],
 		why: {

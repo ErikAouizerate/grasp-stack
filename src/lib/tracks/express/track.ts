@@ -49,7 +49,7 @@ export const sandboxStarter = [
 	'',
 	'// No port in this sandbox: read what the app would answer.',
 	'for (const layer of app.router.stack) {',
-	"\tif (layer.route) console.log(Object.keys(layer.route.methods), layer.route.path);",
+	'\tif (layer.route) console.log(Object.keys(layer.route.methods), layer.route.path);',
 	'}',
 	''
 ].join('\n');

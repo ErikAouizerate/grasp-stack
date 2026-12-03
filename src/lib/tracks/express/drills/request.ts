@@ -42,8 +42,14 @@ export const drills = [
 			en: 'Declare `GET /where/:kind` answering `{ path, q }`: the path without the query, and the value of `?q=`, or `null` when the key is missing.'
 		},
 		examples: [
-			["(await request(where, { url: '/where/report?q=node' })).json", '{"path":"/where/report","q":"node"}'],
-			["(await request(where, { url: '/where/x?q=a&q=b' })).json", '{"path":"/where/x","q":["a","b"]}']
+			[
+				"(await request(where, { url: '/where/report?q=node' })).json",
+				'{"path":"/where/report","q":"node"}'
+			],
+			[
+				"(await request(where, { url: '/where/x?q=a&q=b' })).json",
+				'{"path":"/where/x","q":["a","b"]}'
+			]
 		],
 		solution:
 			"app.get('/where/:kind', (req, res) => res.json({ path: req.path, q: req.query.q ?? null }));",

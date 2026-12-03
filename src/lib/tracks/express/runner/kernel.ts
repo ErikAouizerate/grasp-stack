@@ -170,8 +170,9 @@ async function gunzip(bytes: ArrayBuffer): Promise<ArrayBuffer> {
 async function servePackages(manifest: RuntimeManifest, request: Request): Promise<Response> {
 	const path = new URL(request.url).pathname;
 	// A dev server sends *.gz with Content-Encoding: gzip, which would hand the
-	// guest the decompressed tar: the index is stored with a .bin suffix.
-	const local = path.endsWith('.gz') && !path.startsWith('/npm/') ? `${path}.bin` : path;
+	// guest the decompressed file: every compressed asset is stored with a .bin
+	// suffix, the npm tree included (see runner/npm.json).
+	const local = path.endsWith('.gz') ? `${path}.bin` : path;
 	const bytes = await fetchAsset(manifest, local.replace(/^\/+/, ''), (size) =>
 		count(size, local.split('/').pop())
 	);
@@ -208,7 +209,8 @@ const FETCH_DEPS = [
 /**
  * Runs once per boot: point apk at the routed HTTP mirror, install Node, write
  * the drill harness where the runs read it from, unpack the Express tree, and
- * report the engine and the framework versions.
+ * report the engine version (the framework one is probed, and fails the boot
+ * when the tree is broken).
  */
 function installScript(): string {
 	const url = `http://${REPO_HOST}/${npm.file}`;
@@ -276,7 +278,8 @@ async function writeGuest(path: string, content: string): Promise<void> {
 		encoding: 'utf8'
 	});
 	if (result.exitCode !== 0) {
-		throw new RuntimeFailure('install', result.stderr || result.stdout);
+		// The guest's filesystem refused a file: nothing here knows why.
+		throw new RuntimeFailure('unknown', result.stderr || result.stdout);
 	}
 }
 

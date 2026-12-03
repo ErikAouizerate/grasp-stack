@@ -60,7 +60,7 @@ export const drills = [
 		}
 	}),
 	d({
-		level: 'moyen',
+		level: 'difficile',
 		title: { fr: 'Paramètres fusionnés', en: 'Merged parameters' },
 		signature: 'export function posts(app) {',
 		prompt: {

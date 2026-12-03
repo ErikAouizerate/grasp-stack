@@ -44,6 +44,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/node/qcm/`              | 120 curated questions + variants                         |
 | `/<locale>/node/drills/`           | 40 functions written from **two progressive hints**      |
 | `/<locale>/node/sandbox/`          | a real Node 24 as a platform (same guest)                |
+| `/<locale>/express/cheatsheet/`    | 10 themed cheatsheets                                    |
+| `/<locale>/express/qcm/`           | 120 curated questions + variants                         |
+| `/<locale>/express/drills/`        | 40 routes written from **two progressive hints**         |
+| `/<locale>/express/sandbox/`       | a real Express 5 on the Node guest (+0.7 MB)             |
 | `/<locale>/typescript/cheatsheet/` | 10 themed cheatsheets                                    |
 | `/<locale>/typescript/qcm/`        | 130 curated questions + variants                         |
 | `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**      |
@@ -127,6 +131,7 @@ pnpm run verify:python  # same for Python: python3 + the track's harness.py
 pnpm run verify:bash    # same for bash: bash + jq + the track's harness.sh
 pnpm run verify:javascript  # same for JavaScript: node + the track's harness.mjs
 pnpm run verify:node    # same for Node.js: the same harness, run on the host
+pnpm run verify:express # same for Express: the harness, from the pinned npm tree, on the host
 pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
 pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
@@ -331,6 +336,8 @@ a second interpreter never edits it:
 src/lib/runtime/assets.json            the host: the kernel, the Alpine image, the apk index (sha256)
 src/lib/tracks/<track>/runner/packages.json
                                        the .apk files that track installs (sha256)
+src/lib/tracks/<track>/runner/npm.json
+                                       a framework's npm tree, built from its committed lock
 src/lib/tracks/<track>/runner/warm.json
                                        an asset no host ships: its published copy, pinned by
                                        sha256, plus the recipe that regenerated it (Go's cache)
@@ -449,6 +456,32 @@ this track is about the platform.
   (`TypeError`).
 - **0 MB on top of the `javascript` track**, and `pnpm run verify:node` runs every drill through the
   same harness on the host.
+
+## Sandbox (real Express)
+
+`/express/sandbox/` boots the `javascript` guest and installs the same `nodejs` packages, then
+unpacks one more asset: the Express tree, **0.7 MB**. npm is not an apk, so the guest cannot install
+it itself — the site serves the tree the way it serves the `.apk` files.
+
+- **The tree is pinned twice.** `runner/package.json` + `runner/package-lock.json` are committed, so
+  `npm ci` resolves the same versions with the same integrity hashes on any machine;
+  `scripts/fetch-npm.mjs` packs the result into one byte-reproducible tarball (entries sorted, owner
+  and mtime zeroed, gzip without name or timestamp) and checks it against the `sha256` in
+  `runner/npm.json`. A tree that changed stops `prepare:runtime` with the new hash to pin.
+- **The guest downloads it from the site's own mirror**, the one apk already talks to, and unpacks it
+  at `/tmp/app/node_modules`; `runner/npm.json`'s file is stored as `*.tar.gz.bin`, because a static
+  host that serves a `.gz` with `Content-Encoding: gzip` would hand the guest the inflated file.
+- **Free run**: the editor's script is written next to `node_modules` and run as an ES module, so
+  `import express from 'express'` resolves like in a project. There is no port and no network in the
+  guest: a drill builds an app, and the harness sends one request **in process**.
+- **Drills**: a drill registers what an app needs (`export function users(app) { … }`). The harness
+  writes one module per run — Express, the `request(routes, { method, url, headers, body })` helper,
+  the solution, one probe per example — imports it and reads its report back from disk. `request`
+  builds the app, awaits `routes(app)`, mounts an `IncomingMessage`/`ServerResponse` pair over an
+  in-memory socket and returns `{ status, headers, text, json }`; a request nobody answers gets
+  Express' own 404 page, an error nobody handles its 500.
+- **`pnpm run verify:express`** unpacks the same tarball on the host and runs every drill through the
+  same harness: no npm, no network, the artifact the guest uses.
 
 ## Sandbox (real TypeScript)
 
@@ -615,6 +648,12 @@ src/
         runner/kernel.ts        the javascript guest (same packages, same cache), own harness
         runner/harness.mjs      writes one ES module per run: helpers, solution, one probe per example
         runner/packages.json    the same nodejs pins as javascript: nothing more to download
+      express/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        the node guest + the npm tree unpacked at /tmp/app
+        runner/harness.mjs      one ES module per run: Express, request(), the solution, the probes
+        runner/npm.json         the pinned tarball of the tree (package-lock.json is committed)
+        runner/packages.json    the nodejs pins, as javascript: nothing more from apk
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     highlight.ts                one highlight.js instance, its grammars and their theme
@@ -635,6 +674,8 @@ scripts/verify-<lang>-drills.mjs  one per track: solution -> script -> a real lo
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
 scripts/verify-node-drills.mjs  the Node one: the ESM harness, every drill through it
+scripts/verify-express-drills.mjs  the Express one: the pinned npm tree unpacked, the same harness
+scripts/fetch-npm.mjs           builds and verifies a track's npm tree, byte-reproducibly
 scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
 scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
 scripts/warm-runtime.mjs       downloads the published Go build cache, or rebuilds it by hand

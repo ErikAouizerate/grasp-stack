@@ -236,7 +236,9 @@ async function main() {
 		const repos = new Set(Object.keys(list).map((name) => name.split('/')[0]));
 		const keys = [
 			...Object.keys(HOST.release),
-			...Object.keys(HOST.alpine).filter((path) => repos.has(path.split('/')[0])),
+			...Object.keys(HOST.alpine)
+				.filter((path) => repos.has(path.split('/')[0]))
+				.map((path) => `${HOST.apkDir}/${path}`),
 			...Object.keys(list).map((name) => `${HOST.apkDir}/${name}`),
 			...(seeds[slug] ? [seeds[slug].file] : []),
 			...(npm[slug] ? [npm[slug].file] : [])

@@ -3,61 +3,63 @@ import { d } from './helpers.ts';
 export const drills = [
 	d({
 		level: 'facile',
-		title: { fr: 'Créé', en: 'Created' },
-		signature: 'export function store(app) {',
+		title: { fr: 'Sans corps', en: 'No body' },
+		signature: 'export function health(app) {',
 		prompt: {
-			fr: 'Réponds à `POST /items` par le statut `201` et le JSON `{ created: true }`.',
-			en: 'Answer `POST /items` with the status `201` and the JSON `{ created: true }`.'
+			fr: '`GET /health` répond `204` et ne porte ni corps ni type de contenu.',
+			en: '`GET /health` answers `204` and carries neither a body nor a content type.'
 		},
 		examples: [
-			["(await request(store, { method: 'POST', url: '/items' })).status", '201'],
-			["(await request(store, { method: 'POST', url: '/items' })).json", '{"created":true}'],
-			["(await request(store, { url: '/items' })).status", '404']
+			["(await request(health, { url: '/health' })).status", '204'],
+			["(await request(health, { url: '/health' })).text", '""'],
+			["(await request(health, { url: '/health' })).headers['content-type']", 'undefined']
 		],
-		solution: "app.post('/items', (req, res) => res.status(201).json({ created: true }));",
+		solution: "app.get('/health', (req, res) => res.status(204).end());",
 		hints: [
 			{
-				fr: 'Un statut ne s’écrit pas dans le corps : il se pose avant que la réponse ne parte, et la méthode compte autant que le chemin.',
-				en: 'A status does not go in the body: it is set before the response leaves, and the method matters as much as the path.'
+				fr: 'Certains statuts interdisent un corps : ce qu’on passerait à `send` ne partirait pas, et le type non plus.',
+				en: 'Some statuses forbid a body: what `send` would take never leaves, and neither does the type.'
 			},
 			{
-				fr: '`res.status(201)` rend `res`, et `res.json(…)` envoie le corps dans la même chaîne.',
-				en: '`res.status(201)` returns `res`, and `res.json(…)` sends the body in the same chain.'
+				fr: '`res.status` pose le code, `res.end` termine la réponse sans rien écrire.',
+				en: '`res.status` sets the code, `res.end` closes the response without writing anything.'
 			}
 		],
 		why: {
-			fr: '`res.status` écrit `statusCode` sur la réponse et rend l’objet, donc `json` envoie le corps une seule fois, avec un statut que `send` ne touche pas.',
-			en: '`res.status` writes `statusCode` on the response and returns it, so `json` sends the body once, with a status `send` never touches.'
+			fr: 'Un `204` n’a pas de corps : `res.end()` ferme la réponse, là où `res.send("")` poserait un type et une longueur.',
+			en: 'A `204` has no body: `res.end()` closes the response, where `res.send("")` would set a type and a length.'
 		}
 	}),
 	d({
 		level: 'facile',
-		title: { fr: 'Déplacé', en: 'Moved' },
-		signature: 'export function legacy(app) {',
+		title: { fr: 'Statut et son texte', en: 'Status and its text' },
+		signature: 'export function create(app) {',
 		prompt: {
-			fr: '`GET /old` redirige définitivement vers `/new`, qui répond `new`.',
-			en: '`GET /old` redirects permanently to `/new`, which answers `new`.'
+			fr: '`POST /items` répond `201` avec le corps par défaut de ce statut, en texte.',
+			en: '`POST /items` answers `201` with that status’ default body, as text.'
 		},
 		examples: [
-			["(await request(legacy, { url: '/old' })).status", '301'],
-			["(await request(legacy, { url: '/old' })).headers.location", '"/new"'],
-			["(await request(legacy, { url: '/new' })).text", '"new"']
+			["(await request(create, { method: 'POST', url: '/items' })).status", '201'],
+			["(await request(create, { method: 'POST', url: '/items' })).text", '"Created"'],
+			[
+				"(await request(create, { method: 'POST', url: '/items' })).headers['content-type']",
+				'"text/plain; charset=utf-8"'
+			]
 		],
-		solution:
-			"app.get('/old', (req, res) => res.redirect(301, '/new'));\napp.get('/new', (req, res) => res.send('new'));",
+		solution: "app.post('/items', (req, res) => res.sendStatus(201));",
 		hints: [
 			{
-				fr: 'Un `302` passerait le test du `Location` mais pas celui du statut : la permanence se choisit, elle n’est pas devinée.',
-				en: 'A `302` would pass the `Location` check but not the status one: permanence is chosen, not guessed.'
+				fr: 'Le corps n’est pas à écrire : la bibliothèque connaît déjà le texte qui va avec le code.',
+				en: 'The body is not to be written: the library already knows the text that goes with the code.'
 			},
 			{
-				fr: '`res.redirect` prend le statut en premier argument et l’URL en second.',
-				en: '`res.redirect` takes the status as its first argument and the URL as its second.'
+				fr: '`res.sendStatus` prend le code et s’occupe des deux autres.',
+				en: '`res.sendStatus` takes the code and handles the other two.'
 			}
 		],
 		why: {
-			fr: '`redirect` vaut `302` sans statut explicite : `301` se passe en premier argument, et le `Location` vient de l’URL encodée.',
-			en: '`redirect` is `302` without an explicit status: `301` goes in the first argument, and the `Location` comes from the encoded URL.'
+			fr: '`res.sendStatus(201)` écrit le code, le texte `Created` et un type `text/plain` : `res.send(201)` aurait, lui, envoyé le nombre comme corps.',
+			en: '`res.sendStatus(201)` writes the code, the text `Created` and a `text/plain` type: `res.send(201)` would have sent the number as the body.'
 		}
 	}),
 	d({
@@ -121,8 +123,8 @@ export const drills = [
 				en: 'A conditional response sends nothing: the comparison has to leave the handler before the body.'
 			},
 			{
-				fr: '`req.get("if-none-match")` lit l’en-tête, `res.status(304).end()` termine sans corps.',
-				en: '`req.get("if-none-match")` reads the header, `res.status(304).end()` ends with no body.'
+				fr: '`req.get` lit l’en-tête ; pour terminer sans corps, `res.status` suivi de `res.end`.',
+				en: '`req.get` reads the header; to end with no body, `res.status` followed by `res.end`.'
 			}
 		],
 		why: {

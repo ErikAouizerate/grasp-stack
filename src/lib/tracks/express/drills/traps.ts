@@ -67,17 +67,19 @@ export const drills = [
 		title: { fr: 'Liste des méthodes', en: 'Method list' },
 		signature: 'export function verbs(app) {',
 		prompt: {
-			fr: 'Déclare `GET /status` qui répond `ok`, et laisse Express répondre seul aux `OPTIONS` sur ce chemin : l’en-tête `Allow` annonce ce que la route accepte.',
-			en: 'Declare `GET /status` answering `ok`, and let Express answer `OPTIONS` on that path itself: the `Allow` header announces what the route accepts.'
+			fr: 'Déclare `GET /status` et `POST /health`, tous deux répondant `ok`, et laisse Express répondre seul aux `OPTIONS` : l’en-tête `Allow` annonce ce que chaque route accepte.',
+			en: 'Declare `GET /status` and `POST /health`, both answering `ok`, and let Express answer `OPTIONS` itself: the `Allow` header announces what each route accepts.'
 		},
 		examples: [
 			[
 				"(await request(verbs, { method: 'OPTIONS', url: '/status' })).headers.allow",
 				'"GET, HEAD"'
 			],
+			["(await request(verbs, { method: 'OPTIONS', url: '/health' })).headers.allow", '"POST"'],
 			["(await request(verbs, { method: 'OPTIONS', url: '/nope' })).status", '404']
 		],
-		solution: "app.get('/status', (req, res) => res.send('ok'));",
+		solution:
+			"app.get('/status', (req, res) => res.send('ok'));\napp.post('/health', (req, res) => res.send('ok'));",
 		hints: [
 			{
 				fr: 'Aucun gestionnaire `OPTIONS` n’est à écrire : le routeur en produit un quand une route correspond au chemin.',

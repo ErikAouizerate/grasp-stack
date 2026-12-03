@@ -163,16 +163,37 @@ function __sink(chunks) {
 	return socket;
 }
 
-/** Express' finalhandler, for the two cases nobody answered: 404 and unhandled error. */
+/** The escaping finalhandler does before it writes the message into the page. */
+function __escape(text) {
+	return String(text)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+}
+
+/**
+ * Express' finalhandler, for the two cases nobody answered: 404 and unhandled
+ * error. Content-Length and the two security headers are part of it — without
+ * the length Node frames the body with chunked encoding and every drill would
+ * read the framing instead of the page.
+ */
+function __send(res, status, message) {
+	const body =
+		'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n' +
+		'</head>\n<body>\n<pre>' + __escape(message) + '</pre>\n</body>\n</html>\n';
+	res.statusCode = status;
+	res.setHeader('Content-Security-Policy', "default-src 'none'");
+	res.setHeader('Content-Type', 'text/html; charset=utf-8');
+	res.setHeader('X-Content-Type-Options', 'nosniff');
+	res.setHeader('Content-Length', String(Buffer.byteLength(body)));
+	res.end(body);
+}
+
 function __finish(res, method, url) {
 	if (res.headersSent || res.writableEnded) return;
-	res.statusCode = 404;
-	res.setHeader('Content-Type', 'text/html; charset=utf-8');
-	res.end(
-		'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Error</title>\n' +
-			'</head>\n<body>\n<pre>Cannot ' + method + ' ' + String(url).replace(/</g, '&lt;') +
-			'</pre>\n</body>\n</html>\n'
-	);
+	__send(res, 404, 'Cannot ' + method + ' ' + url);
 }
 
 /**
@@ -191,7 +212,10 @@ async function request(routes, spec = {}) {
 	const headers = { host: 'localhost', ...(spec.headers ?? {}) };
 	if (raw && !headers['content-length']) headers['content-length'] = String(Buffer.byteLength(raw));
 
-	const req = new __IncomingMessage(new __Duplex({ read() {} }));
+	const open = new __Duplex({ read() {} });
+	open.remoteAddress = '127.0.0.1';
+	open.remotePort = 0;
+	const req = new __IncomingMessage(open);
 	req.method = method;
 	req.url = url;
 	req.headers = headers;
@@ -209,10 +233,11 @@ async function request(routes, spec = {}) {
 	// Express answers through the callback only when nobody handled the request.
 	app.handle(req, res, (error) => {
 		if (!error) return __finish(res, method, url);
-		if (res.headersSent) return;
-		res.statusCode = error.status ?? 500;
-		res.setHeader('Content-Type', 'text/html; charset=utf-8');
-		res.end('<pre>' + String(error.stack ?? error) + '</pre>');
+		// Nothing can be written any more: finalhandler destroys the socket, so a
+		// handler that wrote and then threw fails instead of hanging the run.
+		if (res.headersSent) return res.destroy();
+		const stack = String(error.stack ?? error);
+		__send(res, error.status ?? 500, stack.split('\n').join('\n'));
 	});
 	await finished;
 

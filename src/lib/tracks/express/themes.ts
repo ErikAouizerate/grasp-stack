@@ -27,8 +27,8 @@ export const themes: ThemeSeed[] = [
 		slug: 'middleware',
 		title: { fr: 'Middleware', en: 'Middleware' },
 		blurb: {
-			fr: 'L’ordre de la pile, `next()` qui rend la main, `next(\'route\')`, ce qu’un middleware peut lire.',
-			en: 'The stack order, `next()` that hands over, `next(\'route\')`, what a middleware may read.'
+			fr: "L’ordre de la pile, `next()` qui rend la main, `next('route')`, ce qu’un middleware peut lire.",
+			en: "The stack order, `next()` that hands over, `next('route')`, what a middleware may read."
 		}
 	},
 	{

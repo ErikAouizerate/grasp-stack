@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`node`, `typescript`, `go` today), fully
+`node`, `express`, `typescript`, `go` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -36,7 +36,7 @@ pnpm run verify:<slug>       # every drill of that track, through a local interp
 
 `verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) wraps each drill's solution in
 `drillSource` and runs every example against the real engine on this machine: `sqlite3`, `python3`,
-`bash` + `jq`, `node` (javascript, node and typescript), `go`. The typescript one also runs `tsc --strict`
+`bash` + `jq`, `node` (javascript, node, typescript and express), `go`. The typescript one also runs `tsc --strict`
 over every drill body, because its sandbox holds no compiler and `check:types` never sees a
 solution. It is **not** part of `pnpm run check`, which has to run on a machine without those
 interpreters; run it whenever a drill changes.
@@ -193,8 +193,17 @@ server, no proxy.
   raising `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), and `runner/harness.mjs` erases the solution and
   every example with `stripTypeScriptTypes(..., { mode: 'transform' })` before V8 sees them. No
   compiler is vendored and no build step is added: the eraser is the engine's own. No gate compares
-  the package pins, and the same `nodejs` list is now written in three files (`javascript`,
-  `typescript`, `node`), so a node bump touches all three together.
+  the package pins, and the same `nodejs` list is now written in four files (`javascript`,
+  `typescript`, `node`, `express`), so a node bump touches all four together.
+- **npm is not an apk**: a framework track commits `runner/package.json` +
+  `runner/package-lock.json`, declares the archive in `runner/npm.json` (`file`, `sha256`), and
+  `scripts/fetch-npm.mjs` builds it once at `prepare:runtime` with `npm ci`: entries sorted, owner and
+  mtime zeroed, gzip without name or timestamp, so the archive is byte-reproducible and the pin means
+  something on a machine that never had the tree. A hash mismatch stops `prepare:runtime` with the new
+  hash to pin; it never ships a tree nobody vouched for. The guest downloads the archive from the
+  same routed mirror apk uses and unpacks it. The archive is named `*.tar.gz.bin` for the reason the
+  apk index is: a host that serves a `.gz` with `Content-Encoding: gzip` would hand the guest the
+  inflated file. GNU tar is required to normalise the tree; the script says so when it is missing.
 - `node` is the `javascript` guest without the language: same image, same `nodejs` pins, **0 MB** more,
   and its own harness because what runs inside differs. A drill there is a whole ES module, so the
   harness does not interpret the answer itself: it writes one module (grading helpers, then the
