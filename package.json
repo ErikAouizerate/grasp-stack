@@ -1,0 +1,59 @@
+{
+	"name": "grasp-stack",
+	"version": "1.0.0",
+	"author": "Erik Aouizerate",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22.18"
+	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"predev": "npm run prepare:runtime",
+		"build": "vite build",
+		"prebuild": "npm run prepare:runtime",
+		"postbuild": "node scripts/prune-runtime.mjs",
+		"build:full": "vite build",
+		"prebuild:full": "npm run prepare:runtime",
+		"preview": "vite preview",
+		"check": "node scripts/check-data.ts",
+		"precheck": "npm run i18n",
+		"check:types": "svelte-check --tsconfig ./tsconfig.json",
+		"precheck:types": "npm run i18n",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",
+		"prepare:runtime": "node scripts/fetch-runtime.mjs"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.0",
+		"@inlang/paraglide-js": "^3.2.2",
+		"@inlang/plugin-message-format": "^4.6.3",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.4.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26.6.11",
+		"eslint": "^10.16.0",
+		"eslint-plugin-better-tailwindcss": "^4.11.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.0",
+		"highlight.js": "^11.12.0",
+		"marked": "^18.4.0",
+		"prettier": "^3.10.2",
+		"prettier-plugin-svelte": "^4.0.0",
+		"svelte": "^5.60.0",
+		"svelte-check": "^4.7.9",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.74.0",
+		"unkernel": "0.3.0-261202-b033dc7",
+		"vite": "^8.4.1"
+	}
+}

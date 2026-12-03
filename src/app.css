@@ -1,0 +1,293 @@
+@import 'tailwindcss';
+
+/* Design tokens, exposed to Tailwind as theme variables: `bg-bg`, `text-fg`,
+   `border-line`, `bg-accent-soft`… follow the light/dark media query because
+   they resolve to the CSS variables below (inline = no copy at build time). */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-bg-soft: var(--bg-soft);
+	--color-bg-sunk: var(--bg-sunk);
+	--color-fg: var(--fg);
+	--color-fg-muted: var(--fg-muted);
+	--color-line: var(--line);
+	--color-accent: var(--accent);
+	--color-accent-fg: var(--accent-fg);
+	--color-accent-soft: var(--accent-soft);
+	--color-warn: var(--warn);
+	--color-warn-soft: var(--warn-soft);
+	--color-danger: var(--danger);
+	--color-danger-soft: var(--danger-soft);
+	--color-ok: var(--ok);
+	--color-ok-soft: var(--ok-soft);
+	--color-code-bg: var(--code-bg);
+	--color-code-fg: var(--code-fg);
+	--font-sans: var(--sans);
+	--font-mono: var(--mono);
+	--radius-card: var(--radius);
+}
+
+:root {
+	--bg: #f6f7fb;
+	--bg-soft: #ffffff;
+	--bg-sunk: #eceef6;
+	--fg: #14161f;
+	--fg-muted: #5b6070;
+	--line: #dfe2ee;
+	--accent: #0f766e;
+	--accent-fg: #ffffff;
+	--accent-soft: #ccfbf1;
+	--warn: #b45309;
+	--warn-soft: #fef3c7;
+	--danger: #b91c1c;
+	--danger-soft: #fee2e2;
+	--ok: #15803d;
+	--ok-soft: #dcfce7;
+	--code-bg: #14161f;
+	--code-fg: #e6e8f0;
+	--radius: 14px;
+	--mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+	--sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--pad: clamp(1rem, 0.6rem + 1.6vw, 1.75rem);
+	/* resolved lazily against the light/dark --bg above */
+	--bg-glass: color-mix(in srgb, var(--bg) 88%, transparent);
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #0b1020;
+		--bg-soft: #121831;
+		--bg-sunk: #0e1428;
+		--fg: #e8eaf3;
+		--fg-muted: #9aa2bd;
+		--line: #26304f;
+		--accent: #5eead4;
+		--accent-fg: #06231f;
+		--accent-soft: #103b38;
+		--warn: #fbbf24;
+		--warn-soft: #3a2c0c;
+		--danger: #fca5a5;
+		--danger-soft: #3d1414;
+		--ok: #86efac;
+		--ok-soft: #10301b;
+		--code-bg: #070b16;
+		--code-fg: #dfe3f5;
+	}
+}
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--fg);
+		font-family: var(--sans);
+		font-size: 16px;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		line-height: 1.2;
+		margin: 0 0 0.5em;
+		letter-spacing: -0.01em;
+	}
+
+	h1 {
+		font-size: clamp(1.6rem, 1.1rem + 2vw, 2.3rem);
+	}
+	h2 {
+		font-size: clamp(1.3rem, 1.05rem + 1vw, 1.7rem);
+	}
+	h3 {
+		font-size: 1.12rem;
+	}
+
+	p {
+		margin: 0 0 1em;
+	}
+
+	a {
+		color: var(--accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 2px;
+	}
+
+	::selection {
+		background: var(--accent);
+		color: var(--accent-fg);
+	}
+
+	code,
+	kbd,
+	pre {
+		font-family: var(--mono);
+		font-size: 0.9em;
+	}
+
+	code {
+		background: var(--bg-sunk);
+		border: 1px solid var(--line);
+		border-radius: 5px;
+		padding: 0.05em 0.32em;
+	}
+
+	pre {
+		background: var(--code-bg);
+		color: var(--code-fg);
+		padding: 0.85rem 1rem;
+		border-radius: 10px;
+		overflow-x: auto;
+		line-height: 1.55;
+		margin: 0 0 1em;
+	}
+
+	pre code {
+		background: none;
+		border: 0;
+		padding: 0;
+		font-size: 0.86rem;
+		color: inherit;
+	}
+}
+
+/* Markdown output only: it is HTML we do not write, so utilities cannot apply. */
+@layer components {
+	.prose {
+		font-size: 0.98rem;
+	}
+
+	.prose h2 {
+		margin-top: 1.9em;
+		padding-bottom: 0.25em;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.prose h3 {
+		margin-top: 1.5em;
+		font-size: 1.05rem;
+	}
+
+	.prose h4 {
+		margin-top: 1.2em;
+		font-size: 0.95rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--fg-muted);
+	}
+
+	.prose ul,
+	.prose ol {
+		padding-left: 1.25em;
+		margin: 0 0 1em;
+	}
+
+	.prose li {
+		margin-bottom: 0.3em;
+	}
+
+	.prose li > code {
+		font-size: 0.86em;
+	}
+
+	.prose blockquote {
+		margin: 0 0 1em;
+		padding: 0.65rem 0.9rem;
+		border-left: 3px solid var(--accent);
+		background: var(--bg-sunk);
+		border-radius: 0 8px 8px 0;
+		color: var(--fg);
+	}
+
+	.prose blockquote p:last-child {
+		margin-bottom: 0;
+	}
+
+	.prose table {
+		width: 100%;
+		border-collapse: collapse;
+		margin: 0 0 1.2em;
+		font-size: 0.88rem;
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	.prose th,
+	.prose td {
+		border: 1px solid var(--line);
+		padding: 0.4rem 0.6rem;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.prose th {
+		background: var(--bg-sunk);
+		font-weight: 700;
+	}
+
+	.prose hr {
+		border: 0;
+		border-top: 1px solid var(--line);
+		margin: 2em 0;
+	}
+
+	.prose > :first-child {
+		margin-top: 0;
+	}
+}
+
+/* Stacked cards instead of sideways-scrolling tables on a phone. */
+@media (max-width: 640px) {
+	.prose table {
+		display: block;
+		white-space: normal;
+		font-size: 0.88rem;
+	}
+	.prose thead {
+		display: none;
+	}
+	.prose tbody,
+	.prose tr,
+	.prose td {
+		display: block;
+	}
+	.prose tr {
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		padding: 0.35rem 0.6rem;
+		margin-bottom: 0.6rem;
+	}
+	.prose td {
+		display: block;
+		border: 0;
+		padding: 0.15rem 0 0.35rem;
+		overflow-wrap: anywhere;
+	}
+	.prose td > * {
+		min-width: 0;
+	}
+	.prose td code {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.prose td::before {
+		content: attr(data-label);
+		display: block;
+		color: var(--fg-muted);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		margin-bottom: 0.1rem;
+	}
+	.prose td:not([data-label]) {
+		display: block;
+	}
+}

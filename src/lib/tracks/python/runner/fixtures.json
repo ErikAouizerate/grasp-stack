@@ -1,0 +1,9 @@
+{
+	"a.txt": "un\ndeux\n",
+	"vide.txt": "",
+	"data.json": "{\"a\": 1}\n",
+	"vide.json": "{}\n",
+	"data/": null,
+	"data/a.csv": "x\n1\n",
+	"vide/": null
+}

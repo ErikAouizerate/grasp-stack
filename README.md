@@ -1,0 +1,429 @@
+# Grasp Stack
+
+A static, mobile-first practice ground for developers who still want to **read** the code an LLM
+writes: themed cheatsheets, a quiz, token drills and a real interpreter in the page — one language at a
+time, in French or English.
+
+> stay a dev.
+
+**The premise.** An LLM writes more and more of the syntax; the semantics stay yours. The day you
+stop reading code is the day you lose the ability to review it, debug it, and be trusted with it. So
+this is not a course — it is a place to keep the reflexes: read a cheatsheet, spot the trap, rebuild a
+snippet from its tokens, run it for real.
+
+Stack: SvelteKit 3 + Svelte 5 runes, strict TypeScript, Vite, `@sveltejs/adapter-static`, Tailwind
+CSS v4 (utilities in markup, design tokens in `@theme`), Paraglide JS for the messages, `marked` for
+the markdown, `highlight.js` for the sandbox editor, ESLint + Prettier. No backend, no persistence,
+and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
+
+## Tracks
+
+A **track** is one language, platform or framework, with its own themes, content, data and
+interpreter. Everything lives under one URL prefix per track:
+
+| URL                            | Content                                                |
+| ------------------------------ | ------------------------------------------------------ |
+| `/`                            | redirects to `/fr/`                                    |
+| `/<locale>/`                   | language (track) chooser: `fr` or `en`                 |
+| `/<locale>/python/`            | track home: counts, how to use it                      |
+| `/<locale>/python/cheatsheet/` | 14 themed cheatsheets, one markdown file each          |
+| `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants      |
+| `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens** |
+| `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)          |
+
+One build, one deploy, one repo: adding a language adds a prefix, not a site.
+
+## Locales
+
+Two locales, `fr` (default) and `en`, both prefixed in the URL: `/fr/python/drills/`
+and `/en/python/drills/` are the same page, prerendered twice. The header switcher
+keeps the current page when it swaps the prefix, and every page declares
+`<link rel="alternate" hreflang>` for both locales.
+
+- **Interface text** is a [Paraglide JS](https://paraglidejs.com/) message catalogue:
+  `messages/fr.json` and `messages/en.json`, one flat key each, `{name}` placeholders.
+  The Vite plugin compiles them into typed message functions under
+  `src/lib/paraglide/` (generated, git-ignored); pages call
+  `m['qcm.title']({ ...params }, { locale: lang })` and import `m` from
+  `src/lib/i18n/index.ts`, the only i18n seam. Paraglide falls back to the base
+  locale for a missing key, so `npm run check` compares the two key sets and
+  fails the moment they drift — a missing `en` string never ships silently.
+- **Content** stays next to the track, one folder per locale for the cheatsheets
+  (`cheatsheet/fr/`, `cheatsheet/en/`), and one file per theme for the questions
+  and drills: the prose is per-locale inside the file (`{ fr, en }`), the code is
+  written once.
+- **Never translated**: code, API names, identifiers, `answer` token sequences,
+  `solution`, `signature`, `decoys`, `examples`, and the answer index of a question.
+  Only prose changes: cheatsheets, `prompt`, `title`, `why`, labels.
+- A cheatsheet missing in a locale falls back to French: `npm run check` lists every one
+  of them. The interface and the question/drill prose cannot fall back: both
+  locales are required.
+
+```bash
+npm run i18n             # compile messages/{fr,en}.json (also run by dev/build/check)
+npm run check            # structure + bilingual data, warnings for untranslated cheatsheets
+STRICT=1 npm run check   # same, but a missing cheatsheet fails the check
+```
+
+Adding a string means adding the same key to both message files: the check fails as
+soon as they drift.
+
+## Types
+
+Every file under `src/` is TypeScript and `strict: true`, components included (`<script lang="ts">`).
+`src/lib/types.ts` holds the data contract — `Localized`, `Theme`, `Question`, `Drill`, `Track` — so
+the table under "Add a language" is checked instead of described:
+
+- a **seed** (`QuestionSeed`, `DrillSeed`) is what a content module exports: prose as `{ fr, en }`,
+  code written once.
+- the **flat** form (`Question`, `Drill`) is what a page renders: the prose has been resolved for
+  the locale of the page.
+- `q()` and `d()` reject a half-translated entry at import time, and `buildTrack()` returns a
+  `Track`, so a missing key in the contract is a compile error.
+
+```bash
+npm run check:types   # svelte-check, no emit
+```
+
+`scripts/check-data.ts` runs through Node's native type stripping: no `ts-node`, no build step.
+
+## Commands
+
+```bash
+npm install
+
+npm run dev          # http://localhost:5173, serves the runtime assets too
+npm run build        # writes the site to build/ (a few MB, no interpreter)
+npm run build:full   # same, but ships static/runtime/ inside build/ (~28 MB)
+npm run preview      # serves build/ locally (no /runtime: use build:full to try the sandbox)
+
+npm run i18n         # compiles the message catalogue into src/lib/paraglide/
+npm run check        # validates the question and drill data, for every track and locale
+npm run check:types  # svelte-check: types of every module, component and script
+npm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
+npm run lint:fix     # same, fixing what can be fixed
+npm run format       # Prettier on the source
+
+npm run prepare:runtime   # fetches the interpreter assets (also run by dev/build)
+```
+
+`npm run lint` is what keeps the Tailwind classes canonical: `max-w-[44rem]` is reported as
+`max-w-176`, `tab-size` shorthand issues, duplicate or conflicting utilities, unknown classes
+(`eslint-plugin-better-tailwindcss`, pointed at `src/app.css` so it compiles the real class list).
+
+`npm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
+the Alpine image and Python's `.apk` files into `static/` (25 MB, git-ignored). `dev` and `build` run
+it automatically, so a fresh checkout only needs `npm install && npm run dev`.
+
+## Add a language
+
+The routes and components under `src/routes/[lang]/[track]/` are language-agnostic: they read everything
+from the track registry. To add a language:
+
+1. **Create `src/lib/tracks/<lang>/`** with the same shape as `python/`:
+
+   ```
+   track.ts                 buildTrack(lang) -> the object the pages consume
+   themes.ts                [{ slug, title: { fr, en }, blurb: { fr, en } }]
+   cheatsheet/<locale>/     one markdown file per theme, <slug>.md (first `# heading` is stripped)
+   questions/               one module per theme with questions, exporting `questions`
+   drills/                  one module per theme with drills, exporting `drills`
+   generators/index.ts      optional: randomised question variants, exporting `generateQuestions`
+   ```
+
+2. **Export the same surface from `buildTrack(lang)`** — it is the contract the pages rely on:
+
+   | Key                                                                                           | Used by                                   |
+   | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
+   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox |
+   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter      |
+   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                       |
+   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                            |
+   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                           |
+   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                           |
+
+   `python/track.ts` builds it, and the `Track` type in `src/lib/types.ts` is the contract
+   `svelte-check` enforces.
+
+3. **Register it** in `src/lib/tracks/index.ts`: add it to `builders`. That single map drives
+   the chooser, the header, the 404 guards, `entries` and `npm run check`.
+
+4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
+   `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
+   and a `load()` that dynamically imports the module. Nothing else changes: the sandbox page, the
+   progress window and the cache are already generic.
+
+Nothing else to touch: no route, no component, no script knows a language by name.
+
+## Adding content to a track
+
+Paths below are relative to `src/lib/tracks/<lang>/`. Content is written **once**, for both
+locales: a string shared by the two languages stays a plain string, and only the wording that
+actually differs becomes a `{ fr, en }` object. `localized(value, lang)` resolves it, and the
+factories reject a half-translated entry at import time.
+
+### A question
+
+In `questions/<theme>.ts`:
+
+```js
+q(
+	'moyen',
+	{ fr: 'Que vaut `-7 % 3` ?', en: 'What is `-7 % 3`?' },
+	['2', '-1', '1', '-2'], // code: identical in both locales
+	0,
+	{ fr: 'Le modulo suit le signe du diviseur.', en: 'Modulo follows the sign of the divisor.' },
+	{ mono: true }
+);
+```
+
+Signature: `q(level, prompt, options, answerIndex, explanation, extra)`.
+`level` is `'facile' | 'moyen' | 'difficile'`; `mono: true` renders the options as code.
+An option is a string when both locales read the same (`'42'`, `'True'`), or a `{ fr, en }` pair when
+the wording differs (`{ fr: 'Lève ValueError', en: 'Raises ValueError' }`).
+Options are shuffled at session start, so the stored index only has to be correct, not random.
+
+### A drill
+
+In `drills/<theme>.ts`:
+
+```js
+d(
+	'moyen',
+	{ fr: 'Somme des paires', en: 'Pair sums' },
+	'def pair_sums(xs):', // context line, empty for a full declaration
+	{
+		fr: 'Renvoie la somme de chaque paire consécutive.',
+		en: 'Return the sum of each consecutive pair.'
+	},
+	[['pair_sums([1, 2, 3])', '[3, 5]']],
+	['return', '[a + b', 'for a, b in', 'zip(', 'xs,', 'xs[1:]', ')]'],
+	['sum(xs)', 'zip(xs, xs[-1:])'], // plausible wrong tokens
+	{
+		fr: 'zip(xs, xs[1:]) fabrique les paires voisines sans index.',
+		en: 'zip(xs, xs[1:]) builds the neighbouring pairs without an index.'
+	},
+	'return [a + b for a, b in zip(xs, xs[1:])]' // reference solution, shared
+);
+```
+
+`title`, `prompt` and `why` are prose; `signature`, `examples`, `answer`, `decoys` and `solution`
+are code and are written once for every locale.
+`answer` is the canonical token sequence; `'\n'` is a line break and is rendered as `⏎`.
+Validation compares the tapped sequence to `answer` exactly, so the tokens must spell the
+reference solution. `npm run check` verifies the structure, duplicate options, decoys equal to the
+solution, and fuzzes the generators for every locale.
+
+### A theme
+
+1. Add an entry to `themes.ts` (`slug`, `title`, `blurb`, each per locale).
+2. Add `cheatsheet/fr/<slug>.md` and `cheatsheet/en/<slug>.md`.
+3. Add `questions/<slug>.ts` exporting `questions`, registered in `questions/index.ts`.
+4. Optionally add `drills/<slug>.ts` exporting `drills`, registered in `drills/index.ts`.
+
+## Runtimes
+
+An interpreter is a **track-level module**, not a page detail:
+
+```
+lib/runtime/
+  types.ts        TrackRuntime, RuntimeModule, RuntimeProgress, RuntimeFailure
+  base.ts         where the assets live ($app/env/public), Cache Storage, byte-counted fetch
+  state.svelte.ts the one booted interpreter, shared reactive state, retry
+lib/tracks/python/runner/kernel.ts   the Python implementation
+```
+
+Adding an interpreter is implementing `RuntimeModule` — `onProgress`, `boot`, `runFree`, `runDrill`,
+and optionally `stop` — and exposing it from the track:
+
+```ts
+export const runtime: TrackRuntime = {
+	id: 'sql',
+	label: 'SQLite 3',
+	bytes: 8_000_000,
+	load: async () => (await import('./runner/kernel.ts')).default
+};
+```
+
+What you get without writing anything else:
+
+- **Lazy**: `load()` is a dynamic import, so the module and its assets never touch a page that does
+  not need them, and never enter the initial bundle.
+- **Downloaded on entering the track** (`[track]/+layout.svelte`, after hydration), with a window
+  that reports the stage, the current file and the bytes, and a retry button on failure.
+- **Cached** in Cache Storage, keyed by the manifest version, with old versions pruned.
+- **Translated**: the module reports a `RuntimeFailureCode` and a stage id; the sentences live in
+  `messages/{fr,en}.json`, never in the runtime.
+- **Out of the build**: assets are served from `PUBLIC_RUNTIME_BASE_URL`, deleted from `build/` by
+  `scripts/prune-runtime.mjs` unless you ask for `build:full`.
+
+`scripts/fetch-runtime.mjs` is the Python one (pinned version, sha256, `manifest.json` with the file
+sizes the progress bar needs). A second interpreter adds its own download list, in the same shape.
+
+## Sandbox (real Python)
+
+`/python/sandbox/` runs **a real Linux and a real Python 3** in the page. Nothing is emulated at the
+Python level:
+
+1. `python/runner/kernel.ts` loads the vendored `unkernel` SDK (Linux 7 compiled to WebAssembly;
+   Alpine aarch64 user space runs on an emulated CPU with real page tables) and boots the Alpine
+   image. The module is behind `runtime.load()`, a dynamic import: it never loads on a page that
+   does not need it.
+2. `apk add python3` installs Python from `alpine/**/*.apk`. Those 17 files are
+   served by the site itself: `fetchRoutes` answers the guest's `dl-cdn.alpinelinux.org` requests
+   from our own origin, and `kernel.ts` switches apk to plain HTTP first. No network, no proxy, no
+   server: the site stays purely static.
+3. The guest writes the fixtures and `harness.py` to `/tmp/drills`, then runs `python3` for each
+   execution (`exec`, with an `AbortSignal` so a runaway loop is killed).
+
+The editor (`lib/components/CodeEditor.svelte`) is a transparent textarea over a highlighted `<pre>`
+(highlight.js, Python only), with a synced line-number gutter; `Tab` indents, and its height follows
+the number of lines within a fixed range.
+
+The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example
+`pass` (repr or float match), `fail`, or `manual` when the expected value is a note rather than a
+Python value (`fichier écrit`). Drills assume the imports their token answers never show (`Counter`,
+`Path`, `date`, …): the harness loads a documented prelude, shown in the page.
+
+Limits to know about:
+
+- **~25 MB on first use**, cached in Cache Storage afterwards (`lib/runtime/base.ts`), so a second
+  visit boots from disk. The _install_ is repeated at each page load (~3 s) because the guest's disk
+  is in memory; there is no persistence.
+- **Downloaded when you enter the track**, not when you reach the sandbox: a small window reports
+  the stage, the file being transferred and the bytes, and can be dismissed (it keeps loading).
+- **Modern browsers only**: JSPI is required (Chrome/Edge 137+, Firefox 153+, Safari 27+). The page
+  checks support before downloading anything.
+- **Standard library only**: the numpy and pandas themes stay token-only on `/python/drills/`.
+- **15 s per run**: a hanging program is killed (SIGKILL) and the sandbox stays usable.
+- The guest runs as root in `/tmp/drills`; changing it would only add friction.
+
+## Deploy
+
+`npm run build` produces plain static files: deploy `build/` anywhere.
+
+The interpreters are **not** in it. `PUBLIC_RUNTIME_BASE_URL` (declared in `src/env.ts`, documented in `.env.example`) says where the browser fetches them:
+
+| Situation                    | What to do                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| One directory, simplest      | `npm run build:full` → `build/` already contains `runtime/`; deploy it whole                               |
+| Small site, assets elsewhere | upload `static/runtime/` to a CDN or an object store, set `PUBLIC_RUNTIME_BASE_URL=https://…/` and rebuild |
+| Local sandbox                | nothing: `npm run dev` serves `/runtime/` from `static/runtime/` (range requests included)                 |
+
+### Vercel
+
+`vercel.json` is committed, so importing the GitHub repository is the whole setup — no setting to
+adjust in the dashboard:
+
+| Setting         | Value                                                                      |
+| --------------- | -------------------------------------------------------------------------- |
+| Install Command | `npm ci`                                                                   |
+| Build Command   | `npm run build:full`                                                       |
+| Output          | `build`                                                                    |
+| Framework       | `null` — Vercel must serve `build/` as-is, not run its own SvelteKit build |
+
+That deploys one directory where `/runtime/` sits next to the pages, so the sandbox works on the
+first visit. Caching is already wired: `/runtime/*` is `immutable` (asset URLs carry the manifest
+version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*` is `immutable`.
+
+**Bandwidth.** The Hobby plan includes 100 GB a month and a first visit to a track downloads ~25 MB,
+so `build:full` covers roughly 4 000 first visits; the Cache Storage means a returning visitor
+downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
+(Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
+`PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `npm run build` for
+a ~2 MB deployment. That base must let the browser read the files cross-origin
+(`Access-Control-Allow-Origin`) and support range requests for `alpine.erofs`.
+
+### Anywhere else
+
+| Host                            | What to do                                                             |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| nginx / Apache / any web server | copy `build:full`'s output and serve it (directory indexes are enough) |
+
+No base path is needed: SvelteKit emits relative URLs, so the same build works from the domain root
+or from any sub-directory.
+All pages are prerendered with `trailingSlash: 'always'`, so URLs end with `/` and map to
+`<route>/index.html`. `/` is a real page holding a meta refresh to `/fr/`: a static host
+cannot answer with a redirect, so the default locale is picked in the browser.
+
+## License
+
+MIT — see [LICENSE](LICENSE). It covers the code **and** the content: the cheatsheets, the 501 questions,
+the 77 drills, both locales.
+
+The name **Grasp Stack** and the `{}` mark are the author's, and are not covered by this license: a
+fork is welcome, under its own name.
+
+The interpreter assets are not part of this repository and keep their own licenses. unkernel's SDK
+is MIT, but the kernel bundle it boots is **GPL-2.0** (Linux 7.3 and BusyBox 1.37.0). Deploying
+`static/runtime/` — `npm run build:full`, or the same directory on a CDN — means distributing that
+binary, so keep `runtime/vendor/unkernel/THIRD-PARTY.md` next to it: it names the source of every
+component it carries, which is what the GPL asks for. The Alpine packages keep their own licenses
+too.
+
+## Project layout
+
+```
+src/
+  app.css                       Tailwind entry: @theme tokens (light/dark), base, .prose
+  app.html
+  routes/
+    +page.svelte                meta-refresh to /fr/
+    +layout.svelte              header, nav, FR/EN switcher, hreflang, footer
+    [lang]/
+      +layout.ts                rejects an unknown locale (404)
+      +page.svelte              track chooser
+      [track]/
+        +layout.ts              rejects an unknown track (404)
+        +layout.svelte          remounts the tree when the locale or track changes
+        +page.svelte            track home
+        cheatsheet/             theme list + [slug] pages
+        qcm/                    session setup, runner, review screen
+        drills/                 list, filter, tap-to-build runner
+        sandbox/                real interpreter: editor, drill loader, execution
+  lib/
+    i18n/
+      index.ts                  the seam: locales, getLocale, localeHref, m, level labels
+    runtime/
+      types.ts                  TrackRuntime, RuntimeModule, progress and failure codes
+      base.ts                   PUBLIC_RUNTIME_BASE_URL, manifest, Cache Storage, fetch with progress
+      state.svelte.ts           the booted interpreter, shared state, retry
+    paraglide/                  generated from messages/{fr,en}.json (git-ignored)
+    tracks/
+      index.ts                  registry: trackSlugs, getTrack, tracksFor, trackEntries, trackHref
+      python/
+        track.ts                buildTrack(lang): the track object pages consume
+        themes.ts               single source of truth for the 14 themes, per locale
+        cheatsheet/<locale>/    one markdown file per theme
+        localized.ts            resolve a { fr, en } value, reject a half translation
+        questions/              curated QCM, one module per theme, both locales inside
+        generators/index.ts     randomised variants (same trap, different values)
+        drills/                 drills with token sequences, one module per theme, both locales
+        runner/kernel.ts        boots unkernel, installs Python, runs code in the guest (RuntimeModule)
+        runner/harness.py       the example runner
+        runner/fixtures.json    files the drills read (a.txt, data.json, data/...)
+    random.ts                   seeded RNG, shared
+    inline.ts                   inline code segments in a prompt, shared
+    types.ts                    the data contract: Localized, Question, Drill, Theme, Track
+    components/Button.svelte    the shared control: button or link, 3 variants, 2 sizes
+    components/Chip.svelte      filter chip, styled by aria-pressed
+    components/Badge.svelte     level tag (facile / moyen / difficile)
+    components/Markdown.svelte  markdown -> .prose HTML
+    components/Inline.svelte    prose with `backtick` code spans
+    components/RuntimeWindow.svelte  the interpreter download/error window
+    components/CodeEditor.svelte  textarea over a highlighted <pre>
+src/env.ts                      declared environment variables (PUBLIC_RUNTIME_BASE_URL)
+src/hooks.server.ts             writes <html lang> at prerender time
+scripts/check-data.ts           data validation, message parity, every track and locale
+scripts/fetch-runtime.mjs       downloads the interpreter assets + manifest.json
+scripts/prune-runtime.mjs       keeps them out of build/
+scripts/fetch-runtime.mjs       sandbox assets, pinned by version and sha256
+```
+
+## Mobile design notes
+
+- Drills are answered by tapping tokens; newlines are explicit (`⏎`), decoys are plausible.
+- A free-text mode exists for keyboard users; validation ignores whitespace and spacing around
+  punctuation/operators.
+- Markdown tables become stacked cards under 640 px instead of horizontally scrolling grids.
+- Everything is server-prerendered, so the content works before JS hydrates.

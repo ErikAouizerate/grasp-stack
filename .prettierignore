@@ -1,0 +1,10 @@
+build
+.svelte-kit
+node_modules
+runtime
+static
+src/lib/paraglide
+project.inlang
+src/lib/tracks/*/questions/*.ts
+src/lib/tracks/*/drills/*.ts
+src/lib/tracks/*/cheatsheet/**/*.md
