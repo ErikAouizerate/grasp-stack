@@ -24,7 +24,7 @@ export const drills = [
 			['group_by([("a", 1), ("b", 2), ("a", 3)])', "{'a': [1, 3], 'b': [2]}"],
 			['group_by([])', '{}']
 		],
-		['g', '=', 'defaultdict(list)', '\n', 'for k, v in rows', ':', '\n', 'g[k].append(v)', '\n', 'return', 'dict(g)'],
+		['g', '=', 'defaultdict(list)', '\n', 'for k, v in rows', ':', '\n', '    g[k].append(v)', '\n', 'return', 'dict(g)'],
 		['g = {}', 'g.setdefault(k)', 'defaultdict(set)'],
 		{ fr: '`defaultdict(list)` crée la liste à la lecture ; `dict(g)` rend l\'objet imprimable et neutre.', en: '`defaultdict(list)` creates the list on read; `dict(g)` makes the object printable and neutral.' },
 		'g = defaultdict(list)\nfor k, v in rows:\n    g[k].append(v)\nreturn dict(g)'

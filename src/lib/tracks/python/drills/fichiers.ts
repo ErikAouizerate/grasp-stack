@@ -10,7 +10,7 @@ export const drills = [
 			['read_lines("a.txt")', "['un', 'deux']"],
 			['read_lines("vide.txt")', '[]']
 		],
-		['with open(path, encoding="utf-8") as f', ':', '\n', 'return', '[line.rstrip("\\n")', 'for line in f', ']'],
+		['with open(path, encoding="utf-8") as f', ':', '\n', '    return', '[line.rstrip("\\n")', 'for line in f', ']'],
 		['open(path).readlines()', 'f.read().split("\\n")', 'line.strip() for line in f'],
 		{ fr: '`with` referme le fichier ; itérer dessus évite de tout charger en mémoire.', en: '`with` closes the file; iterating over it avoids loading everything into memory.' },
 		'with open(path, encoding="utf-8") as f:\n    return [line.rstrip("\\n") for line in f]'
@@ -24,7 +24,7 @@ export const drills = [
 			['write_rows("out.csv", [["a", 1]])', 'fichier écrit'],
 			['write_rows("out.csv", [])', 'fichier vide']
 		],
-		['with open(path, "w", newline="", encoding="utf-8") as f', ':', '\n', 'csv.writer(f)', '.writerows(', 'rows', ')'],
+		['with open(path, "w", newline="", encoding="utf-8") as f', ':', '\n', '    csv.writer(f)', '.writerows(', 'rows', ')'],
 		['open(path, "w")', 'csv.writer(f).writerow(rows)', 'f.write(rows)'],
 		{ fr: '`newline=""` laisse `csv` gérer les fins de ligne ; `writerows` écrit tout d\'un coup.', en: '`newline=""` lets `csv` handle line endings; `writerows` writes everything in one go.' },
 		'with open(path, "w", newline="", encoding="utf-8") as f:\n    csv.writer(f).writerows(rows)'
@@ -38,7 +38,7 @@ export const drills = [
 			['load_json("data.json")', "{'a': 1}"],
 			['load_json("vide.json")', '{}']
 		],
-		['with open(path, encoding="utf-8") as f', ':', '\n', 'return', 'json.load(', 'f', ')'],
+		['with open(path, encoding="utf-8") as f', ':', '\n', '    return', 'json.load(', 'f', ')'],
 		['json.loads(f)', 'json.dumps(f)', 'f.read()'],
 		{ fr: '`json.load` lit un FLUX, `json.loads` lit une CHAÎNE.', en: '`json.load` reads a STREAM, `json.loads` reads a STRING.' },
 		'with open(path, encoding="utf-8") as f:\n    return json.load(f)'

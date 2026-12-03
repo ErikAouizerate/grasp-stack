@@ -80,7 +80,7 @@ export const drills = [
 			['count(["a", "b", "a"])', "{'a': 2, 'b': 1}"],
 			['count([])', '{}']
 		],
-		['out', '=', '{}', '\n', 'for k in keys', ':', '\n', 'out[k]', '=', 'out.get(k, 0)', '+', '1', '\n', 'return', 'out'],
+		['out', '=', '{}', '\n', 'for k in keys', ':', '\n', '    out[k]', '=', 'out.get(k, 0)', '+', '1', '\n', 'return', 'out'],
 		['out[k] += 1', 'out.setdefault(k)', 'out[k] = 1'],
 		{ fr: '`out.get(k, 0)` fournit la valeur de départ sans créer de clé inutile.', en: '`out.get(k, 0)` supplies the starting value without creating a stray key.' },
 		'out = {}\nfor k in keys:\n    out[k] = out.get(k, 0) + 1\nreturn out'

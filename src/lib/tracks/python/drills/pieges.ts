@@ -38,7 +38,7 @@ export const drills = [
 			['to_float("3.5")', '3.5'],
 			['to_float("abc")', 'None']
 		],
-		['try', ':', '\n', 'return', 'float(s)', '\n', 'except ValueError', ':', '\n', 'return', 'None'],
+		['try', ':', '\n', '    return', 'float(s)', '\n', 'except ValueError', ':', '\n', '    return', 'None'],
 		['if s.isdigit(): return float(s)', 'return float(s)', 'except: return 0'],
 		{ fr: 'On attrape l\'exception précise (`ValueError`), pas un `except` nu.', en: 'Catch the specific exception (`ValueError`), not a bare `except`.' },
 		'try:\n    return float(s)\nexcept ValueError:\n    return None'

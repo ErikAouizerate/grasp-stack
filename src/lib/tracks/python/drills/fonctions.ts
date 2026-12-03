@@ -52,7 +52,7 @@ export const drills = [
 			['Point(1, 2).x', '1'],
 			['Point(1, 2).x = 3', 'FrozenInstanceError']
 		],
-		['@dataclass(frozen=True)', '\n', 'class Point:', '\n', 'x: int', '\n', 'y: int'],
+		['@dataclass(frozen=True)', '\n', 'class Point:', '\n', '    x: int', '\n', '    y: int'],
 		['@dataclass', 'class Point:', 'x = int'],
 		{ fr: '`frozen=True` génère `__init__`, `__repr__`, `__eq__` et bloque les affectations.', en: '`frozen=True` generates `__init__`, `__repr__`, `__eq__` and blocks assignment.' },
 		'@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int'
@@ -66,7 +66,7 @@ export const drills = [
 			['Rect(3, 4).area', '12'],
 			['Rect(3, 4).area = 1', 'AttributeError']
 		],
-		['@property', '\n', 'def area(self):', '\n', 'return self.w * self.h'],
+		['@property', '\n', 'def area(self):', '\n', '    return self.w * self.h'],
 		['@staticmethod', 'def area():', 'self.area = self.w * self.h'],
 		{ fr: '`@property` donne un accès comme un attribut, mais exécute du code.', en: '`@property` gives attribute-style access, but runs code.' },
 		'@property\ndef area(self):\n    return self.w * self.h'
@@ -80,7 +80,7 @@ export const drills = [
 			['fib(10)', '55'],
 			['fib(0)', '0']
 		],
-		['@lru_cache(maxsize=None)', '\n', 'def fib(n):', '\n', 'return n if n < 2 else fib(n - 1) + fib(n - 2)'],
+		['@lru_cache(maxsize=None)', '\n', 'def fib(n):', '\n', '    return n if n < 2 else fib(n - 1) + fib(n - 2)'],
 		['@cacheable', '@memoize', 'def fib(n): return n'],
 		{ fr: '`lru_cache` mémorise les résultats par arguments : la récursion devient linéaire.', en: '`lru_cache` stores results per argument set: the recursion turns linear.' },
 		'@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)'
