@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return fn() instanceof Promise;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une fonction `async` rend une promesse : le résultat de l’appel n’est pas la valeur retournée.',
+				en: 'An `async` function returns a promise: the call result is not the returned value.'
+			},
+			{
+				fr: 'Un `instanceof Promise` sur ce que rend l’appel suffit, sans attendre.',
+				en: 'An `instanceof Promise` on what the call yields is enough, with no waiting.'
+			}
 		],
 		why: {
 			fr: '`async` enveloppe la valeur de retour dans une promesse : `instanceof Promise` le vérifie sans attendre.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: "return fn.constructor.name === 'AsyncFunction';",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le nom de la fonction ne dit rien : `async` change le type de l’objet, pas son étiquette.',
+				en: 'The function name says nothing: `async` changes the type of the object, not its label.'
+			},
+			{
+				fr: 'Regarde `fn.constructor.name` : `"AsyncFunction"` pour une fonction `async`, `"Function"` sinon.',
+				en: 'Read `fn.constructor.name`: `"AsyncFunction"` for an `async` function, `"Function"` otherwise.'
+			}
 		],
 		why: {
 			fr: 'Une fonction `async` est une `AsyncFunction`, pas une `Function` : c’est son constructeur qui le dit, pas son nom.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'return Promise.resolve(p) === p;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un objet qui se comporte comme une promesse n’en est pas une : l’identité ne vaut que pour la vraie.',
+				en: 'An object behaving like a promise is not one: identity holds only for the real thing.'
+			},
+			{
+				fr: '`Promise.resolve` rend la même référence pour une vraie promesse : compare par `===`.',
+				en: '`Promise.resolve` returns the same reference for a real promise: compare with `===`.'
+			}
 		],
 		why: {
 			fr: '`Promise.resolve` rend une promesse native telle quelle, mais enveloppe un simple thenable : l’identité ne vaut que pour une vraie promesse.',
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: 'const seen = []; fn(seen);\nreturn seen;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Ce qui est écrit après un `await` n’est pas encore là quand l’appel rend la main.',
+				en: 'What is written after an `await` is not there yet when the call hands back control.'
+			},
+			{
+				fr: 'Aucun `await` côté appelant : l’appel seul, puis le tableau en l’état.',
+				en: 'No `await` on the caller side: the call alone, then the array as it stands.'
+			}
 		],
 		why: {
 			fr: 'Le corps d’une fonction `async` s’exécute en synchrone jusqu’au premier `await` : ce qui est écrit après n’est pas encore là.',

@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return numbers.reduce((total, n) => total + n, 0);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un appel sans argument doit rendre `0`, pas lever : la liste reçue est alors vide.',
+				en: 'A call with no argument must yield `0`, not throw: the received list is then empty.'
+			},
+			{
+				fr: 'Le paramètre `rest` est un vrai tableau : `reduce` s’applique directement dessus.',
+				en: 'The `rest` parameter is a real array: `reduce` applies straight to it.'
+			}
 		],
 		why: {
 			fr: 'Le paramètre `rest` est un vrai tableau, donc `reduce` s’applique ; `0` est la graine qui sauve l’appel vide.',
@@ -38,8 +44,14 @@ export const drills = [
 		],
 		solution: 'return value ?? fallback;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: '`0` et `""` sont des valeurs légitimes : seule l’absence de valeur déclenche le repli.',
+				en: '`0` and `""` are legitimate values: only a missing value triggers the fallback.'
+			},
+			{
+				fr: 'L’opérateur `??`, et pas `||` qui bascule aussi sur `0`.',
+				en: 'The `??` operator, not `||`, which also falls back on `0`.'
+			}
 		],
 		why: {
 			fr: '`??` ne bascule que sur `null` et `undefined`, là où `||` bascule aussi sur `0`, `""` et `false`.',
@@ -60,8 +72,14 @@ export const drills = [
 		],
 		solution: 'return values.map((value) => (n) => n + value);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque fonction doit garder sa propre valeur, pas la dernière de la liste : pas de variable partagée.',
+				en: 'Each function must keep its own value, not the last of the list: no shared variable.'
+			},
+			{
+				fr: 'Un `map` qui renvoie une fléchée capture la valeur de son tour de boucle.',
+				en: 'A `map` returning an arrow captures the value of its own pass.'
+			}
 		],
 		why: {
 			fr: 'Chaque tour de `map` crée sa propre liaison `value` : la fléchée interne capte cette valeur-là, pas la dernière.',
@@ -82,8 +100,14 @@ export const drills = [
 		],
 		solution: 'return value => fns.reduceRight((total, fn) => fn(total), value);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La dernière fonction passe en premier, et sans aucune fonction la valeur ressort telle quelle.',
+				en: 'The last function runs first, and with no function at all the value comes out unchanged.'
+			},
+			{
+				fr: 'Renvoie une fléchée qui plie `fns` de droite à gauche avec `reduceRight`.',
+				en: 'Return an arrow folding `fns` right to left with `reduceRight`.'
+			}
 		],
 		why: {
 			fr: '`compose` part de la dernière fonction : `reduceRight` descend la liste, et `value` sert de graine au cas vide.',

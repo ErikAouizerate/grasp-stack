@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return Object.values(obj).reduce((total, n) => total + n, 0);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un objet sans clé doit rendre `0`, et une somme sans valeur de départ ne le fait pas.',
+				en: 'An object with no key must yield `0`, and a sum with no starting value does not.'
+			},
+			{
+				fr: '`Object.values` sort les valeurs, puis `reduce` les plie en une seule somme.',
+				en: '`Object.values` hands over the values, then `reduce` folds them into one sum.'
+			}
 		],
 		why: {
 			fr: '`Object.values` rend les valeurs, et `reduce` a besoin de la graine `0` pour l’objet vide.',
@@ -39,8 +45,14 @@ export const drills = [
 		solution:
 			'return Object.entries(obj).filter(([, value]) => value == null).map(([key]) => key);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: '`0` et `""` sont des valeurs présentes : seules les deux absences comptent.',
+				en: '`0` and `""` are present values: only the two absences count.'
+			},
+			{
+				fr: '`Object.entries` pour les paires, `filter` sur la valeur, `map` sur la clé.',
+				en: '`Object.entries` for the pairs, `filter` on the value, `map` on the key.'
+			}
 		],
 		why: {
 			fr: '`== null` couvre `null` et `undefined` en une seule comparaison ; `!value` emporterait aussi `0` et `""`.',
@@ -62,8 +74,14 @@ export const drills = [
 		],
 		solution: 'return Object.hasOwn(obj, key);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: '`toString` vient du prototype et ne compte pas ; une clé posée sur `undefined` compte, elle.',
+				en: '`toString` comes from the prototype and does not count; a key set to `undefined` does.'
+			},
+			{
+				fr: 'Le test est `Object.hasOwn`, pas l’opérateur `in` qui remonte la chaîne.',
+				en: 'The test is `Object.hasOwn`, not the `in` operator that walks the chain.'
+			}
 		],
 		why: {
 			fr: '`in` remonte la chaîne de prototypes, et comparer la valeur à `undefined` rate une clé posée sur `undefined`.',
@@ -85,8 +103,14 @@ export const drills = [
 		],
 		solution: 'return Object.fromEntries(Object.entries(obj).map(([key, value]) => [value, key]));',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La collision garde la dernière valeur : l’ordre des paires doit être préservé jusqu’au bout.',
+				en: 'A collision keeps the last value: the order of the pairs must survive to the end.'
+			},
+			{
+				fr: '`Object.entries`, un `map` qui échange la paire, `Object.fromEntries` pour refermer.',
+				en: '`Object.entries`, a `map` swapping the pair, `Object.fromEntries` to close it up.'
+			}
 		],
 		why: {
 			fr: 'La paire doit être échangée avant `fromEntries` : `entries` puis `map` donnent les paires, `fromEntries` en refait un objet.',

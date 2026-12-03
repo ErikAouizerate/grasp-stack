@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return text.charAt(0).toUpperCase() + text.slice(1);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La chaîne vide doit ressortir intacte : le premier caractère ne peut pas être lu par un index.',
+				en: 'An empty string must come out intact: the first character cannot be read through an index.'
+			},
+			{
+				fr: '`charAt(0)`, `slice(1)` et `toUpperCase` font le travail ensemble.',
+				en: '`charAt(0)`, `slice(1)` and `toUpperCase` do the job together.'
+			}
 		],
 		why: {
 			fr: '`charAt(0)` sur une chaîne vide renvoie `""`, alors que `text[0]` est `undefined` et lève.',
@@ -38,8 +44,14 @@ export const drills = [
 		],
 		solution: 'return text.split(char).length - 1;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le motif peut faire plusieurs caractères : le comptage vaut pour un mot comme pour une lettre.',
+				en: 'The pattern may span several characters: the count works for a word as for a letter.'
+			},
+			{
+				fr: 'Découpe avec `split` autour du motif, puis compte les morceaux moins un.',
+				en: 'Cut with `split` around the pattern, then count the pieces minus one.'
+			}
 		],
 		why: {
 			fr: '`split` découpe autour de chaque occurrence : le nombre de morceaux vaut les occurrences plus un.',
@@ -61,8 +73,14 @@ export const drills = [
 		],
 		solution: "return text.trim().toLowerCase().replaceAll(' ', '-');",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les espaces de bord ne doivent pas devenir des tirets : l’ordre des étapes décide du résultat.',
+				en: 'Edge spaces must not turn into dashes: the order of the steps decides the result.'
+			},
+			{
+				fr: 'Trois méthodes de chaîne s’enchaînent : `trim`, `toLowerCase`, `replaceAll`.',
+				en: 'Three string methods chain up: `trim`, `toLowerCase`, `replaceAll`.'
+			}
 		],
 		why: {
 			fr: 'L’ordre compte : `trim` d’abord, puis la casse, puis le remplacement, sinon les espaces de bord deviennent des tirets.',
@@ -84,8 +102,14 @@ export const drills = [
 		],
 		solution: "return text.length <= max ? text : text.slice(0, max - 1) + '…';",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les points de suspension occupent une place de `max`, et une chaîne qui tient pile reste entière.',
+				en: 'The ellipsis takes one slot of `max`, and a string that fits exactly stays whole.'
+			},
+			{
+				fr: '`length`, un ternaire, et `slice` qui coupe une place pour le `…`.',
+				en: '`length`, a ternary, and `slice` leaving one slot for the `…`.'
+			}
 		],
 		why: {
 			fr: 'Les points de suspension occupent une place dans `max`, donc on coupe à `max - 1`, et `<=` épargne une chaîne qui tient pile.',

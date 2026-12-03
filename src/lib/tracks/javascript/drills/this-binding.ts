@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'return fn.bind(receiver)();',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Ce qui sort est le résultat de l’appel, pas la fonction liée elle-même.',
+				en: 'What comes out is the result of the call, not the bound function itself.'
+			},
+			{
+				fr: '`bind` fige le receveur, puis un appel immédiat `()`.',
+				en: '`bind` freezes the receiver, then an immediate `()` call.'
+			}
 		],
 		why: {
 			fr: '`bind` fabrique une fonction dont le receveur est figé : sans l’appel `()`, on renverrait la fonction.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'const read = () => this.name;\nreturn read();',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le `this` attendu est celui du `call` : la fonction interne ne doit pas en recevoir un autre.',
+				en: 'The expected `this` is the one from `call`: the inner function must not get one of its own.'
+			},
+			{
+				fr: 'Déclare une fléchée `() => this.name`, puis appelle-la pour rendre la valeur.',
+				en: 'Declare an arrow `() => this.name`, then call it to return the value.'
+			}
 		],
 		why: {
 			fr: 'L’arrow n’a pas de `this` propre : elle lit celui de la fonction qui l’a créée, donc le receveur du `call`.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'return fn.bind(one).bind(two)();',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux liaisons qui se suivent : la première tient, la seconde s’ignore.',
+				en: 'Two bindings in a row: the first holds, the second is ignored.'
+			},
+			{
+				fr: '`bind` deux fois de suite, puis l’appel `()`.',
+				en: '`bind` twice in a row, then the `()` call.'
+			}
 		],
 		why: {
 			fr: 'Une fonction liée ignore le second `bind` : le premier receveur reste le bon.',
@@ -84,8 +102,14 @@ export const drills = [
 		],
 		solution: 'const { read } = object;\nreturn read.call(receiver);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La méthode sort de son objet : le receveur devient celui qu’on passe en argument.',
+				en: 'The method leaves its object: the receiver becomes the one passed as an argument.'
+			},
+			{
+				fr: 'Détache la méthode, puis `call` avec le receveur.',
+				en: 'Detach the method, then `call` with the receiver.'
+			}
 		],
 		why: {
 			fr: 'Une référence détachée perd son objet : `call` est ce qui remet le receveur, et l’objet d’origine n’a plus voix au chapitre.',

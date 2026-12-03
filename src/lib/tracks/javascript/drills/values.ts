@@ -12,8 +12,14 @@ export const drills = [
 		],
 		solution: 'return n % 2 === 0;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Pair veut dire divisible par deux : le dernier chiffre de `n` ne dit rien.',
+				en: 'Even means divisible by two: the last digit of `n` says nothing.'
+			},
+			{
+				fr: '`%` rend le reste de la division entière, à comparer à zéro.',
+				en: '`%` returns the remainder of the integer division, to compare with zero.'
+			}
 		],
 		why: {
 			fr: '`%` donne le reste : on le compare à 0, et `===` évite la coercion.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'return Math.min(hi, Math.max(lo, x));',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une valeur peut dépasser en haut comme en bas : les deux côtés doivent être bornés.',
+				en: 'A value can overflow high or low: both sides must be bounded.'
+			},
+			{
+				fr: 'Deux fonctions natives suffisent, imbriquées l’une dans l’autre : `Math.min` et `Math.max`.',
+				en: 'Two builtins nested in each other are enough: `Math.min` and `Math.max`.'
+			}
 		],
 		why: {
 			fr: 'On borne par le bas, puis par le haut : `Math.min` autour de `Math.max` couvre les deux côtés.',
@@ -56,8 +68,14 @@ export const drills = [
 		],
 		solution: 'return Number.parseInt(value, 10);',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une chaîne peut commencer par des chiffres puis continuer en texte : seule la tête numérique compte.',
+				en: 'A string may start with digits and go on with text: only the numeric head counts.'
+			},
+			{
+				fr: 'La lecture s’arrête proprement avec `Number.parseInt`, à condition de lui donner la base `10`.',
+				en: 'Use `Number.parseInt` and give it the base `10` explicitly.'
+			}
 		],
 		why: {
 			fr: '`Number.parseInt` s’arrête au premier caractère non numérique ; sans la base 10, `"0x10"` serait lu en hexadécimal.',
@@ -79,8 +97,14 @@ export const drills = [
 		],
 		solution: "return typeof value === 'number' && Number.isFinite(value);",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Trois refus à couvrir : `NaN`, les infinis, et une chaîne qui ressemble à un nombre.',
+				en: 'Three refusals to cover: `NaN`, the infinities, and a string that looks like a number.'
+			},
+			{
+				fr: '`Number.isFinite`, et non le global `isFinite` qui convertit son argument.',
+				en: '`Number.isFinite`, not the global `isFinite`, which converts its argument.'
+			}
 		],
 		why: {
 			fr: '`Number.isFinite` écarte `NaN` et les infinis, et ne convertit pas les chaînes.',
