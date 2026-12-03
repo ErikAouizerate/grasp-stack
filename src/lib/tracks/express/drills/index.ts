@@ -18,13 +18,17 @@ import * as errors from './errors.ts';
 import * as middleware from './middleware.ts';
 import * as request from './request.ts';
 import * as routing from './routing.ts';
+import * as response from './response.ts';
+import * as routers from './routers.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
 	body: body,
 	errors: errors,
 	middleware: middleware,
 	request: request,
-	routing: routing
+	routing: routing,
+	response: response,
+	routers: routers
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
