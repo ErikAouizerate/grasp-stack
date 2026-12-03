@@ -432,7 +432,7 @@ a parser that imitates one.
 - **The harness is a shell script** (`runner/harness.sh`): it sources the candidate solution once,
   then evaluates each example in a subshell. `jq` is installed in the guest so it reads the same
   `{solution, examples}` JSON as the Python harness — one protocol, every language.
-- **~10.1 MB on first use** (the kernel and image are shared; the bash packages add ~1.2 MB), then
+- **~10.6 MB on first use** (the kernel and image are shared; the bash packages add ~1.2 MB), then
   the Cache Storage entry every track uses.
 - **BusyBox applets, not GNU coreutils**: `find -printf`, `grep -P` and `xargs -d` do not exist. The
   fiches and the drills stay inside what the guest ships.

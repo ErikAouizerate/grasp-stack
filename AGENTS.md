@@ -211,7 +211,7 @@ server, no proxy.
   report is flushed after every probe and every printed line, which is what keeps a top-level throw,
   a rejected promise or a `process.exit()` reportable; and an example expecting an exception that is
   answered with a value is a `fail`, not a `manual` — a `manual` is not wrong to the page.
-- `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
+- `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.6 MB
   with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
   rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script
   that sources the solution and compares stdout. The applets stay BusyBox: no `find -printf`, no
