@@ -8,9 +8,11 @@
  */
 import { defaultLocale, getLocale, locales } from '../i18n/index.ts';
 import type { Track } from '../types.ts';
+import { buildTrack as buildJavascriptTrack } from './javascript/track.ts';
 import { buildTrack as buildPythonTrack } from './python/track.ts';
 
 const builders: Record<string, (lang?: unknown) => Track> = {
+	javascript: buildJavascriptTrack,
 	python: buildPythonTrack
 };
 
