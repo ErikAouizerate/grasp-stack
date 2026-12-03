@@ -83,9 +83,19 @@ export const apkRepositoryUrls = (packages: Record<string, string>): string[] =>
 	return apkRepositories(packages).map((repo) => `http://${host}/${assets.apkDir}/${repo}`);
 };
 
-/** Bytes one runtime transfers on a first visit, from the shared manifest. */
-export const totalBytes = (manifest: RuntimeManifest, packages: Record<string, string>): number =>
-	runtimeFiles(packages).reduce((sum, path) => sum + (manifest.files[path] ?? 0), 0);
+/**
+ * Bytes one runtime transfers on a first visit, from the shared manifest.
+ *
+ * `extra` names the assets a track serves itself, outside the apk list: a
+ * framework's npm tree is one tarball, not a package manager (see
+ * `runner/npm.json`).
+ */
+export const totalBytes = (
+	manifest: RuntimeManifest,
+	packages: Record<string, string>,
+	extra: string[] = []
+): number =>
+	[...runtimeFiles(packages), ...extra].reduce((sum, path) => sum + (manifest.files[path] ?? 0), 0);
 
 let manifestPromise: Promise<RuntimeManifest> | null = null;
 

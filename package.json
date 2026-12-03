@@ -27,6 +27,7 @@
 		"verify:python": "node scripts/verify-python-drills.mjs",
 		"verify:bash": "node scripts/verify-bash-drills.mjs",
 		"verify:javascript": "node --experimental-strip-types scripts/verify-javascript-drills.mjs",
+		"verify:express": "node --experimental-strip-types scripts/verify-express-drills.mjs",
 		"verify:go": "node --experimental-strip-types scripts/verify-go-drills.mjs",
 		"verify:node": "node --experimental-strip-types scripts/verify-node-drills.mjs",
 		"verify:typescript": "node --experimental-strip-types scripts/verify-typescript-drills.mjs",
