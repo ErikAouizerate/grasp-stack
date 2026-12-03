@@ -14,8 +14,49 @@
  */
 import { defaultLocale } from '../../../i18n/index.ts';
 import { shuffled } from '../../../random.ts';
-import type { DrillCode, Rng, Token } from '../../../types.ts';
-import { localized } from '../localized.ts';
+import type { DrillCode, DrillSeed, Example, Level, Localized, Rng, Token } from '../../../types.ts';
+import { localized, assertLocalized } from '../localized.ts';
+
+const label = (value: Localized) => (typeof value === 'string' ? value : value.fr);
+
+/**
+ * Compact drill factory.
+ *
+ * A drill is written once for both locales. Only `title`, `prompt` and `why` are
+ * prose and can be a `{ fr, en }` pair; `signature`, `examples`, `answer`,
+ * `decoys` and `solution` are code and stay identical everywhere.
+ *
+ * The factory rejects a half-translated entry at import time, so a missing
+ * translation fails the build instead of rendering `undefined`.
+ *
+ * @param level      facile / moyen / difficile
+ * @param title      short name, not a sentence
+ * @param signature  the SQL that declares the tables and their rows
+ * @param prompt     what the query must return
+ * @param examples   [setup, expected]: SQL appended after the script, and the
+ *                   rows `sqlite3` must print (`|`-separated, `NULL` for NULL),
+ *                   or `error: …`, or `-- <note>` for a manual
+ * @param answer     canonical token sequence; `'\n'` is a line break
+ * @param decoys     plausible wrong tokens
+ * @param solution   pretty-printed reference (defaults to the tokens)
+ */
+export function d(
+	level: Level,
+	title: Localized,
+	signature: string,
+	prompt: Localized,
+	examples: Example[],
+	answer: string[],
+	decoys: string[],
+	why: Localized,
+	solution?: string
+): DrillSeed {
+	const where = `drill "${label(title).slice(0, 40)}"`;
+	assertLocalized(title, `${where} (title)`);
+	assertLocalized(prompt, `${where} (prompt)`);
+	assertLocalized(why, `${where} (why)`);
+	return { level, title, signature, prompt, examples, answer, decoys, why, solution };
+}
 
 /** No space before these, whatever precedes them. */
 const TIGHT_BEFORE = /^[,;.)\]]/;
@@ -97,9 +138,8 @@ export function renderTokens(tokens: string[]): string {
 export function normalizeCode(text: string): string {
 	return text
 		.replace(/\s+/g, ' ')
-		.replace(/\s*([),;])\s*/g, '$1')
-		.replace(/\s*\(\s*/g, '(')
-		.replace(/\s*\.\s*/g, '.')
+		.replace(/\s+([),;.])/g, '$1')
+		.replace(/([([.])\s+/g, '$1')
 		.replace(/\s*([=<>!|+*/%-])\s*/g, '$1')
 		.trim();
 }

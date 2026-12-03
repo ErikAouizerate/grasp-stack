@@ -129,6 +129,7 @@ from the track registry. To add a language:
    questions/               one module per theme with questions, exporting `questions`
    drills/                  one module per theme with drills, exporting `drills`
    generators/index.ts      optional: randomised question variants, exporting `generateQuestions`
+   runner/                  the sandbox module: kernel.ts + packages.json (see _Runtimes_)
    ```
 
 2. **Export the same surface from `buildTrack(lang)`** — it is the contract the pages rely on:
@@ -136,6 +137,7 @@ from the track registry. To add a language:
    | Key                                                                                           | Used by                                   |
    | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
    | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox |
+   | `editorLanguage`, `sandboxStarter`                                                            | the sandbox editor: grammar + initial code |
    | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter      |
    | `questions`, `byTheme`, `levelRank`                                                           | QCM                                       |
    | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                            |
@@ -150,8 +152,10 @@ from the track registry. To add a language:
 
 4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
    `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
-   and a `load()` that dynamically imports the module. Nothing else changes: the sandbox page, the
-   progress window and the cache are already generic.
+   and a `load()` that dynamically imports the module — and list the `.apk` files it installs in
+   `runner/packages.json` (see _Runtimes_). Two more keys describe its editor: `editorLanguage`, the
+   highlight.js grammar name, and `sandboxStarter`, the code the editor holds before a keystroke.
+   Nothing else changes: the sandbox page, the progress window and the cache are already generic.
 
 Nothing else to touch: no route, no component, no script knows a language by name.
 
