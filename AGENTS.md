@@ -9,7 +9,8 @@ comments, docs, commits and this file in English.** Site content is French **and
 ## What this repo is
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, token drills and a real interpreter
-in the page. One **track** per language (`python` today), fully prerendered, no backend, no
+in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript` today), fully
+prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
 The product argument, because it decides most copy and content choices: an LLM writes the syntax,
@@ -27,14 +28,14 @@ pnpm run check:types         # svelte-check, strict
 pnpm run lint                # ESLint, Tailwind class hygiene included
 pnpm run format              # Prettier
 pnpm run build               # lean build: ~2 MB, interpreter assets pruned
-pnpm run build:full          # same + static/runtime/ inside build/ (~29 MB)
+pnpm run build:full          # same + static/runtime/ inside build/ (~52 MB)
 pnpm run verify:<slug>       # every drill of that track, through a local interpreter
 ```
 
 `verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) renders each drill's tokens,
 wraps them in `drillSource` and runs every example against the real engine on this machine:
-`sqlite3`, `python3`, `bash` + `jq`. It is **not** part of `pnpm run check`, which has to run on a
-machine without those interpreters; run it whenever a drill changes.
+`sqlite3`, `python3`, `bash` + `jq`, `node`. It is **not** part of `pnpm run check`, which has to run
+on a machine without those interpreters; run it whenever a drill changes.
 
 **Done means:** `pnpm run check`, `pnpm run check:types`, `pnpm run lint` and `pnpm run build` all green,
 `pnpm exec prettier --check .` clean, the expected pages present under `build/`, and — when the work

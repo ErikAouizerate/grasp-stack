@@ -21,23 +21,27 @@ and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 A **track** is one language, platform or framework, with its own themes, content, data and
 interpreter. Everything lives under one URL prefix per track:
 
-| URL                            | Content                                                |
-| ------------------------------ | ------------------------------------------------------ |
-| `/`                            | redirects to `/fr/`                                    |
-| `/<locale>/`                   | language (track) chooser: `fr` or `en`                 |
-| `/<locale>/python/`            | track home: counts, how to use it                      |
-| `/<locale>/python/cheatsheet/` | 14 themed cheatsheets, one markdown file each          |
-| `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants      |
-| `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens** |
-| `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)          |
-| `/<locale>/sql/cheatsheet/`    | 10 themed cheatsheets                                  |
-| `/<locale>/sql/qcm/`           | 300 curated questions + variants                       |
-| `/<locale>/sql/drills/`        | 60 queries rebuilt with **tap-to-build tokens**        |
-| `/<locale>/sql/sandbox/`       | a real `sqlite3` in the page (same guest)              |
-| `/<locale>/bash/cheatsheet/`   | 10 themed cheatsheets                                  |
-| `/<locale>/bash/qcm/`          | 120 curated questions + variants                       |
-| `/<locale>/bash/drills/`       | 40 functions rebuilt with **tap-to-build tokens**      |
-| `/<locale>/bash/sandbox/`      | a real bash 5 in the page (same guest, `bash` + `jq`)  |
+| URL                                | Content                                                |
+| ---------------------------------- | ------------------------------------------------------ |
+| `/`                                | redirects to `/fr/`                                    |
+| `/<locale>/`                       | language (track) chooser: `fr` or `en`                 |
+| `/<locale>/python/`                | track home: counts, how to use it                      |
+| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each          |
+| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants      |
+| `/<locale>/python/drills/`         | 77 short snippets rebuilt with **tap-to-build tokens** |
+| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)          |
+| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                  |
+| `/<locale>/sql/qcm/`               | 300 curated questions + variants                       |
+| `/<locale>/sql/drills/`            | 60 queries rebuilt with **tap-to-build tokens**        |
+| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)              |
+| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                  |
+| `/<locale>/bash/qcm/`              | 120 curated questions + variants                       |
+| `/<locale>/bash/drills/`           | 40 functions rebuilt with **tap-to-build tokens**      |
+| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)  |
+| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                  |
+| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                       |
+| `/<locale>/javascript/drills/`     | 40 functions rebuilt with **tap-to-build tokens**      |
+| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -519,6 +523,7 @@ scripts/fetch-runtime.mjs       downloads the interpreter assets from the descri
 scripts/prune-runtime.mjs       keeps them out of build/
 scripts/verify-<lang>-drills.mjs  one per track: tokens -> script -> a real local interpreter
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
+scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
 ```
 
 ## Mobile design notes

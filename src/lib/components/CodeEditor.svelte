@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
 	import bash from 'highlight.js/lib/languages/bash';
+	import javascript from 'highlight.js/lib/languages/javascript';
 	import python from 'highlight.js/lib/languages/python';
 	import sql from 'highlight.js/lib/languages/sql';
 
@@ -10,6 +11,7 @@
 	// grammar has to be there synchronously (a lazy import would highlight on
 	// hydration only). A grammar is ~4 kB gzipped.
 	hljs.registerLanguage('bash', bash);
+	hljs.registerLanguage('javascript', javascript);
 	hljs.registerLanguage('python', python);
 	hljs.registerLanguage('sql', sql);
 
