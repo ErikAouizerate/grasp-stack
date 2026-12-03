@@ -181,6 +181,14 @@
 			<h1 class="m-0 text-[1.35rem]">{drill.title}</h1>
 			<p class="m-0"><Inline text={drill.prompt} /></p>
 
+			<!--
+				The context comes first: on a drill whose `signature` declares the tables
+				and their rows, the expected output is unreadable without it.
+			-->
+			{#if drill.signature}
+				<pre><code>{drill.signature}</code></pre>
+			{/if}
+
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
 				<!--
 					The setup may be empty: a drill whose answer runs against the state its
@@ -197,10 +205,6 @@
 					</div>
 				{/each}
 			</div>
-
-			{#if drill.signature}
-				<pre><code>{drill.signature}</code></pre>
-			{/if}
 
 			{#if !drill.signature}
 				<div class="text-[0.85rem] text-fg-muted">
