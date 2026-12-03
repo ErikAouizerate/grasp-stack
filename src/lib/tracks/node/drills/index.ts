@@ -13,9 +13,13 @@ import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as modules from './modules.ts';
+import * as errors from './errors.ts';
+import * as traps from './traps.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
-	modules
+	modules,
+	errors,
+	traps
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
