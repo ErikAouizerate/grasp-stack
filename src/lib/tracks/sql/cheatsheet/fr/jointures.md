@@ -57,7 +57,9 @@ client manque, il faut `commandes o LEFT JOIN clients c`, pas l'inverse.
 -- garde les trois clients, une seule commande au-dessus de 60
 SELECT c.nom, o.total FROM clients c
   LEFT JOIN commandes o ON o.client = c.id AND o.total > 60 ORDER BY c.nom;
--- Ada|100 · Bob|NULL · Cy|NULL
+-- Ada|100
+-- Bob|NULL
+-- Cy|NULL
 
 -- le WHERE élimine les deux lignes à NULL : la jointure redevient interne
 SELECT c.nom, o.total FROM clients c

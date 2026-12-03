@@ -47,8 +47,8 @@ export const drills = [
 			['', 'Cy'],
 			["INSERT INTO clients VALUES (4, 'Dee');", 'Cy\nDee']
 		],
-		['SELECT', 'c.nom', 'FROM', 'clients', 'c', 'LEFT', 'JOIN', 'commandes', 'o', 'ON', 'o.client', '=', 'c.id', 'WHERE', 'o.id', 'IS', 'NULL', 'ORDER', 'BY', 'c.nom', ';'],
-		['INNER', 'USING', 'total'],
+		['SELECT', 'c.nom', 'FROM clients c', 'LEFT JOIN commandes o', 'ON o.client = c.id', 'WHERE o.id IS NULL', 'ORDER BY c.nom;'],
+		['JOIN commandes o', 'WHERE o.client = NULL', 'WHERE o.id IS NOT NULL'],
 		{ fr: 'L\'anti-join est un `LEFT JOIN` dont on ne garde que les lignes sans correspondance ; un `INNER JOIN` ne renverrait au contraire que celles qui en ont une.', en: 'The anti-join is a `LEFT JOIN` keeping only the unmatched rows; an `INNER JOIN` would return exactly the ones that do match.' },
 		'SELECT c.nom FROM clients c LEFT JOIN commandes o ON o.client = c.id WHERE o.id IS NULL ORDER BY c.nom;'
 	),
@@ -61,8 +61,8 @@ export const drills = [
 			['', 'Ada|100\nBob|NULL\nCy|NULL'],
 			['INSERT INTO commandes VALUES (13, 2, 80);', 'Ada|100\nBob|80\nCy|NULL']
 		],
-		['SELECT', 'c.nom', ',', 'o.total', 'FROM', 'clients', 'c', 'LEFT', 'JOIN', 'commandes', 'o', 'ON', 'o.client', '=', 'c.id', 'AND', 'o.total', '>', '60', 'ORDER', 'BY', 'c.nom', ';'],
-		['WHERE', 'HAVING', 'USING'],
+		['SELECT', 'c.nom', ',', 'o.total', 'FROM clients c', 'LEFT JOIN commandes o', 'ON o.client = c.id AND o.total > 60', 'ORDER BY c.nom;'],
+		['WHERE o.total > 60', 'ON o.total > 60', 'JOIN commandes o'],
 		{ fr: 'Une condition sur la table de droite se met dans `ON` pour garder toutes les lignes de gauche ; dans `WHERE`, elle les élimine.', en: 'A condition on the right table belongs in `ON` to keep every left row; in `WHERE`, it removes them.' },
 		'SELECT c.nom, o.total FROM clients c LEFT JOIN commandes o ON o.client = c.id AND o.total > 60 ORDER BY c.nom;'
 	),
@@ -82,16 +82,16 @@ export const drills = [
 	),
 	d(
 		'difficile',
-		{ fr: 'Le `LEFT` annulé par le `JOIN` suivant', en: 'The `LEFT` undone by the next `JOIN`' },
+		{ fr: 'Les lignes de détail par client', en: 'Detail lines per customer' },
 		detail,
-		{ fr: 'L\'identifiant des lignes de détail dont la commande appartient à un client, par identifiant croissant.', en: 'The ids of the detail lines whose order belongs to a customer, by increasing id.' },
+		{ fr: 'Le nom de chaque client et son nombre de lignes de détail, par nom croissant ; un client sans commande compte 0.', en: 'Each customer name with their number of detail lines, by increasing name; a customer with no order counts 0.' },
 		[
-			['', '100\n101\n102\n103\n104'],
-			['INSERT INTO commandes VALUES (13, 3, 20); INSERT INTO lignes VALUES (105, 13, 1);', '100\n101\n102\n103\n104\n105']
+			['', 'Ada|4\nBob|1\nCy|0'],
+			['INSERT INTO commandes VALUES (13, 3, 20); INSERT INTO lignes VALUES (105, 13, 1);', 'Ada|4\nBob|1\nCy|1']
 		],
-		['SELECT', 'l.id', 'FROM', 'clients', 'c', 'LEFT', 'JOIN', 'commandes', 'o', 'ON', 'o.client', '=', 'c.id', 'JOIN', 'lignes', 'l', 'ON', 'l.commande', '=', 'o.id', 'ORDER', 'BY', 'l.id', ';'],
-		['LEFT', 'USING', 'WHERE'],
-		{ fr: 'Le `JOIN` suivant lit `o.id`, qui vaut NULL pour le client sans commande : il élimine la ligne que le `LEFT` venait de garder.', en: 'The next `JOIN` reads `o.id`, which is NULL for the customer with no order: it removes the row the `LEFT` had just kept.' },
-		'SELECT l.id FROM clients c LEFT JOIN commandes o ON o.client = c.id JOIN lignes l ON l.commande = o.id ORDER BY l.id;'
+		['SELECT', 'c.nom', ',', 'count(l.id)', 'FROM clients c', 'LEFT JOIN commandes o', 'ON o.client = c.id', 'LEFT JOIN lignes l', 'ON l.commande = o.id', 'GROUP BY c.id', 'ORDER BY c.nom;'],
+		['count(*)', 'JOIN commandes o', 'GROUP BY l.id'],
+		{ fr: 'Il faut `count(l.id)`, jamais `count(*)` : la ligne complétée par NULL reste une ligne, et `count(*)` compterait 1 pour le client sans commande.', en: 'It takes `count(l.id)`, never `count(*)`: the NULL-filled row is still a row, and `count(*)` would count 1 for the customer with no order.' },
+		'SELECT c.nom, count(l.id) FROM clients c LEFT JOIN commandes o ON o.client = c.id LEFT JOIN lignes l ON l.commande = o.id GROUP BY c.id ORDER BY c.nom;'
 	)
 ];

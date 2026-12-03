@@ -97,7 +97,7 @@ SELECT g FROM m WHERE x > 5 GROUP BY g HAVING sum(x) > 25;   -- a
 
 `WHERE` réduit les lignes que l'agrégat voit, `HAVING` élimine des groupes entiers.
 
-## Ce que SQLite tolère, et qui ne se porte pas
+## Ce que SQLite tolère en plus du standard
 
 | Écriture | SQLite | Piège |
 |---|---|---|
@@ -106,8 +106,9 @@ SELECT g FROM m WHERE x > 5 GROUP BY g HAVING sum(x) > 25;   -- a
 | `max(a, b)` à deux arguments | scalaire | ligne par ligne, ce n'est plus un agrégat |
 | `GROUP BY 1` | accepté | la position dans le `SELECT`, pas dans la table |
 
-Aucune de ces tolérances n'est du SQL standard : PostgreSQL rejette la colonne nue, et
-`GROUP BY 1` y désigne aussi la première colonne de sortie.
+PostgreSQL rejette les colonnes nues (`SELECT a, count(*) … GROUP BY b` et `SELECT a, max(b)`) ;
+`GROUP BY 1` en revanche est du SQL standard, y désigne la première colonne de sortie, et
+y fonctionne comme ici.
 
 ## À retenir
 

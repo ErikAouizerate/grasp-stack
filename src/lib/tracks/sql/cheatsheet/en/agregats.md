@@ -91,7 +91,7 @@ SELECT a FROM v GROUP BY a HAVING count(*) > 1;              -- 1
 SELECT g FROM m WHERE x > 5 GROUP BY g HAVING sum(x) > 25;   -- a
 ```
 
-## What SQLite tolerates, and what does not travel
+## What SQLite tolerates beyond the standard
 
 | Spelling | SQLite | Trap |
 |---|---|---|
@@ -100,8 +100,9 @@ SELECT g FROM m WHERE x > 5 GROUP BY g HAVING sum(x) > 25;   -- a
 | `max(a, b)` with two arguments | scalar | row by row, no longer an aggregate |
 | `GROUP BY 1` | accepted | the position in the `SELECT`, not in the table |
 
-None of these tolerances is standard SQL: PostgreSQL rejects the bare column, and
-`GROUP BY 1` there also means the first output column.
+PostgreSQL rejects the bare columns (`SELECT a, count(*) … GROUP BY b` and `SELECT a,
+max(b)`); `GROUP BY 1`, on the other hand, is standard SQL, means the first output column
+there, and works there as it does here.
 
 ## To remember
 
