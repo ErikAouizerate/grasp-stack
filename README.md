@@ -109,6 +109,8 @@ pnpm run i18n         # compiles the message catalogue into src/lib/paraglide/
 pnpm run check        # validates the question and drill data, for every track and locale
 pnpm run check:types  # svelte-check: types of every module, component and script
 pnpm run verify:sql   # runs every SQL drill example through the local sqlite3
+pnpm run verify:python  # same for Python: python3 + the track's harness.py
+pnpm run verify:bash    # same for bash: bash + jq + the track's harness.sh
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
 pnpm run format       # Prettier on the source
@@ -166,6 +168,15 @@ from the track registry. To add a language:
    `runner/packages.json` (see _Runtimes_). Two more keys describe its editor: `editorLanguage`, the
    highlight.js grammar name, and `sandboxStarter`, the code the editor holds before a keystroke.
    Nothing else changes: the sandbox page, the progress window and the cache are already generic.
+
+5. **Ship its drill verifier**: `scripts/verify-<lang>-drills.mjs` and a `verify:<lang>` entry in
+   `package.json`, modelled on the three that exist. It renders each drill's tokens, wraps them in
+   `drillSource` and runs every example against a local interpreter — the same door the drills page
+   uses — so a track proves its drills run before it lands. `pnpm run check`, which must stay runnable
+   without a local interpreter, keeps the token rules; the verifier keeps the execution honest.
+
+Volume follows the two tiers of `TRACKS.md`: 10 themes with at least 12 questions and 4 drills each
+(120/40) to be mergeable, 30 and 6 each (300/60) to be complete.
 
 Nothing else to touch: no route, no component, no script knows a language by name.
 
@@ -228,6 +239,15 @@ carry the indentation of its line (`'    g[k].append(v)'`), and must: checking a
 the tokens have to rebuild the reference script exactly. `pnpm run check` enforces that exact match,
 plus the structure, duplicate options, decoys equal to the solution, and fuzzes the generators for
 every locale.
+
+Each example is `[input, expected]`, and `expected` is what the interpreter prints, character for
+character: `NULL` for SQL's missing value, `repr()` in Python, stdout in bash. Two examples per drill,
+one nominal and one edge case. A drill is only written when both hold:
+
+```bash
+pnpm run check            # the tokens render the solution, byte for byte
+pnpm run verify:<lang>    # the examples pass through the real engine
+```
 
 ### A theme
 
@@ -497,7 +517,8 @@ src/hooks.server.ts             writes <html lang> at prerender time
 scripts/check-data.ts           data validation, message parity, every track and locale
 scripts/fetch-runtime.mjs       downloads the interpreter assets from the descriptors + manifest.json
 scripts/prune-runtime.mjs       keeps them out of build/
-scripts/verify-sql-drills.mjs   runs every SQL drill example through the local sqlite3
+scripts/verify-<lang>-drills.mjs  one per track: tokens -> script -> a real local interpreter
+scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 ```
 
 ## Mobile design notes

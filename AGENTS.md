@@ -28,17 +28,28 @@ pnpm run lint                # ESLint, Tailwind class hygiene included
 pnpm run format              # Prettier
 pnpm run build               # lean build: ~2 MB, interpreter assets pruned
 pnpm run build:full          # same + static/runtime/ inside build/ (~29 MB)
+pnpm run verify:<slug>       # every drill of that track, through a local interpreter
 ```
 
+`verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) renders each drill's tokens,
+wraps them in `drillSource` and runs every example against the real engine on this machine:
+`sqlite3`, `python3`, `bash` + `jq`. It is **not** part of `pnpm run check`, which has to run on a
+machine without those interpreters; run it whenever a drill changes.
+
 **Done means:** `pnpm run check`, `pnpm run check:types`, `pnpm run lint` and `pnpm run build` all green,
-`pnpm exec prettier --check .` clean, and the expected pages present under `build/`.
+`pnpm exec prettier --check .` clean, the expected pages present under `build/`, and — when the work
+touches drills — `pnpm run verify:<slug>` green for every track it touches.
 
 Never weaken a gate to make it pass. `scripts/check-data.ts` is the data gate: extend it to cover a
-new rule instead of silencing it. Two of its rules are load-bearing:
+new rule instead of silencing it. Three of its rules are load-bearing:
 
 - a generator that cannot offer **four distinct options** throws — there is no "none of these
   answers" filler, and a short question must fail the check, not the user;
-- a drill's `solution` must equal what its tokens render, exactly.
+- a drill's `solution` must equal what its tokens render, **exactly**: not modulo whitespace,
+  indentation included. An answer is executed, so a token carries the indentation of its line
+  (`'    g[k].append(v)'`) and the tokens rebuild the script that runs;
+- a drill the interpreter cannot run is declared, never guessed: `runnableDrills` is the track's own
+  list, and everything outside it is token-only on purpose.
 
 `node_modules/`, `build/`, `.svelte-kit/`, `src/lib/paraglide/`, `static/runtime/` and
 `project.inlang/cache/` are generated: never commit them, never edit them by hand.
@@ -58,6 +69,7 @@ src/
                             drills/, generators/, runner/
 messages/{fr,en}.json       Paraglide catalogues, same key set, checked
 scripts/check-data.ts       the data gate
+scripts/verify-<slug>-drills.mjs  one per track: its drills, run locally
 scripts/fetch-runtime.mjs   pinned + sha256'd runtime assets, writes runtime/manifest.json
 scripts/prune-runtime.mjs   keeps them out of build/
 ```
@@ -87,13 +99,22 @@ Rules that keep the seam honest:
   definition. `why` is one sentence: the idiom or the reason, not a paraphrase of the answer.
 - Levels: roughly 40 % `facile`, 45 % `moyen`, 15 % `difficile`. A generator declares the level it
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
-- A drill has two examples, one nominal and one edge case, and its tokens must render the reference
-  solution exactly. Decoys are real mistakes, not random strings.
-- A drill is a **function**: python drills a `def`, bash drills a `name() {`, and the tokens are the
-  body — `drillSource` adds the last line (`}`). Examples are calls, so a body that prints nothing
-  fails instead of passing on an empty comparison.
-- Drills assume the harness prelude (`runner/harness.py`), and the page shows that prelude. Anything
-  outside it stays token-only — that is why `numpy` and `pandas` drills never reach the sandbox.
+- A drill has two examples, one nominal and one edge case. An example's expected value is **what the
+  interpreter prints**, character for character (`NULL` for a missing value in SQL, `repr()` in
+  Python, stdout in bash), so a drill is only finished when `pnpm run verify:<slug>` has run it.
+  Decoys are real mistakes, not random strings.
+- A drill's tokens are executed, not compared: `renderTokens(answer)` must reproduce `solution`
+  exactly, and the token palette shows the indentation a token carries (`whitespace-pre`), so a
+  block body is visible as well as correct.
+- A drill is a **function** when the language has one: python drills a `def`, bash drills a
+  `name() {`, and the tokens are the body — `drillSource` adds the last line (`}`). SQL drills are a
+  `signature` (the tables) plus a query, separated by the track's `-- data` marker so an example's
+  setup lands between the two. Examples are calls or queries, so a body that prints nothing fails
+  instead of passing on an empty comparison.
+- Drills assume the harness prelude (`runner/harness.py`, `runner/harness.sh`), and the page shows that
+  prelude. Anything outside it stays token-only, and a token-only theme is **named in the track**
+  (`PACKAGE_THEMES`, `runnableDrills`), never silently skipped: `numpy` and `pandas` are the current
+  examples.
 - Tone: direct, dense, `tu`, no marketing, no emoji. Inline code in backticks — the `Inline`
   component renders them.
 - Under 640 px, tables become stacked cards: keep the column count low.
@@ -134,6 +155,11 @@ server, no proxy.
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
   (`pass`, `fail`, `manual`). A run is killed after 15 s, never queued.
+- **The drills page executes answers**: it renders the tokens (or takes the typed text), wraps them
+  with the track's `drillSource` and calls the same `runDrill` as the sandbox. The verdict is the
+  output the interpreter printed, so a track without a working runtime cannot grade its drills — and
+  must not pretend to. That is why a runnable drill waits for the interpreter and says so, and why
+  `pnpm run verify:<slug>` exists: the session proves the drills run before handing them over.
 - A toolchain that cannot emit JSON (SQLite's CLI) grades **in the page**, inside its own kernel: the
   `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
   in that track's `drills/helpers.ts`.
@@ -171,20 +197,39 @@ the **shared** checkout and must stay clean.
 - a shared-code change (types, registry, i18n seam, components, `check-data.ts`) lands **once, in its
   own commit**, before any content fanout — never hidden inside a content commit.
 
-## What comes next (not started)
+## Writing a track
 
-The backlog lives in `TRACKS.md` at the repo root: `sql`, `bash`, `javascript`, `typescript`, `node`,
-frameworks, ORMs… in dependency order. Its procedure is in `~/workspace/grasp-stack-mission`:
-`PROMPT.md` (the session brief) and an older `AGENTS.md` (**this file wins where they differ**).
+The backlog lives in `TRACKS.md` at the repo root: `javascript`, `typescript`, `node`, frameworks,
+ORMs… in dependency order. The session brief is `PROMPT.md`, also at the root: phases, gates, lane
+discipline and the shape of the final report. This file wins where the two differ.
 
 **Do not start a track without the operator asking for it.** When they do: claim the line in
 `TRACKS.md` (one atomic commit, that file only), work in an isolated worktree on `track/<slug>`,
 verify, then hand over the merge commands — or merge when the operator explicitly asked for it.
 
-A track is implemented, not declared: `src/lib/tracks/<slug>/` (`track.ts`, `themes.ts`,
-`localized.ts`, `cheatsheet/{fr,en}/<theme>.md`, `questions/<theme>.ts`, `drills/<theme>.ts`,
-`generators/index.ts`, `runner/` when the sandbox runs it), one line in `builders`, one
-`runner/packages.json`, and a `TrackRuntime`. `sql` is the worked example.
+Volume has two tiers, and `TRACKS.md` records which one a track reached:
+
+- **floor**, what a track needs to be mergeable: 10 themes, at least 12 questions and 4 drills each
+  (120 questions, 40 drills);
+- **target**, a complete track: 30 questions and 6 drills per theme (300, 60), plus 3-5 value
+  generators.
+
+Below the floor a track is not done; `bash` sits on the floor, `sql` on the target, `python` above
+both. More themes are allowed, thinner ones are not: 8 solid themes beat 10 hollow ones, but a
+hollow theme is a hollow page.
+
+A track is implemented, not declared:
+
+- `src/lib/tracks/<slug>/` — `track.ts`, `themes.ts`, `localized.ts`, `cheatsheet/{fr,en}/<theme>.md`,
+  `questions/<theme>.ts`, `drills/<theme>.ts`, `generators/index.ts`, `runner/` when the sandbox runs it;
+- one line in `builders` (`src/lib/tracks/index.ts`), one `runner/packages.json`, one `TrackRuntime`,
+  and a `runner/harness.*` for the drills when the toolchain can emit JSON;
+- `runnableDrills` declared by the track: every drill the guest can run, and only those;
+- `scripts/verify-<slug>-drills.mjs` and its `pnpm run verify:<slug>`: the drills executed locally,
+  through the same `drillSource` and the same harness as the page;
+- the `TRACKS.md` line updated with the measured runtime size, `sandbox` yes/no and the tier reached.
+
+`sql` is the worked example of an engine graded in the page, `python` and `bash` of a JSON harness.
 
 ## Delegation (pi-subagents)
 
@@ -210,6 +255,8 @@ Authorised, bounded, and the parent session keeps intent, routing, merges and ac
 - no new dependency without a written justification;
 - no server, no API key, no persistence, no analytics, no cookies;
 - no fake interpreter, no emulated output, no "coming soon" page shipped;
+- no drill graded by comparing its text with the reference: an answer is executed, or the drill is
+  declared token-only;
 - no placeholder content, no `TODO` in a cheatsheet, no dead code;
 - no rewriting the `python` track while adding another one: same counts, same pages, same sandbox;
 - no silent scope change: if a decision is needed, raise it and stop.

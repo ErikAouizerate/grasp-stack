@@ -2,7 +2,8 @@
 
 Ordered work queue for new tracks. One session takes one line, claims it, implements it
 in an isolated worktree (`track/<slug>`), and hands the merge commands to the operator.
-Practices and gates: `AGENTS.md`. Content shape: `README.md`, "Add a language".
+Practices and gates: `AGENTS.md`. Session brief: `PROMPT.md`. Content shape: `README.md`, "Add a
+language".
 
 ## Status vocabulary
 
@@ -22,15 +23,26 @@ Practices and gates: `AGENTS.md`. Content shape: `README.md`, "Add a language".
 
 ## Volume, per track
 
-8-10 themes, ~120 curated questions (12-15 per theme), 3-5 generators, ~40 drills
-(4-6 per theme), each in `fr` and `en`. Status moves to `done` only after the merge.
+Two tiers, both in `fr` and `en`. A track states in its row which one it reached.
+
+| tier       | themes | questions / theme | drills / theme | total    | generators |
+| ---------- | ------ | ----------------- | -------------- | -------- | ---------- |
+| **floor**  | 10     | ≥ 12              | ≥ 4            | 120 / 40 | 0-3        |
+| **target** | 10     | 30                | 6              | 300 / 60 | 3-5        |
+
+Below the floor a track is not mergeable; above the target, more themes are allowed. Status moves to
+`done` only after the merge. The measured runtime size goes in the `runtime` column, and `sandbox`
+records whether the guest runs that track's drills for real.
+
+The `python` track (14 themes, 501 questions, 77 drills) predates the tiers and sits above both; its
+`numpy` and `pandas` themes are token-only, since the sandbox installs neither package.
 
 ## Queue
 
 | #   | status      | slug       | kind      | runtime                                         | sandbox | notes                                                                                                                                                                                                                                                 |
 | --- | ----------- | ---------- | --------- | ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | done        | sql        | language  | `sqlite3` (1.1 MB, ~10 MB with the guest)       | yes     | Merged. Real `sqlite3` in the guest, drills graded in the page (the CLI emits no JSON), 10 themes / 300 questions / 60 drills.                                                                                                                        |
-| 2   | done        | bash       | language  | `bash` + `jq` (1.2 MB, ~10.1 MB with the guest) | yes     | Merged. Real bash 5.3 in the shared guest, not BusyBox `ash`: `[[ ]]`, arrays, `${v//a/b}`. `jq` keeps the Python JSON protocol for the harness. 10 themes / 120 questions / 40 drills.                                                               |
+| 1   | done        | sql        | language  | `sqlite3` (1.1 MB, ~10 MB with the guest)       | yes     | Merged. Real `sqlite3` in the guest, drills graded in the page (the CLI emits no JSON), `verify:sql`. 10 themes / 300 questions / 60 drills: **target**.                                                                                              |
+| 2   | done        | bash       | language  | `bash` + `jq` (1.2 MB, ~10.1 MB with the guest) | yes     | Merged. Real bash 5.3 in the shared guest, not BusyBox `ash`: `[[ ]]`, arrays, `${v//a/b}`. `jq` keeps the Python JSON protocol for the harness, `verify:bash` runs it. 10 / 120 / 40: **floor**.                                                     |
 | 3   | in-progress | javascript | language  | `nodejs` (~50 MB)                               | yes     | Quirks: `==`, hoisting, `this`, closures, microtasks, sparse arrays, `sort` by codepoint.                                                                                                                                                             |
 | 4   | todo        | typescript | language  | `nodejs` + `tsc`                                | yes     | `tsc` is not an apk: either vendor the compiler in the runtime descriptor or run the JS output and keep typing drills token-only. Decide with the measured size.                                                                                      |
 | 5   | blocked     | go         | language  | `go` (~200 MB)                                  | ?       | Over budget. Needs an operator decision: accept the download, trim the toolchain, or token-only.                                                                                                                                                      |
