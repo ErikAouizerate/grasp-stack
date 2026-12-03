@@ -71,13 +71,14 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
  * inside it, and the closing brace.
  */
 export function drillSource(drill: DrillCode): string {
-	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
-	if (!head) return drill.solution;
+	const setup = (drill.setup ?? []).join('\n');
+	// No signature: the reader writes the whole declaration, indentation included.
+	if (!drill.signature) return [setup, drill.solution].filter(Boolean).join('\n');
 	const body = drill.solution
 		.split('\n')
 		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
 		.join('\n');
-	return `${head}\n${body}\n}`;
+	return [setup, drill.signature, body].filter(Boolean).join('\n') + '\n}';
 }
 
 const starterComment = {

@@ -177,11 +177,11 @@ async function servePackages(manifest: RuntimeManifest, request: Request): Promi
  * engine, then report its version.
  */
 function installScript(): string {
+	// The repositories the site serves: plain HTTP, no proxy, no network.
+	const repositories = apkRepositoryUrls(packages);
 	return [
 		'set -e',
-		// apk uses https; the route can only answer plain HTTP.
-		// The track's own repositories, served by the site: plain HTTP, no proxy.
-		writeFile('/etc/apk/repositories', `${apkRepositoryUrls(packages).join('\n')}\n`),
+		`printf '%s\\n' ${repositories.join(' ')} > /etc/apk/repositories`,
 		'apk add -q --no-progress sqlite',
 		'sqlite3 --version'
 	].join('\n');

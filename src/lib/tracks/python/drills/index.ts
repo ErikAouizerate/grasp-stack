@@ -72,13 +72,14 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
  * "solution" panel shows, so both spellings come from one place.
  */
 export function drillSource(drill: DrillCode): string {
-	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
-	if (!head) return drill.solution;
+	const setup = (drill.setup ?? []).join('\n');
+	// No signature: the reader writes the whole declaration, indentation included.
+	if (!drill.signature) return [setup, drill.solution].filter(Boolean).join('\n');
 	const body = drill.solution
 		.split('\n')
 		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
 		.join('\n');
-	return `${head}\n${body}`;
+	return [setup, drill.signature, body].filter(Boolean).join('\n');
 }
 
 /** What the sandbox puts in the editor when a drill is opened. */
