@@ -13,19 +13,23 @@ import { themeSlugs } from '../themes.ts';
 import * as asyncPatterns from './async-patterns.ts';
 import * as errors from './errors.ts';
 import * as eventLoop from './event-loop.ts';
-import * as modules from './modules.ts';
-import * as traps from './traps.ts';
-import * as streams from './streams.ts';
 import * as filesystem from './filesystem.ts';
+import * as modules from './modules.ts';
+import * as paths from './paths.ts';
+import * as processTheme from './process.ts';
+import * as streams from './streams.ts';
+import * as traps from './traps.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
-	modules,
-	'event-loop': eventLoop,
 	'async-patterns': asyncPatterns,
-	errors,
-	traps,
-	streams,
-	filesystem
+	errors: errors,
+	'event-loop': eventLoop,
+	filesystem: filesystem,
+	modules: modules,
+	paths: paths,
+	process: processTheme,
+	streams: streams,
+	traps: traps
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
