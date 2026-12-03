@@ -1,3 +1,6 @@
+# tool-managed lockfiles
+pnpm-lock.yaml
+
 build
 .svelte-kit
 node_modules

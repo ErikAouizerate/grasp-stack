@@ -46,7 +46,7 @@ keeps the current page when it swaps the prefix, and every page declares
   `src/lib/paraglide/` (generated, git-ignored); pages call
   `m['qcm.title']({ ...params }, { locale: lang })` and import `m` from
   `src/lib/i18n/index.ts`, the only i18n seam. Paraglide falls back to the base
-  locale for a missing key, so `npm run check` compares the two key sets and
+  locale for a missing key, so `pnpm run check` compares the two key sets and
   fails the moment they drift — a missing `en` string never ships silently.
 - **Content** stays next to the track, one folder per locale for the cheatsheets
   (`cheatsheet/fr/`, `cheatsheet/en/`), and one file per theme for the questions
@@ -55,14 +55,14 @@ keeps the current page when it swaps the prefix, and every page declares
 - **Never translated**: code, API names, identifiers, `answer` token sequences,
   `solution`, `signature`, `decoys`, `examples`, and the answer index of a question.
   Only prose changes: cheatsheets, `prompt`, `title`, `why`, labels.
-- A cheatsheet missing in a locale falls back to French: `npm run check` lists every one
+- A cheatsheet missing in a locale falls back to French: `pnpm run check` lists every one
   of them. The interface and the question/drill prose cannot fall back: both
   locales are required.
 
 ```bash
-npm run i18n             # compile messages/{fr,en}.json (also run by dev/build/check)
-npm run check            # structure + bilingual data, warnings for untranslated cheatsheets
-STRICT=1 npm run check   # same, but a missing cheatsheet fails the check
+pnpm run i18n             # compile messages/{fr,en}.json (also run by dev/build/check)
+pnpm run check            # structure + bilingual data, warnings for untranslated cheatsheets
+STRICT=1 pnpm run check   # same, but a missing cheatsheet fails the check
 ```
 
 Adding a string means adding the same key to both message files: the check fails as
@@ -82,7 +82,7 @@ the table under "Add a language" is checked instead of described:
   `Track`, so a missing key in the contract is a compile error.
 
 ```bash
-npm run check:types   # svelte-check, no emit
+pnpm run check:types   # svelte-check, no emit
 ```
 
 `scripts/check-data.ts` runs through Node's native type stripping: no `ts-node`, no build step.
@@ -90,30 +90,30 @@ npm run check:types   # svelte-check, no emit
 ## Commands
 
 ```bash
-npm install
+pnpm install
 
-npm run dev          # http://localhost:5173, serves the runtime assets too
-npm run build        # writes the site to build/ (a few MB, no interpreter)
-npm run build:full   # same, but ships static/runtime/ inside build/ (~28 MB)
-npm run preview      # serves build/ locally (no /runtime: use build:full to try the sandbox)
+pnpm run dev          # http://localhost:5173, serves the runtime assets too
+pnpm run build        # writes the site to build/ (a few MB, no interpreter)
+pnpm run build:full   # same, but ships static/runtime/ inside build/ (~28 MB)
+pnpm run preview      # serves build/ locally (no /runtime: use build:full to try the sandbox)
 
-npm run i18n         # compiles the message catalogue into src/lib/paraglide/
-npm run check        # validates the question and drill data, for every track and locale
-npm run check:types  # svelte-check: types of every module, component and script
-npm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
-npm run lint:fix     # same, fixing what can be fixed
-npm run format       # Prettier on the source
+pnpm run i18n         # compiles the message catalogue into src/lib/paraglide/
+pnpm run check        # validates the question and drill data, for every track and locale
+pnpm run check:types  # svelte-check: types of every module, component and script
+pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
+pnpm run lint:fix     # same, fixing what can be fixed
+pnpm run format       # Prettier on the source
 
-npm run prepare:runtime   # fetches the interpreter assets (also run by dev/build)
+pnpm run prepare:runtime   # fetches the interpreter assets (also run by dev/build)
 ```
 
-`npm run lint` is what keeps the Tailwind classes canonical: `max-w-[44rem]` is reported as
+`pnpm run lint` is what keeps the Tailwind classes canonical: `max-w-[44rem]` is reported as
 `max-w-176`, `tab-size` shorthand issues, duplicate or conflicting utilities, unknown classes
 (`eslint-plugin-better-tailwindcss`, pointed at `src/app.css` so it compiles the real class list).
 
-`npm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
+`pnpm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
 the Alpine image and Python's `.apk` files into `static/` (25 MB, git-ignored). `dev` and `build` run
-it automatically, so a fresh checkout only needs `npm install && npm run dev`.
+it automatically, so a fresh checkout only needs `pnpm install && ppnpm run dev`.
 
 ## Add a language
 
@@ -146,7 +146,7 @@ from the track registry. To add a language:
    `svelte-check` enforces.
 
 3. **Register it** in `src/lib/tracks/index.ts`: add it to `builders`. That single map drives
-   the chooser, the header, the 404 guards, `entries` and `npm run check`.
+   the chooser, the header, the 404 guards, `entries` and `pnpm run check`.
 
 4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
    `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
@@ -211,7 +211,7 @@ d(
 are code and are written once for every locale.
 `answer` is the canonical token sequence; `'\n'` is a line break and is rendered as `⏎`.
 Validation compares the tapped sequence to `answer` exactly, so the tokens must spell the
-reference solution. `npm run check` verifies the structure, duplicate options, decoys equal to the
+reference solution. `pnpm run check` verifies the structure, duplicate options, decoys equal to the
 solution, and fuzzes the generators for every locale.
 
 ### A theme
@@ -300,15 +300,15 @@ Limits to know about:
 
 ## Deploy
 
-`npm run build` produces plain static files: deploy `build/` anywhere.
+`pnpm run build` produces plain static files: deploy `build/` anywhere.
 
 The interpreters are **not** in it. `PUBLIC_RUNTIME_BASE_URL` (declared in `src/env.ts`, documented in `.env.example`) says where the browser fetches them:
 
 | Situation                    | What to do                                                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| One directory, simplest      | `npm run build:full` → `build/` already contains `runtime/`; deploy it whole                               |
+| One directory, simplest      | `pnpm run build:full` → `build/` already contains `runtime/`; deploy it whole                              |
 | Small site, assets elsewhere | upload `static/runtime/` to a CDN or an object store, set `PUBLIC_RUNTIME_BASE_URL=https://…/` and rebuild |
-| Local sandbox                | nothing: `npm run dev` serves `/runtime/` from `static/runtime/` (range requests included)                 |
+| Local sandbox                | nothing: `pnpm run dev` serves `/runtime/` from `static/runtime/` (range requests included)                |
 
 ### Vercel
 
@@ -317,10 +317,13 @@ adjust in the dashboard:
 
 | Setting         | Value                                                                      |
 | --------------- | -------------------------------------------------------------------------- |
-| Install Command | `npm ci`                                                                   |
-| Build Command   | `npm run build:full`                                                       |
+| Install Command | `pnpm install --frozen-lockfile`                                           |
+| Build Command   | `pnpm run build:deploy`                                                    |
 | Output          | `build`                                                                    |
 | Framework       | `null` — Vercel must serve `build/` as-is, not run its own SvelteKit build |
+
+`build:deploy` is `fetch-runtime` + `vite build` in one script, with no `pre`/`post` hook: it behaves
+the same under npm, pnpm or bun, and a deployment never depends on lifecycle support.
 
 That deploys one directory where `/runtime/` sits next to the pages, so the sandbox works on the
 first visit. Caching is already wired: `/runtime/*` is `immutable` (asset URLs carry the manifest
@@ -330,7 +333,7 @@ version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*
 so `build:full` covers roughly 4 000 first visits; the Cache Storage means a returning visitor
 downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
 (Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
-`PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `npm run build` for
+`PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `pnpm run build` for
 a ~2 MB deployment. That base must let the browser read the files cross-origin
 (`Access-Control-Allow-Origin`) and support range requests for `alpine.erofs`.
 
@@ -356,7 +359,7 @@ fork is welcome, under its own name.
 
 The interpreter assets are not part of this repository and keep their own licenses. unkernel's SDK
 is MIT, but the kernel bundle it boots is **GPL-2.0** (Linux 7.3 and BusyBox 1.37.0). Deploying
-`static/runtime/` — `npm run build:full`, or the same directory on a CDN — means distributing that
+`static/runtime/` — `pnpm run build:full`, or the same directory on a CDN — means distributing that
 binary, so keep `runtime/vendor/unkernel/THIRD-PARTY.md` next to it: it names the source of every
 component it carries, which is what the GPL asks for. The Alpine packages keep their own licenses
 too.

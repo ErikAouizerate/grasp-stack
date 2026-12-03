@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, token drills and a real interpreter
 in the page. One **track** per language (`python` today), fully prerendered, no backend, no
-persistence. `npm run build` writes plain files to `build/`.
+persistence. `pnpm run build` writes plain files to `build/`.
 
 The product argument, because it decides most copy and content choices: an LLM writes the syntax,
 the developer keeps the semantics. Nothing here trains someone to write code faster — it trains the
@@ -19,19 +19,19 @@ reading reflexes that let them review, debug and be trusted with code they did n
 ## Setup, commands, gates
 
 ```bash
-npm install                 # once per checkout
-npm run dev                 # http://localhost:5173 (predev fetches the runtime assets)
-npm run i18n                # compile messages/{fr,en}.json -> src/lib/paraglide/ (generated)
-npm run check               # data + message parity, every track and locale
-npm run check:types         # svelte-check, strict
-npm run lint                # ESLint, Tailwind class hygiene included
-npm run format              # Prettier
-npm run build               # lean build: ~2 MB, interpreter assets pruned
-npm run build:full          # same + static/runtime/ inside build/ (~29 MB)
+pnpm install                # once per checkout
+pnpm run dev                 # http://localhost:5173 (predev fetches the runtime assets)
+pnpm run i18n                # compile messages/{fr,en}.json -> src/lib/paraglide/ (generated)
+pnpm run check               # data + message parity, every track and locale
+pnpm run check:types         # svelte-check, strict
+pnpm run lint                # ESLint, Tailwind class hygiene included
+pnpm run format              # Prettier
+pnpm run build               # lean build: ~2 MB, interpreter assets pruned
+pnpm run build:full          # same + static/runtime/ inside build/ (~29 MB)
 ```
 
-**Done means:** `npm run check`, `npm run check:types`, `npm run lint` and `npm run build` all green,
-`npx prettier --check .` clean, and the expected pages present under `build/`.
+**Done means:** `pnpm run check`, `pnpm run check:types`, `pnpm run lint` and `pnpm run build` all green,
+`pnpm exec prettier --check .` clean, and the expected pages present under `build/`.
 
 Never weaken a gate to make it pass. `scripts/check-data.ts` is the data gate: extend it to cover a
 new rule instead of silencing it. Two of its rules are load-bearing:
@@ -64,7 +64,7 @@ scripts/prune-runtime.mjs   keeps them out of build/
 
 **The track contract** is `Track` in `src/lib/types.ts` and is enforced by `svelte-check`. Registering
 a track is one line in `builders` (`src/lib/tracks/index.ts`): `trackSlugs`, `trackEntries()`, the
-404 guards, the chooser and `npm run check` all derive from it.
+404 guards, the chooser and `pnpm run check` all derive from it.
 
 Rules that keep the seam honest:
 
@@ -98,7 +98,7 @@ Rules that keep the seam honest:
 ## Localisation
 
 - `messages/fr.json` + `messages/en.json`, one flat key each, compiled by Paraglide into
-  `src/lib/paraglide/` (generated). Both key sets must match exactly; `npm run check` fails otherwise.
+  `src/lib/paraglide/` (generated). Both key sets must match exactly; `pnpm run check` fails otherwise.
 - The locale is a route parameter, never a guess: pages pass `{ locale: lang }` to every message call.
 - French is the base locale. Write the French first, then translate it — an English item is a
   translation, not a rewrite: same claims, same numbers, same tone.
@@ -133,7 +133,7 @@ server, no proxy.
 
 Tailwind v4, utilities in markup, design tokens in `@theme` (`src/app.css`). `eslint-plugin-better-tailwindcss`
 is pointed at `src/app.css` and reports non-canonical classes (`max-w-[44rem]` → `max-w-176`): run
-`npm run lint:fix` rather than hand-editing. Two classes are ours and not Tailwind's — `prose` and
+`pnpm run lint:fix` rather than hand-editing. Two classes are ours and not Tailwind's — `prose` and
 the `.hljs-*` set — and the files that use them say so with a file-level disable.
 
 ## Git and parallel sessions
@@ -186,7 +186,7 @@ Authorised, bounded, and the parent session keeps intent, routing, merges and ac
 
 ## Don'ts
 
-- no new `npm` dependency without a written justification;
+- no new dependency without a written justification;
 - no server, no API key, no persistence, no analytics, no cookies;
 - no fake interpreter, no emulated output, no "coming soon" page shipped;
 - no placeholder content, no `TODO` in a cheatsheet, no dead code;
