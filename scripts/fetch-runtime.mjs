@@ -11,9 +11,10 @@
  *
  * What is fetched comes from two descriptors, so a track never edits this file:
  *
- *   src/lib/runtime/assets.json          the host: kernel, image, apk index
+ *   src/lib/runtime/assets.json          the host: kernel, image, apk indexes
  *   src/lib/tracks/<slug>/runner/packages.json
- *                                        the .apk files that track installs
+ *                                        the .apk files that track installs,
+ *                                        keyed `<repo>/<arch>/<file>`
  *
  * The interpreter is installed *in the guest* by `apk add`, from those files:
  * no network and no proxy at runtime, so the site stays a plain static site.
@@ -185,9 +186,10 @@ async function main() {
 	// What each track transfers on a first visit: the progress window shows it
 	// before the manifest lands, and README quotes it.
 	for (const [slug, list] of Object.entries(packages)) {
+		const repos = new Set(Object.keys(list).map((name) => name.split('/')[0]));
 		const keys = [
 			...Object.keys(HOST.release),
-			...Object.keys(HOST.alpine),
+			...Object.keys(HOST.alpine).filter((path) => repos.has(path.split('/')[0])),
 			...Object.keys(list).map((name) => `${HOST.apkDir}/${name}`)
 		];
 		const total = keys.reduce((sum, key) => sum + (manifest.files[key] ?? 0), 0);

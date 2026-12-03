@@ -18,6 +18,7 @@
 import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
+	apkRepositoryUrls,
 	getManifest,
 	totalBytes,
 	versionedUrl,
@@ -179,7 +180,8 @@ function installScript(): string {
 	return [
 		'set -e',
 		// apk uses https; the route can only answer plain HTTP.
-		"sed -i 's#https://#http://#' /etc/apk/repositories",
+		// The track's own repositories, served by the site: plain HTTP, no proxy.
+		writeFile('/etc/apk/repositories', `${apkRepositoryUrls(packages).join('\n')}\n`),
 		'apk add -q --no-progress sqlite',
 		'sqlite3 --version'
 	].join('\n');

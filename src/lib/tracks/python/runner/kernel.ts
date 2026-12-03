@@ -14,6 +14,7 @@
 import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
+	apkRepositoryUrls,
 	getManifest,
 	totalBytes,
 	versionedUrl,
@@ -44,7 +45,12 @@ type Guest = Awaited<ReturnType<Sdk['createKernel']>>;
 const DRILLS = '/tmp/drills';
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
-const RUN_TIMEOUT_MS = 15_000;
+/**
+ * A run is killed after this long. Longer than every other track's 15 s because
+ * importing pandas in the guest takes about 10 s on its own: the numpy and
+ * pandas themes pay that import on each run, and a phone is slower still.
+ */
+const RUN_TIMEOUT_MS = 40_000;
 
 let guest: Guest | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
@@ -193,8 +199,9 @@ function installScript(): string {
 	const lines = [
 		'set -e',
 		// apk uses https; the route can only answer plain HTTP.
-		"sed -i 's#https://#http://#' /etc/apk/repositories",
-		'apk add -q --no-progress python3',
+		// The track's own repositories, served by the site: plain HTTP, no proxy.
+		writeFile('/etc/apk/repositories', `${apkRepositoryUrls(packages).join('\n')}\n`),
+		'apk add -q --no-progress python3 py3-numpy py3-pandas',
 		`mkdir -p ${quote(DRILLS)}`
 	];
 	for (const [path, content] of Object.entries(fixtures as Record<string, string | null>)) {

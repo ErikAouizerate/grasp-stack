@@ -43,7 +43,8 @@ export type RuntimeManifest = {
 
 /**
  * The manifest keys one runtime transfers on its first visit: the host's files
- * (kernel, image, apk index) plus the packages its track installs.
+ * (kernel, image), the index of every Alpine repository the track installs
+ * from, and the packages themselves.
  *
  * The manifest is shared by every track, so its `total` is the sum over all of
  * them; a runtime reports its own subset, or the progress bar would promise a
@@ -51,9 +52,36 @@ export type RuntimeManifest = {
  */
 export const runtimeFiles = (packages: Record<string, string>): string[] => [
 	...Object.keys(assets.release),
-	...Object.keys(assets.alpine),
-	...Object.keys(packages).map((name) => `${assets.apkDir}/${name}`)
+	// `<repo>/<arch>/<file>`: the repository is the key's first segment, so a
+	// track that installs nothing from `community` never fetches its index.
+	...apkRepositories(packages).flatMap((repo) =>
+		Object.keys(assets.alpine)
+			.filter((path) => path.startsWith(`${repoOf(path)}/`))
+			.map((path) => `${assets.apkDir}/${path}`)
+	),
+	...Object.keys(packages).map(apkPath)
 ];
+
+/** `main/aarch64/python3-…apk` → `alpine/v3.24/main/aarch64/python3-…apk`. */
+const apkPath = (name: string): string => `${assets.apkDir}/${name}`;
+
+/** The repository an apk path belongs to (`main`, `community`). */
+const repoOf = (path: string): string => path.split('/')[0];
+
+/**
+ * The Alpine repositories a track installs from, in declaration order: one
+ * entry per repository its packages.json names. It is both what the guest's
+ * `/etc/apk/repositories` lists and what decides which indexes it fetches.
+ */
+export const apkRepositories = (packages: Record<string, string>): string[] => [
+	...new Set(Object.keys(packages).map(repoOf))
+];
+
+/** The guest's `/etc/apk/repositories`: plain HTTP, served by the site itself. */
+export const apkRepositoryUrls = (packages: Record<string, string>): string[] => {
+	const host = new URL(assets.apkRepo).host;
+	return apkRepositories(packages).map((repo) => `http://${host}/${assets.apkDir}/${repo}`);
+};
 
 /** Bytes one runtime transfers on a first visit, from the shared manifest. */
 export const totalBytes = (manifest: RuntimeManifest, packages: Record<string, string>): number =>
