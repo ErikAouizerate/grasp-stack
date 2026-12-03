@@ -14,9 +14,13 @@ import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as routing from './routing.ts';
+import * as request from './request.ts';
+import * as body from './body.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
-	routing
+	routing,
+	request,
+	body
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */

@@ -11,9 +11,13 @@ import type { Level, Locale, Question, QuestionSeed } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as routing from './routing.ts';
+import * as request from './request.ts';
+import * as body from './body.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
-	routing
+	routing,
+	request,
+	body
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
