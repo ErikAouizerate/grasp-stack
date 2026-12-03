@@ -31,7 +31,7 @@ Practices and gates: `AGENTS.md`. Content shape: `README.md`, "Add a language".
 |---|---|---|---|---|---|---|
 | 1 | in-progress | sql | language | `sqlite3` (~2-4 MB) | yes | SQL as a real engine: `sqlite3` in the guest, drills as `SELECT` rebuilds. Smallest runtime, best first target. |
 | 2 | in-progress | bash | language | `busybox ash` (0 MB) | yes | Already in the Alpine image: no extra download. Pipes, `set -e`, quoting, `[[ ]]`, parameter expansion, `find -exec`. |
-| 3 | todo | javascript | language | `nodejs` (~50 MB) | yes | Quirks: `==`, hoisting, `this`, closures, microtasks, sparse arrays, `sort` by codepoint. |
+| 3 | in-progress | javascript | language | `nodejs` (~50 MB) | yes | Quirks: `==`, hoisting, `this`, closures, microtasks, sparse arrays, `sort` by codepoint. |
 | 4 | todo | typescript | language | `nodejs` + `tsc` | yes | `tsc` is not an apk: either vendor the compiler in the runtime descriptor or run the JS output and keep typing drills token-only. Decide with the measured size. |
 | 5 | blocked | go | language | `go` (~200 MB) | ? | Over budget. Needs an operator decision: accept the download, trim the toolchain, or token-only. |
 | 6 | todo | node | platform | `nodejs` (0 MB, already fetched) | yes | Node as a platform, not as a language: `require` vs `import`, ESM/CJS interop, event loop and microtasks, streams and backpressure, `fs`/`path` traps, timers, `AbortSignal`, worker threads. Lands after `javascript`. |
