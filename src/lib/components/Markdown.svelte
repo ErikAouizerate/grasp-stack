@@ -35,9 +35,5 @@
 	const html = $derived(decorateTables(marked.parse(source ?? '', { async: false })));
 </script>
 
-<!-- eslint-disable better-tailwindcss/no-unknown-classes -- `prose` is our own block in app.css, not a utility -->
-<div class="prose">
-	<!-- `prose` is our own block, defined in app.css (not a Tailwind utility). -->
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -- repository markdown, never user input -->
-	{@html html}
-</div>
+<!-- eslint-disable svelte/no-at-html-tags, better-tailwindcss/no-unknown-classes -- repository markdown; `prose` is our own block in app.css -->
+<div class="prose">{@html html}</div>

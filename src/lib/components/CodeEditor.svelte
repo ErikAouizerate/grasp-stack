@@ -58,7 +58,13 @@
 	}
 </script>
 
-<!-- eslint-disable better-tailwindcss/no-unknown-classes -- `hljs` and `.hljs-*` are highlight.js classes -->
+<!--
+	Both disables are file-level on purpose: an HTML comment placed inside a
+	`pre` creates a text node boundary, and `white-space: pre` renders the
+	newline and the indentation that follow it — the highlighted code would start
+	one line down and four tabs right of the caret.
+-->
+<!-- eslint-disable svelte/no-at-html-tags, better-tailwindcss/no-unknown-classes -- highlight.js output, and its own `hljs` classes -->
 <div
 	class="flex overflow-hidden rounded-[10px] border border-line bg-code-bg font-mono text-[0.86rem] text-code-fg focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-accent"
 	style="height: calc({rows} * 1.333rem + 1.6rem)"
@@ -73,9 +79,10 @@
 		{/each}
 	</div>
 	<div class="relative min-w-0 flex-1">
+		<!-- The `>` and `<` sit on their own lines so no whitespace lands inside:
+		     `pre` renders it, and the text would drift from the textarea. -->
 		<pre class="{overlay} pointer-events-none" bind:this={pre} aria-hidden="true"><code class="hljs"
-				><!-- eslint-disable-next-line svelte/no-at-html-tags -- highlight.js output of the editor's own text -->
-				{@html html}</code
+				>{@html html}</code
 			></pre>
 		<textarea
 			class="{overlay} resize-none overflow-auto tab-4 text-transparent caret-code-fg outline-none [-webkit-text-fill-color:transparent]"
