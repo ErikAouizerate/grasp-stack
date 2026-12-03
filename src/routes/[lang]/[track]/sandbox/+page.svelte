@@ -20,7 +20,7 @@
 	const { themes, runnableDrills, drillSource, drillStarter, runtime } = track;
 
 	let drillId = $state('');
-	let code = $state('print("bonjour")\n');
+	let code = $state(track.sample);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let free = $state<ExecOutput | null>(null);
@@ -154,6 +154,7 @@
 
 	<CodeEditor
 		bind:value={code}
+		language={track.language}
 		label={m['sandbox.editorLabel']({ runtime: runtime.label }, { locale: lang })}
 	/>
 

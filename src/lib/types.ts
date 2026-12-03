@@ -128,6 +128,14 @@ export type Track = {
 	 * initial bundle and out of the build (see `lib/runtime/base.ts`).
 	 */
 	runtime: TrackRuntime;
+	/**
+	 * The highlight.js grammar of the sandbox editor. A track whose grammar is
+	 * not registered yet still gets a plain editor, so this is a hint, not a
+	 * requirement.
+	 */
+	language: string;
+	/** What the sandbox editor holds before the reader types anything. */
+	sample: string;
 	lang: Locale;
 	blurb: string;
 	themes: Theme[];

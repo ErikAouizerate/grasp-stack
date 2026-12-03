@@ -34,6 +34,12 @@ export const runtime: TrackRuntime = {
 	load: async () => (await import('./runner/kernel.ts')).default
 };
 
+/** The highlight.js grammar of the sandbox editor. */
+export const language = 'python';
+
+/** What the sandbox editor holds before the reader types anything. */
+export const sample = 'print("bonjour")\n';
+
 export const blurb: Record<Locale, string> = {
 	fr: "Structures, pièges, stdlib, NumPy et pandas : le socle qu'on perd quand on ne lit plus son code.",
 	en: 'Structures, traps, stdlib, NumPy and pandas: the foundation you lose when you stop reading your code.'
@@ -52,6 +58,8 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		runtime,
+		language,
+		sample,
 		lang: locale,
 		blurb: localized(blurb, locale),
 		themes,

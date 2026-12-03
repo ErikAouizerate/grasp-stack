@@ -1,15 +1,22 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
+	import javascript from 'highlight.js/lib/languages/javascript';
+	import plaintext from 'highlight.js/lib/languages/plaintext';
 	import python from 'highlight.js/lib/languages/python';
 
-	// Registered once per module, not per instance: `registerLanguage` mutates a
-	// global registry, and a second registration is pure waste.
-	hljs.registerLanguage('python', python);
+	/**
+	 * The grammars a track can name. Registered once per module, at import time:
+	 * the highlighting runs during prerendering too, where a lazy registration
+	 * would still be pending. A track whose grammar is missing here still gets a
+	 * plain editor — the highlighting is a comfort, not a requirement.
+	 */
+	const grammars = { javascript, plaintext, python };
+	for (const [name, grammar] of Object.entries(grammars)) hljs.registerLanguage(name, grammar);
 
 	let {
 		value = $bindable(''),
-		language = 'python',
+		language = 'plaintext',
 		label = 'Code'
 	}: { value?: string; language?: string; label?: string } = $props();
 
@@ -17,7 +24,7 @@
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
-	/** A track whose grammar is not registered still gets a plain editor. */
+	/** A track whose grammar is not in the map still gets a plain editor. */
 	const grammar = $derived(hljs.getLanguage(language) ? language : 'plaintext');
 
 	// A textarea shows the empty line after a trailing newline, a <pre> does
