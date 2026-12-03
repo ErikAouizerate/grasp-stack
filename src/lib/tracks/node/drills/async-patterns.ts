@@ -10,10 +10,7 @@ export const drills = [
 			en: 'Wait for every promise received, failures included, and return an array of their statuses: `fulfilled` or `rejected`, without ever rejecting.'
 		},
 		examples: [
-			[
-				"await outcomes([Promise.resolve(1), Promise.reject('boom')])",
-				'["fulfilled","rejected"]'
-			],
+			["await outcomes([Promise.resolve(1), Promise.reject('boom')])", '["fulfilled","rejected"]'],
 			['await outcomes([])', '[]']
 		],
 		solution: [

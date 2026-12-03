@@ -14,7 +14,9 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { drillsFor, drillSource } from '../src/lib/tracks/node/drills/index.ts';
 
-const harness = fileURLToPath(new URL('../src/lib/tracks/node/runner/harness.mjs', import.meta.url));
+const harness = fileURLToPath(
+	new URL('../src/lib/tracks/node/runner/harness.mjs', import.meta.url)
+);
 
 let failed = 0;
 const drills = drillsFor('fr');

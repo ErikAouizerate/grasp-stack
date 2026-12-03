@@ -191,7 +191,6 @@ function program(solution, examples, resultPath) {
  */
 function isExpression(text) {
 	try {
-		// eslint-disable-next-line no-new-func -- parsing only, never called
 		new Function(`return (async () => (${text}))`);
 		return true;
 	} catch {
@@ -261,7 +260,11 @@ async function main() {
 
 	if (!failed) {
 		const result = readReport(resultPath);
-		emit(result.stage === 'ok' && !result.done ? { ...result, stage: 'exec_error', error: 'the run ended before the last example' } : result);
+		emit(
+			result.stage === 'ok' && !result.done
+				? { ...result, stage: 'exec_error', error: 'the run ended before the last example' }
+				: result
+		);
 	}
 
 	rmSync(workdir, { recursive: true, force: true });

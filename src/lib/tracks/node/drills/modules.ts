@@ -71,7 +71,8 @@ export const drills = [
 			['requireInEsm()', 'true'],
 			['[requireInEsm(), requireInEsm()]', '[true,true]']
 		],
-		solution: "const require = createRequire(import.meta.url);\nreturn typeof require === 'function';",
+		solution:
+			"const require = createRequire(import.meta.url);\nreturn typeof require === 'function';",
 		hints: [
 			{
 				fr: '`require` n’existe pas en ESM, mais le chargeur CommonJS est toujours là, derrière une fonction de `node:module`.',
@@ -96,7 +97,7 @@ export const drills = [
 			en: 'Import the module named by `source` and return its named export `value`.'
 		},
 		examples: [
-			["await loadValue('data:text/javascript,export const value = \"ok\"')", '"ok"'],
+			['await loadValue(\'data:text/javascript,export const value = "ok"\')', '"ok"'],
 			["await loadValue('data:text/javascript,export const value = 6 * 7')", '42']
 		],
 		solution: 'const module = await import(source);\nreturn module.value;',
