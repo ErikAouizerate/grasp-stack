@@ -324,9 +324,10 @@ a parser that imitates one.
   `.mode box` prepended, so `select 1;` prints a table. A script that sets its own `.mode` still
   wins — dot commands run in order.
 - **Drills**: a drill is a whole script — `signature` declares the tables and their rows, the tokens
-  rebuild the query. Each example is one `sqlite3` run against a **fresh in-memory database**
-  (`signature`, then the candidate's script, then the example's `setup`), so a drill that writes
-  never leaks its state into the next case. `NULL` prints as `NULL` (`.nullvalue`) so it stays
+  rebuild the query. Each example is one `sqlite3` run against a **fresh in-memory database**, so a
+  drill that writes never leaks its state into the next case. An example's `setup` is injected at the
+  script's `-- data` marker — after the declared tables, before the query — which is how the edge
+  case changes the data the query sees. `NULL` prints as `NULL` (`.nullvalue`) so it stays
   distinguishable from an empty string.
 - **Grading happens in the page**, not in the guest: the SQLite CLI emits no JSON. Rows are compared
   after trimming trailing spaces; `error: <message>` means the script must fail, `-- <note>` means

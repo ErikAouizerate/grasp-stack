@@ -33,6 +33,7 @@ import {
 } from '../../../runtime/types.ts';
 import type { Example } from '../../../types.ts';
 import packages from './packages.json';
+import { DATA_MARKER } from './marker.ts';
 
 /**
  * The vendored SDK (`runtime/vendor/unkernel/web.mjs`) is a copy of the pinned
@@ -248,12 +249,25 @@ function grade(got: string, expected: string): DrillVerdict['status'] {
 }
 
 /**
+ * Insert an example's `setup` where it belongs: after the tables the script
+ * declares, before the query it runs (see `marker.ts`). A script without the
+ * marker has no declaration to keep, so the setup goes first.
+ */
+function withSetup(source: string, setup: string): string {
+	if (!setup) return source;
+	const at = source.indexOf(DATA_MARKER);
+	if (at < 0) return `${setup}\n${source}`;
+	const cut = at + DATA_MARKER.length;
+	return `${source.slice(0, cut)}\n${setup}${source.slice(cut)}`;
+}
+
+/**
  * Run a drill's examples against a candidate script.
  *
- * An example is `[setup, expected]`: `setup` is the SQL appended after the
- * candidate's script — usually an INSERT that changes the answer — and
- * `expected` is the output `sqlite3` must print, `|`-separated, in the order the
- * query returns its rows.
+ * An example is `[setup, expected]`: `setup` is the SQL that puts the tables in
+ * the state this case is about (usually an INSERT that adds the row which flips
+ * the answer), and `expected` is the output `sqlite3` must print, `|`-separated,
+ * in the order the query returns its rows.
  */
 export async function runDrill(
 	source: string,
@@ -266,7 +280,7 @@ export async function runDrill(
 	let exitCode: number | null = 0;
 
 	for (const [setup, expected] of examples) {
-		const run = await exec([NULLS, source, setup].filter(Boolean).join('\n'), timeout);
+		const run = await exec([NULLS, withSetup(source, setup)].filter(Boolean).join('\n'), timeout);
 		stderr += run.stderr;
 		exitCode = run.exitCode;
 		const got =

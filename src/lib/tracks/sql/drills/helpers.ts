@@ -16,6 +16,7 @@ import { defaultLocale } from '../../../i18n/index.ts';
 import { shuffled } from '../../../random.ts';
 import type { DrillCode, DrillSeed, Example, Level, Localized, Rng, Token } from '../../../types.ts';
 import { localized, assertLocalized } from '../localized.ts';
+import { DATA_MARKER } from '../runner/marker.ts';
 
 const label = (value: Localized) => (typeof value === 'string' ? value : value.fr);
 
@@ -33,9 +34,10 @@ const label = (value: Localized) => (typeof value === 'string' ? value : value.f
  * @param title      short name, not a sentence
  * @param signature  the SQL that declares the tables and their rows
  * @param prompt     what the query must return
- * @param examples   [setup, expected]: SQL appended after the script, and the
- *                   rows `sqlite3` must print (`|`-separated, `NULL` for NULL),
- *                   or `error: …`, or `-- <note>` for a manual
+ * @param examples   [setup, expected]: SQL that puts the declared tables in the
+ *                   state this case is about, and the rows `sqlite3` must
+ *                   print (`|`-separated, `NULL` for NULL), or `error: …`, or
+ *                   `-- <note>` for a manual
  * @param answer     canonical token sequence; `'\n'` is a line break
  * @param decoys     plausible wrong tokens
  * @param solution   pretty-printed reference (defaults to the tokens)
@@ -148,12 +150,14 @@ export const drillSolution = (drill: DrillCode): string =>
 	drill.solution ?? renderTokens(drill.answer);
 
 /**
- * The whole script behind a drill: the declared tables, then the query. It is
- * what the sandbox runs and what "show the solution" puts in the editor.
+ * The whole script behind a drill: the declared tables, the marker that says
+ * where the data ends, then the query. It is what the sandbox runs, what
+ * "show the solution" puts in the editor, and where an example's `setup` is
+ * injected (see `runner/marker.ts`).
  */
 export function drillSource(drill: DrillCode): string {
 	const solution = drillSolution(drill);
-	return drill.signature ? `${drill.signature}\n${solution}` : solution;
+	return drill.signature ? `${drill.signature}\n${DATA_MARKER}\n${solution}` : solution;
 }
 
 /**
@@ -168,7 +172,9 @@ const starterComment = {
 /** What the sandbox puts in the editor when a drill is opened. */
 export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
 	const comment = localized(starterComment, lang);
-	return drill.signature ? `${drill.signature}\n${comment}\n` : `${comment}\n`;
+	return drill.signature
+		? `${drill.signature}\n${DATA_MARKER}\n${comment}\n`
+		: `${comment}\n`;
 }
 
 export const paletteFor = (drill: DrillCode, rng: Rng): Token[] =>
