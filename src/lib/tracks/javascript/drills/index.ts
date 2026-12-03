@@ -8,10 +8,28 @@ import type { Drill, DrillCode, DrillSeed, Locale, Rng, Token } from '../../../t
 import { shuffled } from '../../../random.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
+import * as arrays from './arrays.ts';
+import * as asyncModules from './async.ts';
+import * as classes from './classes.ts';
+import * as functions from './functions.ts';
+import * as modules from './modules.ts';
+import * as objects from './objects.ts';
+import * as strings from './strings.ts';
+import * as thisBinding from './this-binding.ts';
+import * as traps from './traps.ts';
 import * as values from './values.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
-	values
+	values,
+	strings,
+	arrays,
+	objects,
+	functions,
+	'this-binding': thisBinding,
+	classes,
+	'async': asyncModules,
+	modules,
+	traps
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
