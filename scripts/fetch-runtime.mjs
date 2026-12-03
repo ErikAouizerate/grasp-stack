@@ -19,15 +19,7 @@
  * the site stays a plain static site.
  */
 import { createHash } from 'node:crypto';
-import {
-	copyFile,
-	mkdir,
-	readdir,
-	readFile,
-	rm,
-	stat,
-	writeFile
-} from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -182,11 +174,7 @@ async function main() {
 	const apks = new Set(Object.values(packages).flatMap((list) => Object.entries(list)));
 	for (const [name, hash] of Object.entries(assets.apkIndex)) {
 		// The .bin suffix is local: apk still asks for the archive's real name.
-		bytes += await download(
-			assets.apkRepo + name.replace(/\.bin$/, ''),
-			join(apkDir, name),
-			hash
-		);
+		bytes += await download(assets.apkRepo + name.replace(/\.bin$/, ''), join(apkDir, name), hash);
 	}
 	for (const [name, hash] of new Map(apks)) {
 		bytes += await download(assets.apkRepo + name, join(apkDir, name), hash);
