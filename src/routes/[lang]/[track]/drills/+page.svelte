@@ -182,9 +182,16 @@
 			<p class="m-0"><Inline text={drill.prompt} /></p>
 
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
-				{#each drill.examples as [input, output] (input)}
+				<!--
+					The setup may be empty: a drill whose answer runs against the state its
+					`signature` declares has no case to add. Index keys, because two rows can
+					share that empty setup.
+				-->
+				{#each drill.examples as [input, output], index (index)}
 					<div class="flex gap-2 overflow-x-auto whitespace-nowrap">
-						<span>{input}</span>
+						<span class={input ? '' : 'text-fg-muted'}
+							>{input || m['drills.baseState']({}, { locale: lang })}</span
+						>
 						<span class="text-fg-muted">→</span>
 						<span>{output}</span>
 					</div>

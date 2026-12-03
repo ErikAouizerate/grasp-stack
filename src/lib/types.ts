@@ -128,6 +128,10 @@ export type Track = {
 	 * initial bundle and out of the build (see `lib/runtime/base.ts`).
 	 */
 	runtime: TrackRuntime;
+	/** highlight.js grammar of the code shown in the sandbox: a name, not prose. */
+	editorLanguage: string;
+	/** What the sandbox editor holds before the user types: code, not prose. */
+	sandboxStarter: string;
 	lang: Locale;
 	blurb: string;
 	themes: Theme[];

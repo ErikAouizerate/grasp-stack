@@ -12,6 +12,7 @@
  * invalidates it instead of mixing two versions.
  */
 import { PUBLIC_RUNTIME_BASE_URL } from '$app/env/public';
+import assets from './assets.json';
 import { RuntimeFailure } from './types.ts';
 
 /**
@@ -39,6 +40,24 @@ export type RuntimeManifest = {
 	total: number;
 	files: Record<string, number>;
 };
+
+/**
+ * The manifest keys one runtime transfers on its first visit: the host's files
+ * (kernel, image, apk index) plus the packages its track installs.
+ *
+ * The manifest is shared by every track, so its `total` is the sum over all of
+ * them; a runtime reports its own subset, or the progress bar would promise a
+ * download nobody asked for.
+ */
+export const runtimeFiles = (packages: Record<string, string>): string[] => [
+	...Object.keys(assets.release),
+	...Object.keys(assets.alpine),
+	...Object.keys(packages).map((name) => `${assets.apkDir}/${name}`)
+];
+
+/** Bytes one runtime transfers on a first visit, from the shared manifest. */
+export const totalBytes = (manifest: RuntimeManifest, packages: Record<string, string>): number =>
+	runtimeFiles(packages).reduce((sum, path) => sum + (manifest.files[path] ?? 0), 0);
 
 let manifestPromise: Promise<RuntimeManifest> | null = null;
 
