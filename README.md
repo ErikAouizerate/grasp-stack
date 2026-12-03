@@ -407,7 +407,8 @@ is MIT, but the kernel bundle it boots is **GPL-2.0** (Linux 7.3 and BusyBox 1.3
 `static/runtime/` — `pnpm run build:full`, or the same directory on a CDN — means distributing that
 binary, so keep `runtime/vendor/unkernel/THIRD-PARTY.md` next to it: it names the source of every
 component it carries, which is what the GPL asks for. The Alpine packages keep their own licenses
-too.
+too: SQLite is public domain, its `sqlite3` CLI needs `readline` (**GPL-3.0-or-later**), and ncurses is
+X11.
 
 ## Project layout
 
@@ -450,6 +451,12 @@ src/
         runner/kernel.ts        boots unkernel, installs Python, runs code in the guest (RuntimeModule)
         runner/harness.py       the example runner
         runner/fixtures.json    files the drills read (a.txt, data.json, data/...)
+        runner/packages.json    the .apk files this track installs, pinned by sha256
+      sql/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        installs sqlite3, runs free SQL and grades drills in the page
+        runner/marker.ts        the `-- data` line between a drill's tables and its query
+        runner/packages.json    sqlite3, readline, ncurses
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     types.ts                    the data contract: Localized, Question, Drill, Theme, Track
@@ -463,9 +470,9 @@ src/
 src/env.ts                      declared environment variables (PUBLIC_RUNTIME_BASE_URL)
 src/hooks.server.ts             writes <html lang> at prerender time
 scripts/check-data.ts           data validation, message parity, every track and locale
-scripts/fetch-runtime.mjs       downloads the interpreter assets + manifest.json
+scripts/fetch-runtime.mjs       downloads the interpreter assets from the descriptors + manifest.json
 scripts/prune-runtime.mjs       keeps them out of build/
-scripts/fetch-runtime.mjs       sandbox assets, pinned by version and sha256
+scripts/verify-sql-drills.mjs   runs every SQL drill example through the local sqlite3
 ```
 
 ## Mobile design notes
