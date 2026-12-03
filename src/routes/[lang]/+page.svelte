@@ -52,8 +52,16 @@
 			{ text: '(n):', tone: 'text-code-fg' }
 		],
 		[
+			{ text: '    if ', tone: 'text-[#ff7b72]' },
+			{ text: 'n < 2:', tone: 'text-code-fg' }
+		],
+		[
+			{ text: '        return ', tone: 'text-[#ff7b72]' },
+			{ text: 'n', tone: 'text-code-fg' }
+		],
+		[
 			{ text: '    return ', tone: 'text-[#ff7b72]' },
-			{ text: 'n if n < 2 else fib(n - 1) + fib(n - 2)', tone: 'text-code-fg' }
+			{ text: 'fib(n-1) + fib(n-2)', tone: 'text-code-fg' }
 		],
 		[
 			{ text: '>>> ', tone: 'text-accent' },
@@ -68,13 +76,18 @@
 </svelte:head>
 
 <!-- Hero -->
-<section class="relative isolate pt-2 pb-14 sm:pt-8 sm:pb-20">
+<section class="relative isolate pt-0 pb-12 sm:pt-4 sm:pb-16">
 	<div
 		aria-hidden="true"
-		class="pointer-events-none absolute -top-32 left-1/2 -z-10 h-104 w-208 max-w-none -translate-x-1/2 bg-[radial-gradient(closest-side,var(--accent-soft),transparent)] opacity-70"
+		class="pointer-events-none absolute -top-32 left-1/2 -z-10 h-104 w-full -translate-x-1/2 bg-[radial-gradient(closest-side,var(--accent-soft),transparent)] opacity-70 sm:w-208"
 	></div>
 
-	<div class="grid items-center gap-10 lg:grid-cols-[1.05fr_minmax(0,0.95fr)]">
+	<!--
+			`grid-cols-1` is explicit on purpose: an implicit column is sized to the
+			max-content of its widest item, which is the terminal's longest code line,
+			and that overflowed every phone.
+		-->
+	<div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
 		<div>
 			<p
 				class="m-0 inline-flex items-center gap-2 rounded-full border border-line bg-bg-soft px-3 py-1 font-mono text-[0.72rem] font-bold tracking-[0.14em] text-accent uppercase"
@@ -83,8 +96,13 @@
 				{m['site.tagline']({}, { locale: lang })}
 			</p>
 
+			<!--
+				Two lines, never three: the size is capped so the longest line
+				("et comprends-le !") still fits the column, on a 320 px phone as
+				well as in the desktop grid's left column.
+			-->
 			<h1
-				class="mt-5 text-[clamp(2.5rem,7vw,4.4rem)] leading-[0.94] font-extrabold tracking-[-0.045em]"
+				class="mt-4 text-[clamp(1.9rem,7.4vw,3.6rem)] leading-[0.98] font-extrabold tracking-[-0.045em]"
 			>
 				<span class="block text-fg">{m['home.hero.1']({}, { locale: lang })}</span>
 				<span
@@ -167,7 +185,7 @@
 			{m['home.tracks.lede']({}, { locale: lang })}
 		</p>
 	</div>
-	<div class="grid gap-3 sm:grid-cols-2">
+	<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 		{#each tracks as track (track.slug)}
 			<a
 				class="group relative flex flex-col gap-2 rounded-(--radius) border border-line bg-bg-soft p-5 text-inherit no-underline transition-colors hover:border-accent focus-visible:border-accent focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent"
@@ -212,7 +230,7 @@
 	<h2 class="mb-4 text-[1.4rem] font-bold tracking-tight">
 		{m['home.how.title']({}, { locale: lang })}
 	</h2>
-	<ol class="m-0 grid list-none gap-3 p-0 md:grid-cols-3">
+	<ol class="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-3">
 		{#each steps as step, index (step.title)}
 			<li class="rounded-(--radius) border border-line bg-bg-soft p-5">
 				<span

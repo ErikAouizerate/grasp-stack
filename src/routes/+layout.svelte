@@ -26,6 +26,9 @@
 	});
 
 	const container = 'mx-auto w-full max-w-[60rem] px-[var(--pad)]';
+	// The chooser is a landing page: wider than a reading column, but the prose
+	// pages keep 60rem, which is what makes them readable.
+	const pageWidth = $derived(page.route.id === '/[lang]' ? 'max-w-[72rem]' : 'max-w-[60rem]');
 	const navLink =
 		'rounded-full px-3 py-1.5 text-[0.92rem] font-semibold whitespace-nowrap text-fg-muted no-underline hover:bg-bg-sunk hover:text-fg aria-[current=page]:bg-accent aria-[current=page]:text-accent-fg';
 	const chip =
@@ -96,8 +99,9 @@
 		</div>
 	</header>
 
-	<main class="flex-1 pt-[clamp(1.2rem,3vw,2.4rem)] pb-16">
-		<div class={container}>
+	<!-- `overflow-x-clip` keeps a decorative glow from widening the document. -->
+	<main class="flex-1 overflow-x-clip pt-[clamp(1.2rem,3vw,2.4rem)] pb-16">
+		<div class="mx-auto w-full px-(--pad) {pageWidth}">
 			{@render children()}
 		</div>
 	</main>
