@@ -13,10 +13,14 @@ import { getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
+import * as errors from './errors.ts';
+import * as middleware from './middleware.ts';
 import * as routing from './routing.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
-	routing
+	routing,
+	middleware,
+	errors
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
