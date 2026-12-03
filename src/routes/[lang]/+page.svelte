@@ -49,19 +49,20 @@
 		[
 			{ text: 'def ', tone: 'text-[#ff7b72]' },
 			{ text: 'fib', tone: 'text-[#d2a8ff]' },
-			{ text: '(n):', tone: 'text-code-fg' }
+			{ text: '(n, acc=(0, 1)):', tone: 'text-code-fg' }
 		],
 		[
 			{ text: '    if ', tone: 'text-[#ff7b72]' },
-			{ text: 'n < 2:', tone: 'text-code-fg' }
+			{ text: 'n == 0:', tone: 'text-code-fg' }
 		],
 		[
 			{ text: '        return ', tone: 'text-[#ff7b72]' },
-			{ text: 'n', tone: 'text-code-fg' }
+			{ text: 'acc[0]', tone: 'text-code-fg' }
 		],
+		[{ text: '    a, b = acc', tone: 'text-code-fg' }],
 		[
 			{ text: '    return ', tone: 'text-[#ff7b72]' },
-			{ text: 'fib(n-1) + fib(n-2)', tone: 'text-code-fg' }
+			{ text: 'fib(n-1, (b, a+b))', tone: 'text-code-fg' }
 		],
 		[
 			{ text: '>>> ', tone: 'text-accent' },
