@@ -198,7 +198,8 @@ the **shared** checkout and must stay clean.
 - never `checkout`, `switch`, `reset`, `stash`, `clean`, `pull`, `push`, `commit -a` or `add -A` in
   the shared checkout, and never run `install`/`dev`/`build`/`check` there: they rewrite ignored
   build state;
-- do not merge your own branch into `main`: hand the merge commands to the operator;
+- once §11 is green, land the branch yourself: `git merge --no-ff` into `main`, push, remove the
+  worktree;
 - commits: English, conventional (`feat(<track>): …`, `refactor(runtime): …`, `docs(agents): …`), one
   per phase at least;
 - a shared-code change (types, registry, i18n seam, components, `check-data.ts`) lands **once, in its
@@ -212,7 +213,8 @@ discipline and the shape of the final report. This file wins where the two diffe
 
 **Do not start a track without the operator asking for it.** When they do: claim the line in
 `TRACKS.md` (one atomic commit, that file only), work in an isolated worktree on `track/<slug>`,
-verify, then hand over the merge commands — or merge when the operator explicitly asked for it.
+verify, then land it on `main` (merge `--no-ff`, push) — or hand it over when the operator asked to
+review first.
 
 Volume has two tiers, and `TRACKS.md` records which one a track reached:
 

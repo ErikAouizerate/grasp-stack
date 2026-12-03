@@ -1,7 +1,7 @@
 # TRACKS.md — backlog
 
 Ordered work queue for new tracks. One session takes one line, claims it, implements it
-in an isolated worktree (`track/<slug>`), and hands the merge commands to the operator.
+in an isolated worktree (`track/<slug>`), and lands it on `main`.
 Practices and gates: `AGENTS.md`. Session brief: `PROMPT.md`. Content shape: `README.md`, "Add a
 language".
 

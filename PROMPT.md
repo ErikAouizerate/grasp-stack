@@ -11,9 +11,8 @@ messages, this file — is in English. Site content is French **and** English.
 
 Implement **one** new track in `grasp-stack`: a language, a platform, a framework or an ORM, with its
 themes, its bilingual cheatsheet, quiz and drills, its real runtime when the budget allows, and its
-line in the registry. The work happens in a dedicated **git worktree**, on a dedicated branch. You do
-not merge unless the operator asks for it: you hand over a verified branch and the merge commands,
-or you merge when they said so.
+line in the registry. The work happens in a dedicated **git worktree**, on a dedicated branch, and
+the session lands it: once §11 is green, merge into `main` and push.
 
 The repo is shared: another session may be working in the main checkout right now.
 
@@ -212,20 +211,19 @@ files are final.
 3. runtime: package, measured size, sandbox yes/no and why;
 4. what was run (§11) and what stayed untested;
 5. what the reviews found, what was fixed, what stays open;
-6. the merge commands, ready to paste:
+6. the landing, already done:
 
 ```bash
 cd /home/riko/workspace/grasp-stack
-git merge --no-ff track/<slug> -m "feat(<slug>): add the <label> track"
-pnpm run check && pnpm run build
-git worktree remove /home/riko/workspace/worktrees/grasp-stack-<slug>
+git log -1 --oneline        # the merge commit on main
+git status --porcelain      # empty
 ```
 
-7. the `TRACKS.md` line to set to `done` after the merge, if you did not already.
+7. the `TRACKS.md` line set to `done` after the merge, if you did not already.
 
 ## 13. Out of scope
 
-- merging into `main` yourself, pushing, creating a remote;
+- force-pushing, rewriting `main`, creating a remote;
 - rewriting an existing track beyond what its own rules require;
 - adding a backend, a database, analytics, cookies, a translation service;
 - touching `app.css`, the design tokens or the shared components outside the track's seams;
