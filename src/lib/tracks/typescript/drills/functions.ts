@@ -25,8 +25,8 @@ export const drills = [
 			}
 		],
 		why: {
-			fr: 'Le défaut s’applique à l’absence, pas à `undefined` explicite ? Si : `undefined` déclenche le défaut aussi.',
-			en: 'The default applies to a missing argument, and to explicit `undefined` as well.'
+			fr: 'Le défaut s’applique quand l’argument manque, et aussi quand il vaut `undefined`.',
+			en: 'The default applies when the argument is missing, and when it is `undefined` too.'
 		}
 	}),
 	d({

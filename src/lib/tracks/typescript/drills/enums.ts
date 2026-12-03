@@ -41,7 +41,7 @@ export const drills = [
 		},
 		examples: [
 			['isBusy(Status.Busy)', 'true'],
-			['(Status as unknown as Record<string, unknown>)[0]', 'undefined']
+			['Object.keys(Status)', '["Idle","Busy"]']
 		],
 		solution: 'return status === Status.Busy;',
 		hints: [

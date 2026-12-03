@@ -134,7 +134,7 @@ export const questions = [
 			en: 'In a subclass, in what order do initialisations happen?'
 		},
 		[
-			{ fr: 'Les champs du parent, puis `super()`, puis les champs de l’enfant.', en: 'The parent’s fields, then `super()`, then the child’s fields.' },
+			{ fr: 'Les champs du parent pendant `super()`, puis ceux de l’enfant.', en: 'The parent’s fields during `super()`, then the child’s.' },
 			{ fr: 'Les champs de l’enfant, puis ceux du parent.', en: 'The child’s fields, then the parent’s.' },
 			{ fr: 'Tous les champs avant `super()`.', en: 'Every field before `super()`.' },
 			{ fr: 'Dans l’ordre alphabétique des champs.', en: 'In alphabetical order of the fields.' }

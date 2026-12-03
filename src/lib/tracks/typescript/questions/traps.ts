@@ -55,19 +55,19 @@ export const questions = [
 	q(
 		'moyen',
 		{
-			fr: 'Un `any` traverse une fonction typée : que devient le type de retour ?',
-			en: 'An `any` goes through a typed function: what becomes of the return type?'
+			fr: '`const raw: any = JSON.parse(\'{}\'); const name = raw.user.name;` — quel est le type de `name` ?',
+			en: '`const raw: any = JSON.parse(\'{}\'); const name = raw.user.name;` — what is the type of `name`?'
 		},
 		[
-			{ fr: 'Il redevient `any`, et contamine tout ce qu’il touche.', en: 'It is `any` again, and contaminates everything it touches.' },
+			{ fr: '`any` : la contagion suit la chaîne d’accès.', en: '`any`: the contagion follows the access chain.' },
 			{ fr: 'Il devient `unknown`.', en: 'It becomes `unknown`.' },
 			{ fr: 'Il est inféré normalement.', en: 'It is inferred normally.' },
 			{ fr: 'Il devient `never`.', en: 'It becomes `never`.' }
 		],
 		0,
 		{
-			fr: '`any` désactive le contrôle : il se propage par les appels, les propriétés et les retours.',
-			en: '`any` turns checking off: it spreads through calls, properties and returns.'
+			fr: '`any` désactive le contrôle sur tout ce qu’il touche : une lecture sur un `any` rend un `any`.',
+			en: '`any` turns checking off on everything it touches: a read on an `any` gives an `any` back.'
 		}
 	),
 	q(
@@ -197,8 +197,8 @@ export const questions = [
 	q(
 		'facile',
 		{
-			fr: '`const value: string | undefined = undefined; value.toString()` : que se passe-t-il ?',
-			en: '`const value: string | undefined = undefined; value.toString()`: what happens?'
+			fr: '`const value: any = undefined; value.toString()` : que se passe-t-il ?',
+			en: '`const value: any = undefined; value.toString()`: what happens?'
 		},
 		[
 			{ fr: 'Un `TypeError` : `undefined` n’a pas de `toString`.', en: 'A `TypeError`: `undefined` has no `toString`.' },

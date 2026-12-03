@@ -32,6 +32,7 @@ export const drills = [
 	d({
 		level: 'moyen',
 		title: { fr: 'Sous-ensemble de clés', en: 'Subset of keys' },
+		setup: ['type Source = { id: number; name?: string };'],
 		signature:
 			'function pick<T extends object, K extends keyof T>(value: T, keys: K[]): Pick<T, K> {',
 		prompt: {
@@ -39,8 +40,8 @@ export const drills = [
 			en: 'Return an object keeping only the requested keys; a missing key is ignored.'
 		},
 		examples: [
-			['pick({ a: 1, b: 2 }, ["a"])', '{"a":1}'],
-			['pick({ a: 1 }, ["a", "b" as keyof { a: number }])', '{"a":1}']
+			['pick<Source, "id" | "name">({ id: 1, name: "ada" }, ["id", "name"])', '{"id":1,"name":"ada"}'],
+			['pick<Source, "name">({ id: 1 }, ["name"])', '{}']
 		],
 		solution: [
 			'const out = {} as Pick<T, K>;',
@@ -60,8 +61,8 @@ export const drills = [
 			}
 		],
 		why: {
-			fr: '`Pick` est un type : à l’exécution, c’est la boucle qui décide des clés réellement copiées.',
-			en: '`Pick` is a type: at runtime, the loop decides which keys are really copied.'
+			fr: '`Pick` est un type : à l’exécution, c’est la boucle qui décide des clés réellement copiées. Sans clé copiée, `out` reste `{}`… et un `undefined` explicite disparaît au passage.',
+			en: '`Pick` is a type: at runtime the loop decides which keys are really copied. With no key copied, `out` stays `{}` — and an explicit `undefined` vanishes on the way.'
 		}
 	}),
 	d({
