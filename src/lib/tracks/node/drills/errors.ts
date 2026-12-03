@@ -114,8 +114,8 @@ export const drills = [
 			"try {\n  return await load();\n} catch (error) {\n  throw new Error('load failed', { cause: error });\n}",
 		hints: [
 			{
-				fr: 'La façon de rendre la promesse décide qui voit le rejet : `return` seul quitte le `try` avant qu’il n’arrive.',
-				en: 'How you return the promise decides who sees the rejection: `return` alone leaves the `try` before it lands.'
+				fr: 'Un `try` ne voit que ce qui est encore à l’intérieur quand le rejet arrive : demande-toi ce que la valeur rendue fait sortir du bloc.',
+				en: 'A `try` only sees what is still inside it when the rejection lands: ask yourself what the returned value takes out of the block.'
 			},
 			{
 				fr: '`return await`, puis l’option `{ cause }` de `Error` pour garder l’origine attachée au nouveau message.',

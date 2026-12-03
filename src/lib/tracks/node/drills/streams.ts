@@ -117,8 +117,8 @@ export const drills = [
 		].join('\n'),
 		hints: [
 			{
-				fr: 'Le refus n’est pas une perte : le chunk fautif entre quand même dans le tampon, c’est pour ça que `seen` en contient un de plus que `ok`.',
-				en: 'The refusal is not a loss: the offending chunk still enters the buffer, which is why `seen` holds one more entry than `ok`.'
+				fr: 'Compte deux choses séparément : ce que la source a poussé et ce que le tampon a accepté, une fois le plafond atteint.',
+				en: 'Count two things separately: what the source pushed and what the buffer accepted, once the cap is reached.'
 			},
 			{
 				fr: '`sink.write(chunk)` rend un booléen, `highWaterMark` se passe dans les options du `Writable`, et `finished(sink.end())` attend que le tampon soit vidé.',

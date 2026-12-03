@@ -36,15 +36,10 @@ const PRELUDE = `// Node.js: the answer is the body of an ES module, so \`import
 // top level and \`await\` too. \`require\` does not exist (use createRequire), and
 // the node: modules, Buffer, process, timers and streams are the real ones.`;
 
-/** Expected values that are not JSON, but are still JavaScript values. */
-const SPECIAL = new Set(['undefined', 'NaN', 'Infinity', '-Infinity', '-0']);
-const EXCEPTION = /(?:^|\\w)Error$/;
-
 /**
  * The helpers every generated program starts with: the printed form of a
- * value, the grading rules, and the console the solution writes to. A copy of
- * `show`/`grade` also lives here, for the harness itself — the program is the
- * authority, this is only what its report is read back with.
+ * value, the grading rules, and the console the solution writes to. The program
+ * owns the grading; the harness only reads its report back.
  */
 const HELPERS = String.raw`
 const __RESULTS = [];
@@ -98,6 +93,8 @@ function __grade(value, expected) {
 	const got = __show(value);
 	if (got === expected) return { status: 'pass', got, expected };
 	if (__sameNumber(got, expected)) return { status: 'pass', got, expected };
+	// An expected exception name and no exception: the example failed.
+	if (__EXCEPTION.test(expected)) return { status: 'fail', got, expected };
 	return { status: __isLiteral(expected) ? 'fail' : 'manual', got, expected };
 }
 
@@ -108,20 +105,43 @@ function __thrown(error, expected) {
 	return { status: passes ? 'pass' : 'fail', got, expected };
 }
 
+/**
+ * The console the solution writes to: util.format is what console.log itself
+ * uses, so an object is inspected the way a terminal shows it, and the other
+ * console methods stay the real ones. Every line is flushed at once: a solution
+ * that throws at its top level still hands back what it printed.
+ */
 const __capture = (...args) => {
-	__LINES.push(args.map((arg) => (typeof arg === 'string' ? arg : __show(arg))).join(' '));
+	__LINES.push(__format(...args));
+	__flush();
 };
 globalThis.console = {
+	...console,
 	log: __capture,
 	info: __capture,
 	warn: __capture,
 	error: __capture,
 	debug: __capture
 };
+
+/** Write the report as it stands: the file is the run, even if the run stops. */
+function __flush(done = false) {
+	try {
+		__writeReport(
+			__RESULT_PATH,
+			JSON.stringify({
+				stage: 'ok',
+				done,
+				output: __LINES.length ? __LINES.join('\n') + '\n' : '',
+				results: __RESULTS
+			})
+		);
+	} catch {}
+}
 `;
 
 /** The report a program wrote, read back by the harness. */
-function report(path) {
+function readReport(path) {
 	try {
 		return JSON.parse(readFileSync(path, 'utf8'));
 	} catch {
@@ -130,39 +150,36 @@ function report(path) {
 }
 
 /**
- * A generated program: helpers, the solution, one probe per example, and a flush
- * bound to the process exit so a solution that throws or exits early still hands
- * back what it printed and what was already graded.
+ * A generated program: helpers, the solution, then one probe per example.
+ *
+ * The solution stays at the top level of the module — it exports a function,
+ * and an `export` inside a block would not parse — so it cannot be wrapped in a
+ * `try`: instead every probe and every printed line flushes the report, and a
+ * solution that throws at its top level is caught by the harness, which reads
+ * what was already on disk. The same file survives a solution calling
+ * `process.exit`.
  */
 function program(solution, examples, resultPath) {
 	const probes = examples
 		.map(([expression, expected]) => {
 			const want = JSON.stringify(expected);
-			// An expression is awaited; a statement is run in its own async body.
+			// An expression is awaited; a statement runs in its own async body.
 			const body = isExpression(expression)
 				? `__RESULTS.push(__grade(await (${expression}), ${want}));`
-				: `__LINES.push('');\n__RESULTS.push(__grade(await (async () => { ${expression} })(), ${want}));`;
-			return `try {\n${body}\n} catch (error) {\n__RESULTS.push(__thrown(error, ${want}));\n}`;
+				: `__RESULTS.push(__grade(await (async () => { ${expression} })(), ${want}));`;
+			return `try {\n${body}\n} catch (error) {\n__RESULTS.push(__thrown(error, ${want}));\n}\n__flush();`;
 		})
 		.join('\n');
 
 	return [
-		`import { writeFileSync } from 'node:fs';`,
+		`import { writeFileSync as __writeReport } from 'node:fs';`,
+		`import { format as __format } from 'node:util';`,
 		`const __RESULT_PATH = ${JSON.stringify(resultPath)};`,
 		HELPERS,
-		`const __flush = () => {`,
-		`\ttry {`,
-		`\t\twriteFileSync(__RESULT_PATH, JSON.stringify({`,
-		`\t\t\tstage: 'ok',`,
-		`\t\t\toutput: __LINES.length ? __LINES.join('\\n') + '\\n' : '',`,
-		`\t\t\tresults: __RESULTS`,
-		`\t\t}));`,
-		`\t} catch {}`,
-		`};`,
-		`process.on('exit', __flush);`,
+		`process.on('exit', () => __flush());`,
 		solution,
 		probes,
-		`__flush();`,
+		`__flush(true);`,
 		''
 	].join('\n');
 }
@@ -183,9 +200,37 @@ function isExpression(text) {
 }
 
 function emit(result) {
-	writeFileSync(1, `${JSON.stringify(result)}\n`);
-	return 0;
+	// A leading newline, so a solution that wrote to stdout without one cannot
+	// glue its text to the protocol line the kernel reads last.
+	writeFileSync(1, `\n${JSON.stringify(result)}\n`);
 }
+
+let workdir = null;
+let resultPath = null;
+let emitted = false;
+
+/**
+ * The solution may stop the process itself (`process.exit`, taught by the
+ * `process` theme). Importing the program then never resolves: the report is
+ * read from disk, where every probe already flushed it, and the run is reported
+ * as what it was — a solution that killed the interpreter.
+ */
+process.on('exit', () => {
+	if (emitted || !workdir) return;
+	const flushed = readReport(resultPath);
+	emit(
+		flushed.done
+			? flushed
+			: {
+					stage: 'exec_error',
+					error: 'the solution stopped the process before the last example',
+					output: flushed.output ?? '',
+					results: flushed.results ?? []
+				}
+	);
+	rmSync(workdir, { recursive: true, force: true });
+	workdir = null;
+});
 
 async function main() {
 	if (process.argv.includes('--prelude')) {
@@ -194,27 +239,34 @@ async function main() {
 	}
 
 	const payload = JSON.parse(readFileSync(0, 'utf8'));
-	const dir = mkdtempSync(join(tmpdir(), 'node-drill-'));
-	const resultPath = join(dir, 'result.json');
-	const programPath = join(dir, 'program.mjs');
+	workdir = mkdtempSync(join(tmpdir(), 'node-drill-'));
+	resultPath = join(workdir, 'result.json');
+	const programPath = join(workdir, 'program.mjs');
 	writeFileSync(programPath, program(payload.solution, payload.examples, resultPath));
 
+	let failed = false;
 	try {
 		await import(pathToFileURL(programPath).href);
 	} catch (error) {
-		// The module threw before its probes ran: what it flushed is still read.
-		const flushed = report(resultPath);
-		rmSync(dir, { recursive: true, force: true });
-		return emit({
+		// The module threw: what it flushed before the throw is still reported.
+		const flushed = readReport(resultPath);
+		emit({
 			stage: 'exec_error',
 			error: error?.stack ?? String(error),
-			output: flushed.output ?? ''
+			output: flushed.output ?? '',
+			results: flushed.results ?? []
 		});
+		failed = true;
 	}
 
-	const result = report(resultPath);
-	rmSync(dir, { recursive: true, force: true });
-	return emit(result);
+	if (!failed) {
+		const result = readReport(resultPath);
+		emit(result.stage === 'ok' && !result.done ? { ...result, stage: 'exec_error', error: 'the run ended before the last example' } : result);
+	}
+
+	rmSync(workdir, { recursive: true, force: true });
+	workdir = null;
+	return 0;
 }
 
 process.exitCode = await main();

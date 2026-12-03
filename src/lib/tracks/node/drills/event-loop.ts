@@ -26,8 +26,8 @@ export const drills = [
 		].join('\n'),
 		hints: [
 			{
-				fr: 'Les deux files ne sont pas vidées ensemble : celle des `nextTick` passe avant les microtâches, si bien que la place de la promesse dépend du nombre de ticks déjà en file.',
-				en: 'The two queues are not drained together: the `nextTick` one runs before the microtasks, so the promise’s place depends on how many ticks are already queued.'
+				fr: 'Avant de lire l’ordre obtenu, demande-toi combien de files distinctes entrent en jeu et dans quel ordre elles sont vidées.',
+				en: 'Before reading the order you get, ask yourself how many distinct queues are involved and in which order they are drained.'
 			},
 			{
 				fr: '`process.nextTick` planifie dans sa propre file, `Promise.resolve().then` dans celle des microtâches ; construis un tableau des passages et lis-y l’indice.',

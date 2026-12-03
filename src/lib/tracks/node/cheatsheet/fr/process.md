@@ -107,7 +107,7 @@ fn)` lève même `uv_signal_start EINVAL` à l’inscription.
 ```js
 process.platform; // 'linux', 'darwin', 'win32'
 process.pid;      // un entier, unique tant que le processus vit
-process.version;  // 'v24.21.0'
+process.version;  // 'v24.22.3' (l’apk épinglé)
 ```
 
 `platform` décrit la plateforme de Node, pas le marketing : Windows vaut `win32`,

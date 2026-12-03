@@ -101,7 +101,7 @@ export const questions = [
 	q(
 		'facile',
 		{
-			fr: '`m.js` exporte une constante et un fichier `main.js` l’importe. `main.js` fait `count = 1;` sur un `export let count`. Que se passe-t-il ?',
+			fr: 'Un module exporte `let count`. Un autre fichier l’importe et fait `count = 1;`. Que se passe-t-il ?',
 			en: 'A module exports `let count`; the importer runs `count = 1;`. What happens?'
 		},
 		[

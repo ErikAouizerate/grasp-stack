@@ -106,7 +106,7 @@ handles them and never hands control back to the process. On Linux,
 ```js
 process.platform; // 'linux', 'darwin', 'win32'
 process.pid;      // an integer, unique while the process lives
-process.version;  // 'v24.21.0'
+process.version;  // 'v24.22.3' (the pinned apk)
 ```
 
 `platform` describes Node’s platform, not marketing: Windows is `win32`, 64-bit
