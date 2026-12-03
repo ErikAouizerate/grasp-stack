@@ -23,6 +23,8 @@ export const label = 'Bash';
 export const tagline = 'quoting, pipes, exit codes';
 /** The highlight.js grammar the sandbox editor loads. */
 export const editorLanguage = 'bash';
+/** What the sandbox editor holds before a drill is picked. */
+export const sandboxStarter = `for f in *; do\n    printf '%s\\n' "$f"\ndone\n`;
 
 /**
  * The interpreter the sandbox boots. `load()` is a dynamic import: the runner
@@ -54,6 +56,7 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		editorLanguage,
+		sandboxStarter,
 		runtime,
 		lang: locale,
 		blurb: localized(blurb, locale),

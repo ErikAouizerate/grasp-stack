@@ -23,6 +23,8 @@ export const label = 'Python';
 export const tagline = 'stdlib, numpy, pandas';
 /** The highlight.js grammar the sandbox editor loads. */
 export const editorLanguage = 'python';
+/** What the sandbox editor holds before a drill is picked. */
+export const sandboxStarter = 'print("bonjour")\n';
 
 /**
  * The interpreter the sandbox boots. `load()` is a dynamic import: the runner
@@ -54,6 +56,7 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		editorLanguage,
+		sandboxStarter,
 		runtime,
 		lang: locale,
 		blurb: localized(blurb, locale),

@@ -128,6 +128,11 @@ export type Track = {
 	 */
 	editorLanguage: string;
 	/**
+	 * What the sandbox editor holds before the user picks a drill. It is code, so
+	 * it lives with the track, not in the page: `src/routes/` names no language.
+	 */
+	sandboxStarter: string;
+	/**
 	 * The interpreter the sandbox boots: a lazy loader plus the label the UI
 	 * shows. It sits behind `load()` so its code and its assets stay out of the
 	 * initial bundle and out of the build (see `lib/runtime/base.ts`).
