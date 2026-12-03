@@ -31,8 +31,13 @@
 	// results off screen. One row is 1.333rem (see the frame below).
 	const rows = $derived(Math.min(Math.max(lines + 2, 7), 26));
 
+	/**
+	 * The overlay and the textarea must be laid out identically, otherwise the
+	 * highlighted text drifts from what is actually typed: same padding, same
+	 * font size, same line height (1.333rem), same tab width.
+	 */
 	const overlay =
-		'absolute inset-0 m-0 overflow-hidden border-0 bg-transparent p-3 pl-[0.7rem] text-[0.86rem] leading-[1.333rem] whitespace-pre';
+		'absolute inset-0 m-0 overflow-hidden border-0 bg-transparent p-3 pl-[0.7rem] text-[0.86rem] leading-[1.333rem] whitespace-pre tab-4';
 
 	function sync() {
 		if (!area || !pre || !gutter) return;
@@ -59,7 +64,7 @@
 	style="height: calc({rows} * 1.333rem + 1.6rem)"
 >
 	<div
-		class="flex-none overflow-hidden border-r border-white/10 bg-white/3 py-3 pr-[0.55rem] pl-[0.7rem] text-right text-[#6b7385] tabular-nums select-none"
+		class="flex-none overflow-hidden border-r border-white/10 bg-white/3 py-3 pr-[0.55rem] pl-[0.7rem] text-right leading-[1.333rem] text-[#6b7385] tabular-nums select-none"
 		bind:this={gutter}
 		aria-hidden="true"
 	>
@@ -87,6 +92,16 @@
 </div>
 
 <style>
+	/* A visible scrollbar on the textarea shrinks its inner height while the
+	   <pre> keeps the full one, which shifts the highlighted text. Scrolling is
+	   synced to the overlay anyway, so the bar has nothing to show. */
+	textarea {
+		scrollbar-width: none;
+	}
+	textarea::-webkit-scrollbar {
+		display: none;
+	}
+
 	/* highlight.js token colours on the dark code background: not expressible
 	   as utilities without a wall of arbitrary selectors. */
 	:global(.hljs-comment) {
