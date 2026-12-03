@@ -15,13 +15,17 @@ import * as errors from './errors.ts';
 import * as eventLoop from './event-loop.ts';
 import * as modules from './modules.ts';
 import * as traps from './traps.ts';
+import * as streams from './streams.ts';
+import * as filesystem from './filesystem.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
 	modules,
 	'event-loop': eventLoop,
 	'async-patterns': asyncPatterns,
 	errors,
-	traps
+	traps,
+	streams,
+	filesystem
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
