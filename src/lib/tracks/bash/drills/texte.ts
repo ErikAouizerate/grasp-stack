@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'cut -d: -f2',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque ligne a plusieurs champs, et un champ vide doit sortir vide sans décaler le reste.',
+				en: 'Each line holds several fields, and an empty field must print empty without shifting the rest.'
+			},
+			{
+				fr: '`cut` avec un délimiteur `-d:` et le champ numéro deux.',
+				en: '`cut` with a `-d:` delimiter and field number two.'
+			}
 		],
 		why: {
 			fr: '`-f2` ne prend que le deuxième champ : `-f2-` emporterait les suivants et `-f1` le premier.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'sort -u',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les doublons ne se suivent pas forcément : comparer les voisins ne suffirait pas.',
+				en: 'Duplicates are not necessarily adjacent: comparing neighbours would not be enough.'
+			},
+			{
+				fr: '`sort` avec son option `-u`, plutôt que `uniq` seul.',
+				en: '`sort` with its `-u` option, rather than `uniq` alone.'
+			}
 		],
 		why: {
 			fr: '`sort -u` trie et dédoublonne en un passage ; `uniq` seul ne compare que des lignes voisines.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'grep -o "$1" | wc -l',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une ligne peut contenir plusieurs occurrences : le compte porte sur les occurrences, pas les lignes.',
+				en: 'A line may hold several occurrences: the count is about occurrences, not lines.'
+			},
+			{
+				fr: '`grep` avec `-o`, enchaîné à `wc -l` par un tube.',
+				en: '`grep` with `-o`, chained to `wc -l` by a pipe.'
+			}
 		],
 		why: {
 			fr: '`-o` met chaque occurrence sur sa propre ligne, que `wc -l` compte ; `-c` aurait compté les lignes.',
@@ -81,8 +99,14 @@ export const drills = [
 		],
 		solution: 'sed "s/$1/$2/g"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux valeurs viennent des arguments, et chaque occurrence de la ligne change, pas seulement la première.',
+				en: 'Two values come from the arguments, and every occurrence on the line changes, not just the first.'
+			},
+			{
+				fr: '`sed` avec une substitution `s`, le drapeau `g` et des guillemets doubles.',
+				en: '`sed` with an `s` substitution, the `g` flag and double quotes.'
+			}
 		],
 		why: {
 			fr: 'Les doubles guillemets laissent bash remplacer `$1` et `$2` ; en simples guillemets, `sed` chercherait le texte `$1` et `g` traite chaque occurrence.',

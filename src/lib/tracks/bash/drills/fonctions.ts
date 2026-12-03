@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'local IFS=,\nprintf \'%s\\n\' "$*"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un seul affichage doit produire une seule ligne, les arguments réunis par une virgule.',
+				en: 'A single print must yield a single line, with the arguments joined by a comma.'
+			},
+			{
+				fr: '`IFS=,` déclaré en `local`, puis `"$*"`, qui joint les arguments.',
+				en: '`IFS=,` declared `local`, then `"$*"`, which joins the arguments.'
+			}
 		],
 		why: {
 			fr: '`"$*"` joint les arguments avec le premier caractère de `IFS` ; `"$@"` les garde séparés et `printf` en imprimerait un par ligne.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "$#"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le nombre d’arguments est déjà dans une variable du shell, inutile de les parcourir.',
+				en: 'The argument count is already in a shell variable, no need to loop over them.'
+			},
+			{
+				fr: '`$#` la donne, et `printf` l’affiche sans `echo`.',
+				en: '`$#` gives it, and `printf` prints it without `echo`.'
+			}
 		],
 		why: {
 			fr: '`$#` est le nombre de paramètres positionnels ; `"$@"` afficherait les arguments eux-mêmes, un par ligne.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'local value=$1\n[ -n "$value" ] || return 1\nprintf \'ok\\n\'',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une valeur vide arrête la fonction avec un statut d’échec, sans arrêter le script.',
+				en: 'An empty value stops the function with a failing status, without stopping the script.'
+			},
+			{
+				fr: '`return 1` après un test `-n`, avec la valeur capturée dans un `local`.',
+				en: '`return 1` after an `-n` test, with the value captured in a `local`.'
+			}
 		],
 		why: {
 			fr: '`return 1` sort de la fonction avec un statut, sans tuer le script ; `exit 1` tuerait tout.',
@@ -82,8 +100,14 @@ export const drills = [
 		solution:
 			'local n=$1\nif [ "$n" -le 0 ]; then\nprintf \'%s\\n\' 0\nreturn\nfi\nprintf \'%s\\n\' "$((n + $(sum_to $((n - 1)))))"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La fonction s’appelle elle-même sur `n - 1` et s’arrête à zéro, chaque appel gardant son propre `n`.',
+				en: 'The function calls itself on `n - 1` and stops at zero, each call keeping its own `n`.'
+			},
+			{
+				fr: '`local` pour le paramètre, l’appel capturé par `$( )` et l’addition en `$(( ))`.',
+				en: '`local` for the parameter, the call captured with `$( )` and the addition in `$(( ))`.'
+			}
 		],
 		why: {
 			fr: '`local n` est ce qui rend la récursion juste : sans lui, chaque appel écrase le `n` de l’appelant.',

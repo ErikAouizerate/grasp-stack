@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'basename "$1" .txt',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Seul le nom de base reste, et le suffixe ne part que s’il est exactement `.txt`.',
+				en: 'Only the base name remains, and the suffix goes only when it is exactly `.txt`.'
+			},
+			{
+				fr: '`basename` prend le suffixe à retirer en second argument.',
+				en: '`basename` takes the suffix to strip as its second argument.'
+			}
 		],
 		why: {
 			fr: 'Le 2e argument est le suffixe à retirer, et il est sensible à la casse : `.TXT` ne tombe pas.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'find "$1" -maxdepth 1 -type f | wc -l',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les sous-dossiers ne doivent pas entrer dans le compte, et un dossier vide rend zéro.',
+				en: 'Subdirectories must not enter the count, and an empty directory yields zero.'
+			},
+			{
+				fr: '`find` limité par `-maxdepth 1` avec `-type f`, puis `wc -l`.',
+				en: '`find` limited by `-maxdepth 1` with `-type f`, then `wc -l`.'
+			}
 		],
 		why: {
 			fr: '`-type f` écarte les dossiers et `-maxdepth 1` écarte les sous-dossiers ; `-type d` aurait compté `sub`.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'stat -c \'%s\' "$1"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Seul le nombre d’octets sort : ni le nom, ni une unité, ni un autre champ.',
+				en: 'Only the byte count comes out: no name, no unit, no other field.'
+			},
+			{
+				fr: '`stat` avec l’option `-c` et le format `%s` seul.',
+				en: '`stat` with the `-c` option and the `%s` format alone.'
+			}
 		],
 		why: {
 			fr: '`-c` choisit le format : `%s` est la taille en octets, `%n` le nom, et `-f` décrit le système de fichiers au lieu du fichier.',
@@ -84,8 +102,14 @@ export const drills = [
 		],
 		solution: 'find "$1" -type f -name \'*.tmp\' -exec rm {} \\;',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les sous-dossiers comptent aussi, et chaque fichier trouvé doit être supprimé par la même commande.',
+				en: 'Subdirectories count too, and every file found must be deleted by the same command.'
+			},
+			{
+				fr: "`find` avec `-name '*.tmp'` et `-exec rm {} \\;`.",
+				en: "`find` with `-name '*.tmp'` and `-exec rm {} \\;`."
+			}
 		],
 		why: {
 			fr: "Le point-virgule s'échappe pour arriver jusqu'à `find` : sans `\\;` la ligne se termine avant, et `-maxdepth 1` laisserait les sous-dossiers de côté.",

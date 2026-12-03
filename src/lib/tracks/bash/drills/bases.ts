@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "$@"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un argument peut contenir des espaces : chaque argument sort entier, sur sa propre ligne.',
+				en: 'An argument may hold spaces: each one comes out whole, on its own line.'
+			},
+			{
+				fr: '`printf` avec un format unique, appliqué à `"$@"` cité.',
+				en: '`printf` with a single format, applied to quoted `"$@"`.'
+			}
 		],
 		why: {
 			fr: '`"$@"` passe chaque argument comme un mot entier : `$@` nu le découperait et `"$*"` en ferait un seul.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "$1"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'L’argument peut ressembler à une option : la sortie doit afficher `-n` tel quel, sans l’interpréter.',
+				en: 'The argument may look like an option: the output must show `-n` as it is, untouched.'
+			},
+			{
+				fr: '`printf` plutôt qu’`echo`, avec un format `%s` explicite.',
+				en: '`printf` rather than `echo`, with an explicit `%s` format.'
+			}
 		],
 		why: {
 			fr: '`echo` avale un `-n` en tête d’arguments ; `printf` affiche le texte tel quel.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: '[ -n "$1" ] && printf \'ok\\n\'',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Rien à afficher quand l’argument est vide : le test doit décider seul de la sortie.',
+				en: 'Nothing to print when the argument is empty: the test alone decides the output.'
+			},
+			{
+				fr: 'Un test `-n` entre `[ ]`, enchaîné à l’affichage par `&&`.',
+				en: 'An `-n` test inside `[ ]`, chained to the print with `&&`.'
+			}
 		],
 		why: {
 			fr: '`&&` n’exécute la suite que sur un statut 0 : `||` inverserait la condition, et un `-z` aussi.',
@@ -84,8 +102,14 @@ export const drills = [
 		],
 		solution: 'rm -- "$1"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le nom vient d’un argument : un `-x` en tête ne doit pas être lu comme une option.',
+				en: 'The name comes from an argument: a leading `-x` must not be read as an option.'
+			},
+			{
+				fr: '`rm` accepte `--` pour clore ses options et lire le reste comme un chemin.',
+				en: '`rm` accepts `--` to end its options and take the rest as paths.'
+			}
 		],
 		why: {
 			fr: 'Sans `--`, `rm` lit `-x` comme une option et refuse de supprimer le fichier.',

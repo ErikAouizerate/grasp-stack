@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "${1:-none}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une valeur absente ou vide tombe sur `none`, et `none` doit sortir, pas une ligne vide.',
+				en: 'A missing or empty value falls back to `none`, and `none` must be printed, not a blank line.'
+			},
+			{
+				fr: 'L’expansion `${1:-none}` traite les deux cas en une substitution.',
+				en: 'The `${1:-none}` expansion covers both cases in one substitution.'
+			}
 		],
 		why: {
 			fr: '`${1:-none}` remplace aussi quand la valeur est vide ; `${1-none}` laisserait passer la chaîne vide.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "${1^^}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Aucun découpage en mots : l’argument entier passe en majuscules d’un seul coup.',
+				en: 'No word splitting: the whole argument goes uppercase in one shot.'
+			},
+			{
+				fr: 'L’opérateur `^^` sur l’expansion de `$1` change la casse.',
+				en: 'The `^^` operator on the `$1` expansion changes the case.'
+			}
 		],
 		why: {
 			fr: '`${1^^}` met en majuscules sans lancer de processus ; l’autre chemin serait `tr a-z A-Z`.',
@@ -56,8 +68,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "${1%.*}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Seule la dernière extension part : `archive.tar.gz` doit garder `archive.tar`.',
+				en: 'Only the last extension goes: `archive.tar.gz` must keep `archive.tar`.'
+			},
+			{
+				fr: 'Un `%` avec `.*` retire le suffixe le plus court de l’expansion.',
+				en: 'A `%` with `.*` strips the shortest suffix from the expansion.'
+			}
 		],
 		why: {
 			fr: '`%.*` retire le plus court suffixe ; `%%` mangerait aussi `archive.tar`.',
@@ -78,8 +96,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "${1//a/X}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque `a` de l’argument change, pas seulement le premier : `banana` n’en garde aucun.',
+				en: 'Every `a` of the argument changes, not just the first: `banana` keeps none.'
+			},
+			{
+				fr: 'Une substitution dans l’expansion, avec la barre oblique doublée.',
+				en: 'A substitution inside the expansion, with the slash doubled.'
+			}
 		],
 		why: {
 			fr: '`//` remplace toutes les occurrences ; `/` s’arrêterait à la première et `/#` exigerait le début du mot.',

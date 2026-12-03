@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'local item\nfor item in "$@"; do\nprintf \'[%s]\\n\' "$item"\ndone',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un argument peut contenir des espaces : chacun doit produire exactement une ligne entre crochets.',
+				en: 'An argument may hold spaces: each one must produce exactly one bracketed line.'
+			},
+			{
+				fr: 'Une boucle `for` sur `"$@"` cité, qui affiche chaque élément avec `printf`.',
+				en: 'A `for` loop over quoted `"$@"`, printing each element with `printf`.'
+			}
 		],
 		why: {
 			fr: '`"$@"` donne un mot par argument ; `$@` sans guillemets redécoupe `a b` en deux et fait apparaître un `[a]` de trop.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "${1:-anonymous}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une chaîne vide et un argument absent mènent au même mot, sans afficher de ligne vide.',
+				en: 'An empty string and a missing argument lead to the same word, with no blank line.'
+			},
+			{
+				fr: 'L’expansion `${1:-anonymous}`, avec les deux points devant le tiret.',
+				en: 'The `${1:-anonymous}` expansion, with the colon before the dash.'
+			}
 		],
 		why: {
 			fr: '`:-` couvre l’absence ET la chaîne vide, `-` seulement l’absence : avec `-`, `label_of ""` affiche une ligne vide.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'local line\nIFS= read -r line\nprintf \'%s\\n\' "${line%%:*}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Une seule ligne à lire, et tout ce qui suit le premier `:` doit disparaître.',
+				en: 'Only one line to read, and everything after the first `:` must go.'
+			},
+			{
+				fr: '`IFS= read -r` pour la ligne, puis l’expansion `${line%%:*}`.',
+				en: '`IFS= read -r` for the line, then the `${line%%:*}` expansion.'
+			}
 		],
 		why: {
 			fr: '`-r` garde les barres obliques, et `%` coupe la plus courte fin alors que `%%` enlève tout depuis le premier `:`.',
@@ -82,8 +100,14 @@ export const drills = [
 		solution:
 			'local n=0 line\nwhile IFS= read -r line; do\nn=$((n + 1))\ndone < <("$@")\nprintf \'%s\\n\' "$n"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La commande fournit les lignes, mais le compteur incrémenté dans la boucle doit rester visible après elle.',
+				en: 'The command provides the lines, but the counter bumped inside the loop must stay visible after it.'
+			},
+			{
+				fr: 'Une substitution de processus `< <("$@")` comme entrée de la boucle `while`.',
+				en: 'A process substitution `< <("$@")` as the input of the `while` loop.'
+			}
 		],
 		why: {
 			fr: '`< <(cmd)` branche la sortie sans pipe : avec `"$@" | while`, la boucle tournerait dans un sous-shell et `n` resterait à 0.',

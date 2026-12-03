@@ -16,8 +16,14 @@ export const drills: DrillSeed[] = [
 		],
 		solution: "if [ -z \"$1\" ]; then\nprintf 'empty\\n'\nelse\nprintf 'filled\\n'\nfi",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux sorties possibles, et la valeur vide doit être testée sans provoquer d’erreur.',
+				en: 'Two possible outputs, and the empty value must be tested without raising an error.'
+			},
+			{
+				fr: 'Un `if` sur `[ -z "$1" ]`, la variable citée entre guillemets.',
+				en: 'An `if` on `[ -z "$1" ]`, with the variable quoted.'
+			}
 		],
 		why: {
 			fr: '`"$1"` est cité : le test reçoit toujours exactement deux arguments, même quand la valeur est vide.',
@@ -38,8 +44,14 @@ export const drills: DrillSeed[] = [
 		],
 		solution: 'if [ "$1" -gt "$2" ]; then\nprintf \'%s\\n\' "$1"\nelse\nprintf \'%s\\n\' "$2"\nfi',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Deux entiers, un seul résultat : compare-les et garde le plus grand, égalité comprise.',
+				en: 'Two integers, one result: compare them and keep the larger one, ties included.'
+			},
+			{
+				fr: '`-gt` dans un `[ ]`, puis un `if` qui affiche l’argument retenu.',
+				en: '`-gt` inside a `[ ]`, then an `if` that prints the retained argument.'
+			}
 		],
 		why: {
 			fr: '`-gt` compare deux entiers ; `>` serait une redirection dans `[ ]` et `-lt` inverse le résultat.',
@@ -61,8 +73,14 @@ export const drills: DrillSeed[] = [
 		solution:
 			"if [ \"$1\" -gt 0 ]; then\nprintf 'pos\\n'\nelif [ \"$1\" -lt 0 ]; then\nprintf 'neg\\n'\nelse\nprintf 'zero\\n'\nfi",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Trois cas à couvrir, et zéro a son propre mot : deux comparaisons suffisent.',
+				en: 'Three cases to cover, and zero has its own word: two comparisons are enough.'
+			},
+			{
+				fr: '`if`, `elif` et `else`, avec `-gt 0` puis `-lt 0`.',
+				en: '`if`, `elif` and `else`, with `-gt 0` then `-lt 0`.'
+			}
 		],
 		why: {
 			fr: '`-lt 0` garde le cas négatif : `-le` avalerait le zéro et `else` ne verrait que le positif.',
@@ -84,8 +102,14 @@ export const drills: DrillSeed[] = [
 		solution:
 			"for arg in \"$@\"; do\nif [[ $arg =~ ^[0-9]+$ ]]; then\nprintf 'num\\n'\nelse\nprintf 'word\\n'\nfi\ndone",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Chaque argument est jugé seul, et `-5` reste un mot : le motif n’accepte que des chiffres.',
+				en: 'Each argument is judged on its own, and `-5` stays a word: the pattern takes digits only.'
+			},
+			{
+				fr: 'Le matching `=~` de `[[ ]]`, la regex laissée sans guillemets.',
+				en: 'The `=~` matching of `[[ ]]`, with the regex left unquoted.'
+			}
 		],
 		why: {
 			fr: '`=~` prend une regex non citée : entre guillemets, `^[0-9]+$` devient une chaîne littérale et `-5` aussi serait un mot.',

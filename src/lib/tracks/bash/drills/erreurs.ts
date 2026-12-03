@@ -16,8 +16,14 @@ export const drills: DrillSeed[] = [
 		],
 		solution: 'printf \'%s\\n\' "${1:-none}"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'L’argument peut manquer tout à fait : la fonction ne doit ni échouer ni afficher une ligne vide.',
+				en: 'The argument may be missing entirely: the function must neither fail nor print a blank line.'
+			},
+			{
+				fr: 'L’expansion `${1:-none}` couvre l’absence et la chaîne vide.',
+				en: 'The `${1:-none}` expansion covers both absence and the empty string.'
+			}
 		],
 		why: {
 			fr: '`${1:-none}` remplace l’absence **et** le vide ; `$1` seul ferait échouer la fonction sous `set -u`.',
@@ -38,8 +44,14 @@ export const drills: DrillSeed[] = [
 		],
 		solution: '"$@" >/dev/null 2>&1\nprintf \'%s\\n\' "$?"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le code de retour se lit juste après l’appel, avant que quoi que ce soit d’autre ne tourne.',
+				en: 'The exit code is read right after the call, before anything else runs.'
+			},
+			{
+				fr: '`"$@"` rendu muet par `>/dev/null 2>&1`, puis `$?` passé à `printf`.',
+				en: '`"$@"` silenced with `>/dev/null 2>&1`, then `$?` handed to `printf`.'
+			}
 		],
 		why: {
 			fr: 'Le statut se lit **juste après** la commande : `"$@"` sans guillemets casserait les arguments contenant des espaces.',
@@ -61,8 +73,14 @@ export const drills: DrillSeed[] = [
 		solution:
 			'if [ "$2" -eq 0 ]; then\nprintf \'error\\n\'\nreturn 1\nfi\nprintf \'%s\\n\' "$(( $1 / $2 ))"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le diviseur nul est un cas à part : il écrit `error` et laisse un statut d’échec, sans arrêter le script.',
+				en: 'Zero divisor is a separate case: it prints `error` and leaves a failing status, without stopping the script.'
+			},
+			{
+				fr: 'Un test `-eq`, un `return 1`, et le quotient en `$(( ))`.',
+				en: 'An `-eq` test, a `return 1`, and the quotient in `$(( ))`.'
+			}
 		],
 		why: {
 			fr: 'On garde avec `-eq` puis `return 1` : `exit` fermerait tout le script, pas seulement la fonction.',
@@ -83,8 +101,14 @@ export const drills: DrillSeed[] = [
 		],
 		solution: "if ! \"$@\" 2>/dev/null; then\nprintf 'failed\\n'\nreturn 1\nfi\nprintf 'ok\\n'",
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Un seul affichage selon le statut de la commande, et son message d’erreur ne doit pas passer.',
+				en: 'One single print depending on the command status, and its error message must not show.'
+			},
+			{
+				fr: 'Le `!` devant `"$@"` dans un `if`, avec `2>/dev/null`.',
+				en: 'The `!` in front of `"$@"` inside an `if`, with `2>/dev/null`.'
+			}
 		],
 		why: {
 			fr: '`2>/dev/null` cache le message mais pas le statut : c’est `!` qui renverse le test, pas la redirection.',

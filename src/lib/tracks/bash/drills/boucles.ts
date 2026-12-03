@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: 'printf \'%s\\n\' "$@"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Pas de boucle à écrire : le shell sait déjà parcourir les arguments un par un.',
+				en: 'No loop to write: the shell already walks through the arguments one by one.'
+			},
+			{
+				fr: '`printf` avec `"$@"` cité : un format rejoué pour chaque argument.',
+				en: '`printf` with quoted `"$@"`: one format replayed for each argument.'
+			}
 		],
 		why: {
 			fr: '`"$@"` garde chaque argument entier, espaces compris ; `$@` le découpe et `"$*"` les colle en un seul mot.',
@@ -37,8 +43,14 @@ export const drills = [
 		],
 		solution: 'while IFS= read -r line; do\n    printf \'%s\\n\' "$line"\ndone',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Les espaces internes et les barres obliques doivent ressortir intactes, ligne par ligne.',
+				en: 'Inner spaces and backslashes must come out intact, line after line.'
+			},
+			{
+				fr: 'Une boucle `while` sur `read -r`, avec `IFS=` devant.',
+				en: 'A `while` loop over `read -r`, with `IFS=` in front.'
+			}
 		],
 		why: {
 			fr: '`IFS=` et `-r` sont ce qui garde les espaces et les barres obliques : sans eux `read` rogne et échappe.',
@@ -59,8 +71,14 @@ export const drills = [
 		],
 		solution: 'local n=0\nwhile IFS= read -r _; do\n    n=$((n + 1))\ndone\nprintf \'%s\\n\' "$n"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Le compteur commence à zéro, grossit à chaque ligne lue, et ne s’affiche qu’après la boucle.',
+				en: 'The counter starts at zero, grows on each line read, and is only printed after the loop.'
+			},
+			{
+				fr: '`IFS= read -r` en condition de `while`, et `n=$((n + 1))` pour incrémenter.',
+				en: '`IFS= read -r` as the `while` condition, and `n=$((n + 1))` to increment.'
+			}
 		],
 		why: {
 			fr: "`n=$((n + 1))` fait de l'arithmétique ; `n=$n+1` colle la chaîne `0+1`, et `n=$((n++))` réaffecte l'ancienne valeur.",
@@ -82,8 +100,14 @@ export const drills = [
 		solution:
 			'local -a rows\nmapfile -t rows\nlocal i\nfor ((i = ${#rows[@]} - 1; i >= 0; i--)); do\n    printf \'%s\\n\' "${rows[i]}"\ndone',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'L’ordre d’arrivée se perd : il faut tout stocker, puis parcourir du dernier au premier.',
+				en: 'The arrival order is lost: store everything first, then walk from the last one down.'
+			},
+			{
+				fr: '`mapfile -t` dans un tableau, et une boucle `for (( ... ))` qui descend les indices.',
+				en: '`mapfile -t` into an array, and a `for (( ... ))` loop walking the indices down.'
+			}
 		],
 		why: {
 			fr: '`-t` retire le saut de ligne de chaque élément, et la boucle part du dernier indice (`len - 1`) pour finir à zéro.',

@@ -15,8 +15,14 @@ export const drills = [
 		],
 		solution: '"$@" 2>&1',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La sortie d’erreur doit finir sur la sortie standard, quoi que la commande écrive.',
+				en: 'The error output must end up on standard output, whatever the command writes.'
+			},
+			{
+				fr: '`2>&1` en fin de ligne, après l’appel à `"$@"`.',
+				en: '`2>&1` at the end of the line, after the `"$@"` call.'
+			}
 		],
 		why: {
 			fr: '`2>&1` duplique le descripteur 1 vers 2 ; `2>1` écrit dans un fichier nommé `1`.',
@@ -34,8 +40,14 @@ export const drills = [
 		],
 		solution: 'wc -c',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'Ce sont les octets qui comptent, pas les lignes : le saut de ligne final pèse aussi.',
+				en: 'Bytes are what count here, not lines: the final newline weighs too.'
+			},
+			{
+				fr: '`wc` avec son option d’octets, `-c` plutôt que `-l`.',
+				en: '`wc` with its byte option, `-c` rather than `-l`.'
+			}
 		],
 		why: {
 			fr: '`-c` compte les octets, `-l` les lignes : `abc` et son saut de ligne font quatre octets pour une ligne.',
@@ -56,8 +68,14 @@ export const drills = [
 		],
 		solution: 'wc -w <<< "$1"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La chaîne vient d’un argument, sans `echo` ni tube : elle arrive directement sur stdin.',
+				en: 'The string comes from an argument, no `echo` and no pipe: it lands straight on stdin.'
+			},
+			{
+				fr: 'Un here-string `<<<` qui branche la chaîne, puis `wc -w`.',
+				en: 'A `<<<` here-string feeding the string in, then `wc -w`.'
+			}
 		],
 		why: {
 			fr: '`<<<` branche la chaîne sur stdin avec un saut de ligne final, que `-w` ignore ; `-c` compterait ce saut.',
@@ -78,8 +96,14 @@ export const drills = [
 		],
 		solution: 'local f\nf=$(mktemp)\n"$@" > "$f"\nwc -l < "$f"\nrm -f "$f"',
 		hints: [
-			{ fr: '', en: '' },
-			{ fr: '', en: '' }
+			{
+				fr: 'La commande écrit dans un fichier unique, relu ensuite, et le fichier disparaît à la fin.',
+				en: 'The command writes into a unique file, read back afterwards, and the file is dropped at the end.'
+			},
+			{
+				fr: '`mktemp` capturé par `$( )`, avec `wc -l <` puis `rm -f`.',
+				en: '`mktemp` captured with `$( )`, then `wc -l <` and `rm -f`.'
+			}
 		],
 		why: {
 			fr: '`$(mktemp)` donne un nom unique ; `f=mktemp` lancerait la commande, et `> f` écrirait dans un fichier nommé `f`.',
