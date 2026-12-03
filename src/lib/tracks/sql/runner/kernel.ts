@@ -283,8 +283,7 @@ export async function runDrill(
 		const run = await exec([NULLS, withSetup(source, setup)].filter(Boolean).join('\n'), timeout);
 		stderr += run.stderr;
 		exitCode = run.exitCode;
-		const got =
-			run.exitCode === 0 ? normalize(run.stdout) : `error: ${normalize(run.stderr)}`;
+		const got = run.exitCode === 0 ? normalize(run.stdout) : `error: ${normalize(run.stderr)}`;
 		results.push({ status: grade(got, expected), got, expected });
 	}
 

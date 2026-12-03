@@ -197,9 +197,9 @@
 				-->
 				{#each drill.examples as [input, output], index (index)}
 					<div class="flex gap-2 overflow-x-auto whitespace-nowrap">
-						<span class={input ? '' : 'text-fg-muted'}
-							>{input || m['drills.baseState']({}, { locale: lang })}</span
-						>
+						<span class={input ? '' : 'text-fg-muted'}>
+							{input || m['drills.baseState']({}, { locale: lang })}
+						</span>
 						<span class="text-fg-muted">→</span>
 						<span>{output}</span>
 					</div>

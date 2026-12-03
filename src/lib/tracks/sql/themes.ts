@@ -87,8 +87,8 @@ export const themes: ThemeSeed[] = [
 		slug: 'pieges',
 		title: { fr: 'Pièges SQLite', en: 'SQLite traps' },
 		blurb: {
-			fr: 'Affinité qui compare `\'1\'` à `1`, LIKE insensible à la casse, division entière, colonne nue dans GROUP BY, AUTOINCREMENT.',
-			en: 'Affinity that compares `\'1\'` to `1`, case-insensitive LIKE, integer division, a bare column in GROUP BY, AUTOINCREMENT.'
+			fr: "Affinité qui compare `'1'` à `1`, LIKE insensible à la casse, division entière, colonne nue dans GROUP BY, AUTOINCREMENT.",
+			en: "Affinity that compares `'1'` to `1`, case-insensitive LIKE, integer division, a bare column in GROUP BY, AUTOINCREMENT."
 		}
 	}
 ];

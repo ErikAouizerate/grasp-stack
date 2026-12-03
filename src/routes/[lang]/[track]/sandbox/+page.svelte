@@ -17,8 +17,15 @@
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const { themes, runnableDrills, drillSource, drillStarter, runtime, editorLanguage, sandboxStarter } =
-		track;
+	const {
+		themes,
+		runnableDrills,
+		drillSource,
+		drillStarter,
+		runtime,
+		editorLanguage,
+		sandboxStarter
+	} = track;
 
 	let drillId = $state('');
 	let code = $state(sandboxStarter);
@@ -145,9 +152,9 @@
 		<div class="grid gap-1.5 font-mono text-[0.83rem]">
 			{#each drill.examples as [input, output], index (index)}
 				<div class="flex gap-2 overflow-x-auto whitespace-nowrap">
-					<span class={input ? '' : 'text-fg-muted'}
-						>{input || m['drills.baseState']({}, { locale: lang })}</span
-					>
+					<span class={input ? '' : 'text-fg-muted'}>
+						{input || m['drills.baseState']({}, { locale: lang })}
+					</span>
 					<span class="text-fg-muted">→</span>
 					<span>{output}</span>
 				</div>
@@ -237,9 +244,9 @@
 							<span class="text-[0.72rem] font-bold tracking-[0.04em] uppercase">
 								{result.status}
 							</span>
-							<span class="{mono} min-w-48 flex-1"
-								>{drill?.examples[index]?.[0] || m['drills.baseState']({}, { locale: lang })}</span
-							>
+							<span class="{mono} min-w-48 flex-1">
+								{drill?.examples[index]?.[0] || m['drills.baseState']({}, { locale: lang })}
+							</span>
 							{#if result.status === 'pass'}
 								<span class="{mono} text-fg-muted">{result.got}</span>
 							{:else}
@@ -280,10 +287,7 @@
 	{/if}
 
 	<p class="m-0 text-[0.85rem] text-fg-muted">
-		{m['sandbox.noteBefore'](
-			{ mb: Math.round(runtime.bytes / 1e6) },
-			{ locale: lang }
-		)}
+		{m['sandbox.noteBefore']({ mb: Math.round(runtime.bytes / 1e6) }, { locale: lang })}
 		<a href={resolve('/[lang]/[track]/drills', { lang, track: track.slug })}>
 			{m['sandbox.noteLink']({}, { locale: lang })}
 		</a>{m['sandbox.noteAfter']({}, { locale: lang })}

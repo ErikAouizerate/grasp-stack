@@ -55,21 +55,17 @@ function genCountNull(rng: Rng, l: Localizer): DrawnQuestion {
 		rng
 	);
 	const counted = rows - nulls;
-	return build(
-		counted,
-		[rows, nulls, 0, counted + 1, rows + 1],
-		{
-			prompt: l({
-				fr: `\`t(a)\` contient \`${table(values)}\`. Que renvoie \`SELECT count(a) FROM t\` ?`,
-				en: `\`t(a)\` holds \`${table(values)}\`. What does \`SELECT count(a) FROM t\` return?`
-			}),
-			why: l({
-				fr: '`count(colonne)` ignore les NULL ; `count(*)` compte les lignes.',
-				en: '`count(column)` skips NULL; `count(*)` counts rows.'
-			}),
-			mono: true
-		}
-	);
+	return build(counted, [rows, nulls, 0, counted + 1, rows + 1], {
+		prompt: l({
+			fr: `\`t(a)\` contient \`${table(values)}\`. Que renvoie \`SELECT count(a) FROM t\` ?`,
+			en: `\`t(a)\` holds \`${table(values)}\`. What does \`SELECT count(a) FROM t\` return?`
+		}),
+		why: l({
+			fr: '`count(colonne)` ignore les NULL ; `count(*)` compte les lignes.',
+			en: '`count(column)` skips NULL; `count(*)` counts rows.'
+		}),
+		mono: true
+	});
 }
 
 /**
