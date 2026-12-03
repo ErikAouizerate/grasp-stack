@@ -16,6 +16,8 @@ import * as asyncPatterns from './async-patterns.ts';
 import * as errors from './errors.ts';
 import * as eventLoop from './event-loop.ts';
 import * as modules from './modules.ts';
+import * as paths from './paths.ts';
+import * as processTheme from './process.ts';
 import * as traps from './traps.ts';
 
 const banks: Record<string, { drills: DrillSeed[] }> = {
@@ -23,7 +25,9 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	'event-loop': eventLoop,
 	'async-patterns': asyncPatterns,
 	errors,
-	traps
+	traps,
+	paths,
+	process: processTheme
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
