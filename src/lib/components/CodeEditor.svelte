@@ -1,65 +1,43 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
-	import type { LanguageFn } from 'highlight.js';
+	import bash from 'highlight.js/lib/languages/bash';
+	import python from 'highlight.js/lib/languages/python';
+	import sql from 'highlight.js/lib/languages/sql';
 
-	/**
-	 * The grammars a track can ask for, loaded on demand: a track declares its own
-	 * `editorLanguage`, and a page that never opens the sandbox never pays for the
-	 * grammar. Registering is once per module — `registerLanguage` mutates a
-	 * global registry, and a second registration is pure waste.
-	 */
-	const grammars: Record<string, () => Promise<{ default: LanguageFn }>> = {
-		python: () => import('highlight.js/lib/languages/python'),
-		bash: () => import('highlight.js/lib/languages/bash')
-	};
+	// One grammar per track, registered once per module: `registerLanguage`
+	// mutates a global registry, and this component is prerendered, so the
+	// grammar has to be there synchronously (a lazy import would highlight on
+	// hydration only). A grammar is ~4 kB gzipped.
+	hljs.registerLanguage('bash', bash);
+	hljs.registerLanguage('python', python);
+	hljs.registerLanguage('sql', sql);
 
 	let {
 		value = $bindable(''),
-		language = 'plaintext',
+		language,
 		label = 'Code'
-	}: { value?: string; language?: string; label?: string } = $props();
+	}: { value?: string; language: string; label?: string } = $props();
 
 	let area = $state<HTMLTextAreaElement | null>(null);
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
-	/** A track whose grammar is unknown still gets a plain editor. */
-	let grammar = $state('plaintext');
-	$effect(() => {
-		const name = language;
-		if (hljs.getLanguage(name)) {
-			grammar = name;
-			return;
-		}
-		const load = grammars[name];
-		if (!load) {
-			grammar = 'plaintext';
-			return;
-		}
-		let alive = true;
-		void load().then((module) => {
-			if (!alive) return;
-			hljs.registerLanguage(name, module.default);
-			grammar = name;
-		});
-		return () => {
-			alive = false;
-		};
-	});
-
-	/** `highlight.js` core has no plaintext grammar: escape by hand instead. */
-	const escapeHtml = (text: string) =>
-		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+	/** A track whose grammar is not registered still gets a plain editor. */
+	const grammar = $derived(hljs.getLanguage(language) ? language : null);
 
 	// A textarea shows the empty line after a trailing newline, a <pre> does
 	// not: paint one extra character so both have the same height, and the
 	// line numbers stay aligned.
 	const painted = $derived(value === '' ? ' ' : value + (value.endsWith('\n') ? ' ' : ''));
+	/** highlight.js output is HTML: the fallback has to escape as carefully. */
+	const escapeHtml = (text: string): string =>
+		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
 	const html = $derived(
-		grammar === 'plaintext'
-			? escapeHtml(painted)
-			: hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
+		grammar
+			? hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
+			: escapeHtml(painted)
 	);
 	const lines = $derived(value.split('\n').length);
 	const numbers = $derived(Array.from({ length: lines }, (_, index) => index + 1));

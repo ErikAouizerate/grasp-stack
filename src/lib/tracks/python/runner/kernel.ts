@@ -15,7 +15,7 @@ import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
 	getManifest,
-	runtimeTotal,
+	totalBytes,
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
@@ -29,6 +29,7 @@ import {
 import type { Example } from '../../../types.ts';
 import fixtures from './fixtures.json';
 import harnessSource from './harness.py?raw';
+import packages from './packages.json';
 
 /**
  * The vendored SDK (`runtime/vendor/unkernel/web.mjs`) is a copy of the pinned
@@ -86,12 +87,10 @@ export function boot(): Promise<{ version: string; prelude: string }> {
 
 async function run(): Promise<{ version: string; prelude: string }> {
 	const manifest = await getManifest();
-	report({
-		stage: 'download',
-		loaded: 0,
-		total: runtimeTotal(manifest, 'python'),
-		file: undefined
-	});
+	// The manifest lists every track's packages: a first visit transfers a
+	// subset of it, and that is what the progress window must show.
+	const total = totalBytes(manifest, packages);
+	report({ stage: 'download', loaded: 0, total, file: undefined });
 
 	const sdk = (await import(
 		/* @vite-ignore */ versionedUrl(manifest, 'vendor/unkernel/web.mjs')
@@ -104,10 +103,10 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	}
 
 	const kernel = await gunzip(
-		await fetchAsset(manifest, 'unkernel.wasm.gz', (bytes) => count(bytes, 'noyau Linux'))
+		await fetchAsset(manifest, 'unkernel.wasm.gz', (bytes) => count(bytes, 'unkernel.wasm.gz'))
 	);
 
-	report({ stage: 'boot', file: 'image Alpine' });
+	report({ stage: 'boot', file: 'alpine.erofs' });
 	count(manifest.files['alpine.erofs'] ?? 0);
 	const vm = await sdk.createKernel({
 		kernel,

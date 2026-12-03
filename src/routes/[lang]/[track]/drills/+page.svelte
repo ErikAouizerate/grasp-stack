@@ -181,19 +181,30 @@
 			<h1 class="m-0 text-[1.35rem]">{drill.title}</h1>
 			<p class="m-0"><Inline text={drill.prompt} /></p>
 
+			<!--
+				The context comes first: on a drill whose `signature` declares the tables
+				and their rows, the expected output is unreadable without it.
+			-->
+			{#if drill.signature}
+				<pre><code>{drill.signature}</code></pre>
+			{/if}
+
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
-				{#each drill.examples as [input, output] (input)}
+				<!--
+					The setup may be empty: a drill whose answer runs against the state its
+					`signature` declares has no case to add. Index keys, because two rows can
+					share that empty setup.
+				-->
+				{#each drill.examples as [input, output], index (index)}
 					<div class="flex gap-2 overflow-x-auto whitespace-nowrap">
-						<span>{input}</span>
+						<span class={input ? '' : 'text-fg-muted'}>
+							{input || m['drills.baseState']({}, { locale: lang })}
+						</span>
 						<span class="text-fg-muted">→</span>
 						<span>{output}</span>
 					</div>
 				{/each}
 			</div>
-
-			{#if drill.signature}
-				<pre><code>{drill.signature}</code></pre>
-			{/if}
 
 			{#if !drill.signature}
 				<div class="text-[0.85rem] text-fg-muted">

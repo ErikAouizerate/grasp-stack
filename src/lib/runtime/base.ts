@@ -12,6 +12,7 @@
  * invalidates it instead of mixing two versions.
  */
 import { PUBLIC_RUNTIME_BASE_URL } from '$app/env/public';
+import assets from './assets.json';
 import { RuntimeFailure } from './types.ts';
 
 /**
@@ -38,17 +39,25 @@ export type RuntimeManifest = {
 	/** Total bytes of the files this manifest lists. */
 	total: number;
 	files: Record<string, number>;
-	/**
-	 * First-visit bytes per interpreter, for the progress window: the assets live
-	 * in one directory shared by every track, and a track only downloads the
-	 * packages its own installer asks for.
-	 */
-	runtimes?: Record<string, { total: number }>;
 };
 
-/** The bytes one interpreter has to transfer on a first visit. */
-export const runtimeTotal = (manifest: RuntimeManifest, id: string): number =>
-	manifest.runtimes?.[id]?.total ?? manifest.total;
+/**
+ * The manifest keys one runtime transfers on its first visit: the host's files
+ * (kernel, image, apk index) plus the packages its track installs.
+ *
+ * The manifest is shared by every track, so its `total` is the sum over all of
+ * them; a runtime reports its own subset, or the progress bar would promise a
+ * download nobody asked for.
+ */
+export const runtimeFiles = (packages: Record<string, string>): string[] => [
+	...Object.keys(assets.release),
+	...Object.keys(assets.alpine),
+	...Object.keys(packages).map((name) => `${assets.apkDir}/${name}`)
+];
+
+/** Bytes one runtime transfers on a first visit, from the shared manifest. */
+export const totalBytes = (manifest: RuntimeManifest, packages: Record<string, string>): number =>
+	runtimeFiles(packages).reduce((sum, path) => sum + (manifest.files[path] ?? 0), 0);
 
 let manifestPromise: Promise<RuntimeManifest> | null = null;
 

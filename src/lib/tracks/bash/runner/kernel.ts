@@ -16,7 +16,7 @@ import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
 	getManifest,
-	runtimeTotal,
+	totalBytes,
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
@@ -29,6 +29,7 @@ import {
 } from '../../../runtime/types.ts';
 import type { Example } from '../../../types.ts';
 import harnessSource from './harness.sh?raw';
+import packages from './packages.json';
 
 /**
  * The vendored SDK (`runtime/vendor/unkernel/web.mjs`) is a copy of the pinned
@@ -86,12 +87,10 @@ export function boot(): Promise<{ version: string; prelude: string }> {
 
 async function run(): Promise<{ version: string; prelude: string }> {
 	const manifest = await getManifest();
-	report({
-		stage: 'download',
-		loaded: 0,
-		total: runtimeTotal(manifest, 'bash'),
-		file: undefined
-	});
+	// The manifest lists every track's packages: a first visit transfers only
+	// the host's files plus bash's own.
+	const total = totalBytes(manifest, packages);
+	report({ stage: 'download', loaded: 0, total, file: undefined });
 
 	const sdk = (await import(
 		/* @vite-ignore */ versionedUrl(manifest, 'vendor/unkernel/web.mjs')

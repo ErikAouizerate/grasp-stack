@@ -23,6 +23,7 @@
 		"build:deploy": "node scripts/fetch-runtime.mjs && vite build",
 		"preview": "vite preview",
 		"check": "node scripts/check-data.ts",
+		"verify:sql": "node scripts/verify-sql-drills.mjs",
 		"precheck": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",
 		"check:types": "svelte-check --tsconfig ./tsconfig.json",
 		"precheck:types": "svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",

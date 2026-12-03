@@ -21,10 +21,6 @@ export const slug = 'python';
 export const label = 'Python';
 /** Language-neutral: these are names, not prose. */
 export const tagline = 'stdlib, numpy, pandas';
-/** The highlight.js grammar the sandbox editor loads. */
-export const editorLanguage = 'python';
-/** What the sandbox editor holds before a drill is picked. */
-export const sandboxStarter = 'print("bonjour")\n';
 
 /**
  * The interpreter the sandbox boots. `load()` is a dynamic import: the runner
@@ -43,6 +39,10 @@ export const blurb: Record<Locale, string> = {
 	en: 'Structures, traps, stdlib, NumPy and pandas: the foundation you lose when you stop reading your code.'
 };
 
+/** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
+export const editorLanguage = 'python';
+export const sandboxStarter = 'print("bonjour")\n';
+
 const cache = new Map<Locale, Track>();
 
 export function buildTrack(lang: unknown = defaultLocale): Track {
@@ -55,9 +55,9 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		slug,
 		label,
 		tagline,
+		runtime,
 		editorLanguage,
 		sandboxStarter,
-		runtime,
 		lang: locale,
 		blurb: localized(blurb, locale),
 		themes,

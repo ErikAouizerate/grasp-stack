@@ -7,7 +7,7 @@
  * `answer` is the body, and `drillSource` closes the brace. Examples are command
  * lines calling the function; their stdout is compared to the expected text.
  */
-import { defaultLocale, getLocale, m } from '../../../i18n/index.ts';
+import { defaultLocale, getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillCode, DrillSeed, Locale, Rng, Token } from '../../../types.ts';
 import { shuffled } from '../../../random.ts';
 import { localized } from '../localized.ts';
@@ -126,10 +126,19 @@ export function drillSource(drill: DrillCode): string {
 
 /** What the sandbox puts in the editor when a drill is opened. */
 export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	if (!drill.signature) return `${m['drills.starterComment']({}, { locale: lang })}\n`;
+	if (!drill.signature) return `${localized(starterComment, lang)}\n`;
 	// `:` is the shell no-op: a syntactically valid body to replace.
 	return `${drill.signature}\n    :\n}\n`;
 }
+
+/**
+ * What an empty starter says: the comment marker belongs to the language, so it
+ * lives here rather than in `messages/`, which is language-blind.
+ */
+const starterComment = {
+	fr: '# Écris le corps de la fonction, puis teste.',
+	en: '# Write the function body, then test.'
+};
 
 export const paletteFor = (drill: DrillCode, rng: Rng): Token[] =>
 	shuffled(
