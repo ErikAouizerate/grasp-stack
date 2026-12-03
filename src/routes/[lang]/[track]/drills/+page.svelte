@@ -220,6 +220,18 @@
 				<pre><code>{@html codeHtml(head)}</code></pre>
 			{/if}
 
+			<!--
+				What the drill program imports without the answer declaring it: the harness
+				prelude. A track whose answers lean on it (Go: `strings`, `sort`, …) has to
+				show it, or the reader cannot tell what is in scope.
+			-->
+			{#if runtimeStore.prelude}
+				<details class="text-[0.85rem] text-fg-muted">
+					<summary>{m['sandbox.prelude']({}, { locale: lang })}</summary>
+					<pre class="mt-2 mb-0"><code>{runtimeStore.prelude}</code></pre>
+				</details>
+			{/if}
+
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
 				<!--
 					The setup may be empty: a drill whose answer runs against the state its
