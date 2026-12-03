@@ -11,6 +11,7 @@ import type { Track } from '../types.ts';
 import { buildTrack as buildBashTrack } from './bash/track.ts';
 import { buildTrack as buildGoTrack } from './go/track.ts';
 import { buildTrack as buildJavascriptTrack } from './javascript/track.ts';
+import { buildTrack as buildNodeTrack } from './node/track.ts';
 import { buildTrack as buildPythonTrack } from './python/track.ts';
 import { buildTrack as buildSqlTrack } from './sql/track.ts';
 import { buildTrack as buildTypescriptTrack } from './typescript/track.ts';
@@ -20,6 +21,7 @@ const builders: Record<string, (lang?: unknown) => Track> = {
 	sql: buildSqlTrack,
 	bash: buildBashTrack,
 	javascript: buildJavascriptTrack,
+	node: buildNodeTrack,
 	go: buildGoTrack,
 	typescript: buildTypescriptTrack
 };
