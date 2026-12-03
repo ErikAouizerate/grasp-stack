@@ -439,9 +439,9 @@ That deploys one directory where `/runtime/` sits next to the pages, so the sand
 first visit. Caching is already wired: `/runtime/*` is `immutable` (asset URLs carry the manifest
 version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*` is `immutable`.
 
-**Bandwidth.** The Hobby plan includes 100 GB a month and a first visit to a track downloads ~25 MB,
-so `build:full` covers roughly 4 000 first visits; the Cache Storage means a returning visitor
-downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
+**Bandwidth.** The Hobby plan includes 100 GB a month, and a first visit to a track downloads between
+10 MB (`sql`, `bash`) and 42 MB (`python`, numpy and pandas included): `build:full` covers roughly
+2 500 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
 (Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
 `PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `pnpm run build` for
 a ~2 MB deployment. That base must let the browser read the files cross-origin
