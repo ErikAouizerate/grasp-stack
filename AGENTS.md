@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`typescript`, `go` today), fully
+`node`, `typescript`, `go` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -36,7 +36,7 @@ pnpm run verify:<slug>       # every drill of that track, through a local interp
 
 `verify:<slug>` (`scripts/verify-<slug>-drills.mjs`, one per track) wraps each drill's solution in
 `drillSource` and runs every example against the real engine on this machine: `sqlite3`, `python3`,
-`bash` + `jq`, `node` (javascript and typescript), `go`. The typescript one also runs `tsc --strict`
+`bash` + `jq`, `node` (javascript, node and typescript), `go`. The typescript one also runs `tsc --strict`
 over every drill body, because its sandbox holds no compiler and `check:types` never sees a
 solution. It is **not** part of `pnpm run check`, which has to run on a machine without those
 interpreters; run it whenever a drill changes.
@@ -174,8 +174,8 @@ server, no proxy.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
-  (`pass`, `fail`, `manual`). A run is killed after 15 s (40 s in python, where importing pandas costs
-  about 10 s), never queued.
+  (`pass`, `fail`, `manual`). A run is killed after 15 s (20 s in node, where a drill may wait on a
+  timer or a stream; 40 s in python, where importing pandas costs about 10 s), never queued.
 - **The drills page executes answers**: it wraps the typed body with the track's `drillSource` and
   calls the same `runDrill` as the sandbox. The verdict is the output the interpreter printed, so a
   drill waits for the interpreter and says so; `pnpm run verify:<slug>` proves the drills run before
@@ -193,7 +193,15 @@ server, no proxy.
   raising `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), and `runner/harness.mjs` erases the solution and
   every example with `stripTypeScriptTypes(..., { mode: 'transform' })` before V8 sees them. No
   compiler is vendored and no build step is added: the eraser is the engine's own. No gate compares
-  the two package pins, so a node bump touches both files.
+  the package pins, and the same `nodejs` list is now written in three files (`javascript`,
+  `typescript`, `node`), so a node bump touches all three together.
+- `node` is the `javascript` guest without the language: same image, same `nodejs` pins, **0 MB** more,
+  and its own harness because what runs inside differs. A drill there is a whole ES module, so the
+  harness does not interpret the answer itself: it writes one module (grading helpers, then the
+  solution, then one probe per example), imports it, and reads its report back from a file. The
+  report is flushed after every probe and every printed line, which is what keeps a top-level throw,
+  a rejected promise or a `process.exit()` reportable; and an example expecting an exception that is
+  answered with a value is a `fail`, not a `manual` — a `manual` is not wrong to the page.
 - `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
   with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
   rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script

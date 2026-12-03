@@ -40,6 +40,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/javascript/qcm/`        | 128 curated questions + variants                         |
 | `/<locale>/javascript/drills/`     | 40 functions written from **two progressive hints**      |
 | `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                  |
+| `/<locale>/node/cheatsheet/`       | 10 themed cheatsheets                                    |
+| `/<locale>/node/qcm/`              | 120 curated questions + variants                         |
+| `/<locale>/node/drills/`           | 40 functions written from **two progressive hints**      |
+| `/<locale>/node/sandbox/`          | a real Node 24 as a platform (same guest)                |
 | `/<locale>/typescript/cheatsheet/` | 10 themed cheatsheets                                    |
 | `/<locale>/typescript/qcm/`        | 130 curated questions + variants                         |
 | `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**      |
@@ -122,6 +126,7 @@ pnpm run verify:sql   # runs every SQL drill example through the local sqlite3
 pnpm run verify:python  # same for Python: python3 + the track's harness.py
 pnpm run verify:bash    # same for bash: bash + jq + the track's harness.sh
 pnpm run verify:javascript  # same for JavaScript: node + the track's harness.mjs
+pnpm run verify:node    # same for Node.js: the same harness, run on the host
 pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
 pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
@@ -425,6 +430,26 @@ a parser that imitates one.
 - **BusyBox applets, not GNU coreutils**: `find -printf`, `grep -P` and `xargs -d` do not exist. The
   fiches and the drills stay inside what the guest ships.
 
+## Sandbox (real Node.js)
+
+`/node/sandbox/` boots the same guest and installs the same `nodejs` packages as the `javascript`
+track: nothing more is downloaded, and the cache entry is the same. The language is already there;
+this track is about the platform.
+
+- **Free run**: the editor's script goes to `node --input-type=module`, so it is an ES module, like a
+  `.mjs` file: `import`, top-level `await`, real timers, streams, the filesystem.
+- **Drills** go through `runner/harness.mjs`, which does not interpret anything itself: it writes one
+  module — grading helpers, the solution, then one probe per example — imports it, and reads the
+  report back from a file. So a drill can `await`, open a stream, write a temp file, and the
+  solution's own stdout cannot interleave with the protocol line. Every printed line and every probe
+  flushes the report as it goes, which is what makes a solution that throws at its top level, or
+  calls `process.exit`, still report what it printed.
+- **An example is an expression, awaited** before it is graded; the expected value is what the
+  harness prints (`"ok"`, `42`, `[1,2]`, `undefined`), or an error name the example must raise
+  (`TypeError`).
+- **0 MB on top of the `javascript` track**, and `pnpm run verify:node` runs every drill through the
+  same harness on the host.
+
 ## Sandbox (real TypeScript)
 
 `/typescript/sandbox/` boots the same guest and installs the same `nodejs` packages as the
@@ -585,6 +610,11 @@ src/
         runner/kernel.ts        installs sqlite3, runs free SQL and grades drills in the page
         runner/marker.ts        the `-- data` line between a drill's tables and its query
         runner/packages.json    sqlite3, readline, ncurses
+      node/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        the javascript guest (same packages, same cache), own harness
+        runner/harness.mjs      writes one ES module per run: helpers, solution, one probe per example
+        runner/packages.json    the same nodejs pins as javascript: nothing more to download
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     highlight.ts                one highlight.js instance, its grammars and their theme
@@ -604,6 +634,7 @@ scripts/prune-runtime.mjs       keeps them out of build/
 scripts/verify-<lang>-drills.mjs  one per track: solution -> script -> a real local interpreter
 scripts/verify-sql-drills.mjs   the SQL one: SQLite's CLI emits no JSON, so the page grades
 scripts/verify-javascript-drills.mjs  the JS one: every drill through the sandbox harness
+scripts/verify-node-drills.mjs  the Node one: the ESM harness, every drill through it
 scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
 scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
 scripts/warm-runtime.mjs       downloads the published Go build cache, or rebuilds it by hand
