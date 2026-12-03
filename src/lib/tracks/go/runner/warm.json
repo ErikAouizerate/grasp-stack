@@ -1,5 +1,7 @@
 {
 	"file": "go/gocache-go1.26.11.tar.gz",
+	"url": "https://github.com/ErikAouizerate/grasp-stack/releases/download/runtime/gocache-go1.26.11.tar.gz",
+	"sha256": "a7c8439e4f770c18ec14d18e26a72184d444cd7e865f7c174e340f556599422b",
 	"cache": "/tmp/gocache",
 	"add": "go",
 	"program": [

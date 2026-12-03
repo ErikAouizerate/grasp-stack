@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Produces the runtime assets a track cannot download: the Go build cache.
+ * The seed of a track: the runtime asset no host ships, Go's build cache.
  *
  * A `go build` cold costs about five minutes inside the guest, because the
  * toolchain ships no precompiled standard library: it compiles it into its own
@@ -13,37 +13,67 @@
  *   { "file": "go/gocache-go1.26.11.tar.gz",  path under `static/runtime/`, and
  *                                             the name carries the toolchain
  *                                             version: a new one is a new file
+ *     "url": "https://…",                     the published copy of that file
+ *     "sha256": "…",                          what that copy must hash to
  *     "cache": "/tmp/gocache",                the directory the toolchain fills
  *     "add": "go",                            the apk names to install first
  *     "program": ["package main", …] }        what to compile to fill the cache
  *
- * The guest boots here, in Node, from exactly the files the browser would
- * download (`static/runtime/`, served as the apk mirror), and the tarball it
- * writes is what the site then serves. A track without a `warm.json` skips this
- * entirely.
+ * `prepare:runtime` downloads the published copy and checks its sha256: no
+ * guest is booted to compile a standard library, which is what made every
+ * deployment pay six minutes. The recipe is only run by hand —
+ * `node scripts/warm-runtime.mjs go` — when the toolchain or the recipe
+ * changes; it prints the sha256 to pin, and the command that publishes it.
  */
-import { mkdir, readFile, readdir, rm, stat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { createKernel, fetchRoutes, nodeFs } from 'unkernel/node';
 
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const HOST = 'dl-cdn.alpinelinux.org';
 const APK_DIR = 'alpine/v3.24';
 /** A cold toolchain needs about five minutes; its install and the boot, more. */
 const BUILD_TIMEOUT_MS = 1_200_000;
 
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
 /**
- * Generate a track's seed unless the file is already there. Returns the path
- * relative to `static/runtime/`.
+ * Put a track's seed in `static/runtime/`: the copy the site serves, downloaded
+ * from wherever `warm.json` says it is published. Nothing boots.
  */
-export async function warmTrack({ slug, spec, packages, runtimeDir, run = console.log }) {
+export async function warmTrack({ slug, spec, runtimeDir, run = console.log }) {
+	if (!spec.sha256) throw new Error(`${slug}: warm.json has no sha256 pin`);
+	const target = join(runtimeDir, spec.file);
+	await dropOlderSeeds(runtimeDir, spec.file);
+	if (await verified(target, spec.sha256)) {
+		run(`  ${slug}: ${spec.file} (published copy)`);
+		return spec.file;
+	}
+
+	const response = await fetch(spec.url, { redirect: 'follow' });
+	if (!response.ok) throw new Error(`${spec.url} -> ${response.status} ${response.statusText}`);
+	const bytes = Buffer.from(await response.arrayBuffer());
+	const got = sha256(bytes);
+	if (got !== spec.sha256) {
+		throw new Error(`${spec.url}: sha256 ${got}, expected ${spec.sha256}`);
+	}
+	await mkdir(dirname(target), { recursive: true });
+	await writeFile(target, bytes);
+	run(`  ${slug}: ${spec.file} ... ${(bytes.length / 1e6).toFixed(1)} MB`);
+	return spec.file;
+}
+
+/**
+ * Build a track's seed in the guest, from the recipe in `warm.json`. Slow by
+ * design: only a new toolchain or a new recipe needs it.
+ */
+export async function buildSeed({ slug, spec, packages, runtimeDir, run = console.log }) {
 	const target = join(runtimeDir, spec.file);
 	const name = spec.file.slice(spec.file.lastIndexOf('/') + 1);
 	await dropOlderSeeds(runtimeDir, spec.file);
-	if (await exists(target)) {
-		run(`  ${slug}: ${spec.file} (already generated)`);
-		return spec.file;
-	}
 
 	const out = dirname(target);
 	await mkdir(out, { recursive: true });
@@ -126,11 +156,33 @@ async function dropOlderSeeds(runtimeDir, file) {
 	}
 }
 
-const exists = async (path) => {
+const verified = async (path, expected) => {
 	try {
-		await stat(path);
-		return true;
+		return sha256(await readFile(path)) === expected;
 	} catch {
 		return false;
 	}
 };
+
+/** `node scripts/warm-runtime.mjs <slug>`: rebuild that track's seed by hand. */
+async function main() {
+	const slug = process.argv[2];
+	if (!slug) throw new Error('usage: node scripts/warm-runtime.mjs <track-slug>');
+	const runner = join(ROOT, 'src/lib/tracks', slug, 'runner');
+	const spec = JSON.parse(await readFile(join(runner, 'warm.json'), 'utf8'));
+	const packages = JSON.parse(await readFile(join(runner, 'packages.json'), 'utf8'));
+	await buildSeed({ slug, spec, packages, runtimeDir: join(ROOT, 'static/runtime') });
+
+	const got = sha256(await readFile(join(ROOT, 'static/runtime', spec.file)));
+	const tag = spec.url.split('/releases/download/')[1]?.split('/')[0] ?? '<tag>';
+	console.log(`\n  sha256 ${got}`);
+	console.log(`  pin:     "sha256": "${got}" in src/lib/tracks/${slug}/runner/warm.json`);
+	console.log(`  publish: gh release upload ${tag} static/runtime/${spec.file} --clobber`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((error) => {
+		console.error(`warm-runtime: ${error.message}`);
+		process.exit(1);
+	});
+}

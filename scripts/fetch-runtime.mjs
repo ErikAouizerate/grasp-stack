@@ -58,8 +58,9 @@ async function trackPackages() {
 }
 
 /**
- * Every track's seed, keyed by slug: an asset that is generated once, in the
- * guest, because no host ships it (Go's build cache). See `warm-runtime.mjs`.
+ * Every track's seed, keyed by slug: an asset no host ships, so the track
+ * publishes its copy and pins it by sha256 (Go's build cache). See
+ * `warm-runtime.mjs`.
  */
 async function trackSeeds() {
 	const out = {};
@@ -77,12 +78,20 @@ async function trackSeeds() {
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
- * The version the browser keys its cache on: the pinned kernel plus every
- * package hash, so re-running `prepare:runtime` with a new package invalidates
- * the old copies instead of mixing two runtimes.
+ * The version the browser keys its cache on: the pinned kernel, every package
+ * hash and every seed pin, so re-running `prepare:runtime` with a new package
+ * or a republished build cache invalidates the old copies instead of mixing
+ * two runtimes.
  */
 const RUNTIME_VERSION = createHash('sha256')
-	.update(JSON.stringify({ UNKERNEL_VERSION, host: HOST, packages: await trackPackages() }))
+	.update(
+		JSON.stringify({
+			UNKERNEL_VERSION,
+			host: HOST,
+			packages: await trackPackages(),
+			seeds: await trackSeeds()
+		})
+	)
 	.digest('hex')
 	.slice(0, 16);
 
@@ -205,7 +214,7 @@ async function main() {
 
 	const seeds = await trackSeeds();
 	for (const [slug, spec] of Object.entries(seeds)) {
-		await warmTrack({ slug, spec, packages: packages[slug] ?? {}, runtimeDir: RUNTIME });
+		await warmTrack({ slug, spec, runtimeDir: RUNTIME });
 	}
 
 	const manifest = await writeManifest(packages, seeds);

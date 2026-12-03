@@ -37,7 +37,8 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"i18n": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",
-		"prepare:runtime": "node scripts/fetch-runtime.mjs"
+		"prepare:runtime": "node scripts/fetch-runtime.mjs",
+		"warm": "node scripts/warm-runtime.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.0",
