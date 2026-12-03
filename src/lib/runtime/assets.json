@@ -7,6 +7,6 @@
 	},
 	"alpine": {
 		"main/aarch64/APKINDEX.tar.gz.bin": "b78769df2cbcd750e23007426d417b93d03daf88c9d75a306afc2f80506ff0c7",
-		"community/aarch64/APKINDEX.tar.gz.bin": "6a980423ad8e5a53cef1020b5aef18cc46519f2c2a7cf0b9904b3e9a7fb1423e"
+		"community/aarch64/APKINDEX.tar.gz.bin": "3636c00e9b94e8e8c47d0989a50784e9a58ae84d4a596834dfb0f9b116d2b1c3"
 	}
 }
