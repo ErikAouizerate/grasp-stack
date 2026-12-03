@@ -11,9 +11,13 @@ import type { Level, Locale, Question, QuestionSeed } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as modules from './modules.ts';
+import * as eventLoop from './event-loop.ts';
+import * as asyncPatterns from './async-patterns.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
-	modules
+	modules,
+	'event-loop': eventLoop,
+	'async-patterns': asyncPatterns
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
