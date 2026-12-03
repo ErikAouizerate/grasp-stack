@@ -1,18 +1,38 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getLocale, levelLabel, m } from '#lib/i18n/index.ts';
+	import { getLocale, levelLabel, m, runtimeFailureLabel } from '#lib/i18n/index.ts';
 	import { requireTrack } from '#lib/tracks/index.ts';
 	import { makeRng, pick } from '#lib/random.ts';
+	import { runtimeModule, runtimeStore } from '#lib/runtime/state.svelte.ts';
+	import { asFailure, type DrillReport as DrillRun } from '#lib/runtime/types.ts';
 	import type { Drill, Token } from '#lib/types.ts';
 	import Badge from '#lib/components/Badge.svelte';
+	import DrillReport from '#lib/components/DrillReport.svelte';
 	import Inline from '#lib/components/Inline.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Chip from '#lib/components/Chip.svelte';
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const { themes, drills, drillsByTheme, themeLabel, normalizeCode, drillSolution, paletteFor } =
-		track;
+	const {
+		themes,
+		drills,
+		drillsByTheme,
+		themeLabel,
+		normalizeCode,
+		drillSolution,
+		drillSource,
+		renderTokens,
+		paletteFor,
+		runnableDrills
+	} = track;
+
+	/**
+	 * The drills the interpreter can run. A drill whose theme needs a package the
+	 * sandbox does not install (`numpy`, `pandas`) keeps its token sequence as the
+	 * reference: it is never a reason to fake a run.
+	 */
+	const engineIds = new Set(runnableDrills.map((item) => item.id));
 
 	const ALL = 'tous';
 
@@ -23,6 +43,9 @@
 	let palette = $state<Token[]>([]);
 	let result = $state<'correct' | 'wrong' | 'revealed' | null>(null);
 	let typed = $state('');
+	let busy = $state(false);
+	let report = $state<DrillRun | null>(null);
+	let error = $state<string | null>(null);
 
 	const visible = $derived(filter === ALL ? drills : (drillsByTheme[filter] ?? []));
 	/**
@@ -39,11 +62,15 @@
 	const drill = $derived(drills.find((item) => item.id === openId) ?? null);
 	const solution = $derived(drill ? drillSolution(drill) : '');
 	const usedKeys = $derived(new Set(selected.map((item) => item.key)));
+	const ready = $derived(runtimeStore.status === 'ready');
+	/** Only a drill that runs needs the engine: the token-only ones never wait. */
+	const needsEngine = $derived(drill ? engineIds.has(drill.id) : false);
 
 	const listItem =
 		'flex w-full cursor-pointer items-center gap-[0.7rem] rounded-[10px] border border-line bg-bg-soft px-3.5 py-2.5 text-left text-fg hover:border-accent';
+	/** `whitespace-pre`: a token may carry the indentation of its line. */
 	const token =
-		'max-w-full cursor-pointer rounded-[7px] border border-line bg-bg-soft px-2 py-1 font-mono text-[0.82rem] text-fg break-words';
+		'max-w-full cursor-pointer rounded-[7px] border border-line bg-bg-soft px-2 py-1 font-mono text-[0.82rem] text-fg whitespace-pre break-words';
 	const answerZone = $derived(
 		[
 			'flex min-h-[4.2rem] flex-wrap content-start items-start gap-1.5 rounded-[10px] border-[1.5px] border-dashed px-2.5 py-2',
@@ -69,7 +96,7 @@
 		mode = 'jetons';
 		selected = [];
 		typed = '';
-		result = null;
+		reset();
 		palette = paletteFor(item, makeRng(seed(item.id)));
 	}
 
@@ -80,6 +107,8 @@
 	function tap(entry: Token) {
 		if (result === 'correct') return;
 		result = null;
+		report = null;
+		error = null;
 		selected = [...selected, entry];
 	}
 
@@ -87,23 +116,68 @@
 		if (result === 'correct') return;
 		selected = selected.filter((_, position) => position !== index);
 		result = null;
+		report = null;
+		error = null;
 	}
 
 	function reset() {
 		selected = [];
 		typed = '';
 		result = null;
+		report = null;
+		error = null;
 	}
 
-	function check() {
-		if (!drill) return;
-		if (mode === 'jetons') {
+	/**
+	 * Grade an answer by running it, not by comparing it with the reference.
+	 *
+	 * The assembled tokens (or the typed answer) become a script: the drill's
+	 * `signature` declares the tables and the function, `drillSource` wraps the
+	 * answer in it, and the interpreter decides. A second spelling of the same
+	 * query passes because it returns the same rows, and a wrong one fails with the
+	 * rows it actually printed.
+	 */
+	async function check() {
+		if (!drill || busy) return;
+		result = null;
+		report = null;
+		error = null;
+
+		if (!engineIds.has(drill.id)) {
+			// Token-only drill: no interpreter can run it, so its token sequence is the
+			// only reference there is.
 			const ok =
-				selected.length === drill.answer.length &&
-				selected.every((entry, index) => entry.token === drill.answer[index]);
+				mode === 'jetons'
+					? selected.length === drill.answer.length &&
+						selected.every((entry, index) => entry.token === drill.answer[index])
+					: normalizeCode(typed) === normalizeCode(solution);
 			result = ok ? 'correct' : 'wrong';
-		} else {
-			result = normalizeCode(typed) === normalizeCode(solution) ? 'correct' : 'wrong';
+			return;
+		}
+
+		busy = true;
+		try {
+			const module = runtimeModule();
+			if (!module) {
+				const failure = runtimeStore.failure;
+				error = failure
+					? `${runtimeFailureLabel(lang, failure.code)}${failure.detail ? ` — ${failure.detail}` : ''}`
+					: m['drills.notReady']({}, { locale: lang });
+				return;
+			}
+			const code = mode === 'jetons' ? renderTokens(selected.map((entry) => entry.token)) : typed;
+			const run = await module.runDrill(drillSource({ ...drill, solution: code }), drill.examples);
+			report = run;
+			const failed =
+				run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
+			result = failed ? 'wrong' : 'correct';
+		} catch (problem) {
+			const failure = asFailure(problem);
+			error = failure.detail
+				? `${runtimeFailureLabel(lang, failure.code)} — ${failure.detail}`
+				: runtimeFailureLabel(lang, failure.code);
+		} finally {
+			busy = false;
 		}
 	}
 
@@ -201,7 +275,7 @@
 							{input || m['drills.baseState']({}, { locale: lang })}
 						</span>
 						<span class="text-fg-muted">→</span>
-						<span>{output}</span>
+						<span class="whitespace-pre">{output}</span>
 					</div>
 				{/each}
 			</div>
@@ -266,10 +340,14 @@
 			<div class="flex flex-wrap items-center gap-2.5">
 				<Button
 					variant="primary"
-					disabled={mode === 'jetons' ? selected.length === 0 : typed.trim() === ''}
+					disabled={busy ||
+						(needsEngine && !ready) ||
+						(mode === 'jetons' ? selected.length === 0 : typed.trim() === '')}
 					onclick={check}
 				>
-					{m['drills.validate']({}, { locale: lang })}
+					{busy
+						? m['drills.checking']({}, { locale: lang })
+						: m['drills.validate']({}, { locale: lang })}
 				</Button>
 				<Button onclick={reset}>{m['drills.clear']({}, { locale: lang })}</Button>
 				<Button variant="ghost" onclick={() => (result = 'revealed')}>
@@ -281,6 +359,28 @@
 					</Button>
 				{/if}
 			</div>
+
+			{#if needsEngine && !ready}
+				<p class="m-0 text-[0.8rem] text-fg-muted">
+					{runtimeStore.status === 'failed'
+						? m['drills.notReadyFailed']({}, { locale: lang })
+						: m['drills.notReady']({}, { locale: lang })}
+				</p>
+			{/if}
+
+			{#if error}
+				<div
+					class="rounded-r-lg border-l-[3px] border-danger bg-danger-soft px-3.5 py-2.5 text-[0.9rem]"
+				>
+					<strong>{m['sandbox.error']({}, { locale: lang })}</strong>
+					<span class="wrap-break-word whitespace-pre-wrap">{error}</span>
+				</div>
+			{/if}
+
+			<!-- The verdict is what the interpreter printed, one line per example. -->
+			{#if report}
+				<DrillReport {report} examples={drill.examples} />
+			{/if}
 
 			{#if result === 'correct'}
 				<div
