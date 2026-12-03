@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const track = `${root}/src/lib/tracks/python`;
 const base = pathToFileURL(`${track}/drills/`).href;
-const helpers = await import(`${base}index.ts`);
+const bank = await import(`${base}index.ts`);
 const harness = `${track}/runner/harness.py`;
 const fixtures = JSON.parse(readFileSync(`${track}/runner/fixtures.json`, 'utf8'));
 
@@ -100,7 +100,7 @@ try {
 
 			// The drills page wraps the assembled answer in the drill's signature
 			// before running it; the reference solution goes through the same door.
-			const { report, error } = run(helpers.drillSource(drill), drill.examples);
+			const { report, error } = run(bank.drillSource(drill), drill.examples);
 			if (error) {
 				fail(drill, `harness failed: ${error.trim().split('\n')[0]}`);
 				continue;

@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const base = pathToFileURL(`${root}/src/lib/tracks/sql/drills/`).href;
-const helpers = await import(`${base}helpers.ts`);
+const bank = await import(`${base}index.ts`);
 
 const asked = process.argv[2];
 const themes = asked
@@ -80,7 +80,7 @@ for (const theme of themes) {
 		if (!drill.examples.length) fail(drill, 'no example');
 
 		for (const [setup, expected] of drill.examples) {
-			const script = ['.nullvalue NULL', withSetup(helpers.drillSource(drill), setup)].join('\n');
+			const script = ['.nullvalue NULL', withSetup(bank.drillSource(drill), setup)].join('\n');
 			const { out, error, code } = run(script);
 			const got = code === 0 ? normalize(out) : `error: ${normalize(error)}`;
 			const want = normalize(expected);
