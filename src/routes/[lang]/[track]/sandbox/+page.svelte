@@ -5,11 +5,12 @@
 	import Inline from '#lib/components/Inline.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import CodeEditor from '#lib/components/CodeEditor.svelte';
+	import DrillReport from '#lib/components/DrillReport.svelte';
 	import { getLocale, levelLabel, m, runtimeFailureLabel } from '#lib/i18n/index.ts';
 	import { retryRuntime, runtimeModule, runtimeStore } from '#lib/runtime/state.svelte.ts';
 	import {
 		asFailure,
-		type DrillReport,
+		type DrillReport as DrillRun,
 		type ExecOutput,
 		type RuntimeModule
 	} from '#lib/runtime/types.ts';
@@ -32,7 +33,7 @@
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 	let free = $state<ExecOutput | null>(null);
-	let report = $state<DrillReport | null>(null);
+	let report = $state<DrillRun | null>(null);
 
 	const groups = themes
 		.map((theme) => ({
@@ -47,12 +48,6 @@
 		'rounded-[var(--radius)] border border-line bg-bg-soft p-[clamp(0.9rem,2.5vw,1.4rem)]';
 	const field =
 		'w-full max-w-[26rem] rounded-[10px] border border-line bg-bg-sunk px-2.5 py-2.5 font-mono text-[0.9rem] text-fg focus:outline-2 focus:outline-accent focus:-outline-offset-1';
-	const mono = 'min-w-0 font-mono text-[0.82rem] break-words';
-	const resultTone: Record<string, string> = {
-		pass: 'border-ok bg-ok-soft',
-		fail: 'border-danger bg-danger-soft',
-		manual: 'border-warn bg-warn-soft'
-	};
 
 	function pick(event: Event & { currentTarget: HTMLSelectElement }) {
 		drillId = event.currentTarget.value;
@@ -106,11 +101,6 @@
 	function reveal() {
 		if (drill) code = drillSource(drill);
 	}
-
-	const passed = $derived(
-		report?.results?.filter((result) => result.status === 'pass').length ?? 0
-	);
-	const allPassed = $derived(report?.results?.every((result) => result.status !== 'fail') ?? false);
 </script>
 
 <svelte:head>
@@ -156,7 +146,7 @@
 						{input || m['drills.baseState']({}, { locale: lang })}
 					</span>
 					<span class="text-fg-muted">→</span>
-					<span>{output}</span>
+					<span class="whitespace-pre">{output}</span>
 				</div>
 			{/each}
 		</div>
@@ -194,7 +184,7 @@
 		<div
 			class="rounded-r-lg border-l-[3px] border-danger bg-danger-soft px-3.5 py-2.5 text-[0.9rem]"
 		>
-			<strong>{m['sandbox.error']({}, { locale: lang })}</strong>
+			<strong>{m['runtime.error']({}, { locale: lang })}</strong>
 			<span class="wrap-break-word whitespace-pre-wrap">{error}</span>
 		</div>
 	{/if}
@@ -229,54 +219,7 @@
 	{/if}
 
 	{#if report}
-		<div class="space-y-[0.9rem]">
-			{#if report.stage === 'exec_error'}
-				<p class="m-0"><strong>{m['sandbox.compileTitle']({}, { locale: lang })}</strong></p>
-				<pre class="m-0 bg-danger-soft text-fg"><code>{report.error}</code></pre>
-			{:else}
-				<ul class="m-0 grid list-none gap-1.5 p-0">
-					{#each report.results ?? [] as result, index (index)}
-						<li
-							class="flex flex-wrap items-baseline gap-2.5 rounded-lg border-l-[3px] px-2.5 py-2 {resultTone[
-								result.status
-							] ?? 'border-line bg-bg-sunk'}"
-						>
-							<span class="text-[0.72rem] font-bold tracking-[0.04em] uppercase">
-								{result.status}
-							</span>
-							<span class="{mono} min-w-48 flex-1">
-								{drill?.examples[index]?.[0] || m['drills.baseState']({}, { locale: lang })}
-							</span>
-							{#if result.status === 'pass'}
-								<span class="{mono} text-fg-muted">{result.got}</span>
-							{:else}
-								<span class={mono}>
-									{m['sandbox.expected'](
-										{ expected: result.expected, got: result.got },
-										{ locale: lang }
-									)}
-								</span>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-				<p class="m-0 text-[0.85rem] text-fg-muted">
-					{(allPassed ? m['sandbox.allPassed'] : m['sandbox.someFailed'])(
-						{ passed, total: report.results?.length ?? 0 },
-						{ locale: lang }
-					)}
-					· {report.ms} ms
-				</p>
-			{/if}
-			{#if report.output}
-				<div>
-					<p class="mt-0 mb-1.5 text-[0.85rem] text-fg-muted">
-						{m['sandbox.codeOutput']({}, { locale: lang })}
-					</p>
-					<pre class="m-0"><code>{report.output}</code></pre>
-				</div>
-			{/if}
-		</div>
+		<DrillReport {report} examples={drill?.examples ?? []} />
 	{/if}
 
 	{#if runtimeStore.prelude}

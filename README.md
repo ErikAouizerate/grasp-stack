@@ -227,10 +227,11 @@ d(
 
 `title`, `prompt` and `why` are prose; `signature`, `examples`, `answer`, `decoys` and `solution`
 are code and are written once for every locale.
-`answer` is the canonical token sequence; `'\n'` is a line break and is rendered as `⏎`.
-Validation compares the tapped sequence to `answer` exactly, so the tokens must spell the
-reference solution. `pnpm run check` verifies the structure, duplicate options, decoys equal to the
-solution, and fuzzes the generators for every locale.
+`answer` is the canonical token sequence; `'\n'` is a line break and is rendered as `⏎`. A token may
+carry the indentation of its line (`'    g[k].append(v)'`), and must: checking an answer **runs** it, so
+the tokens have to rebuild the reference script exactly. `pnpm run check` enforces that exact match,
+plus the structure, duplicate options, decoys equal to the solution, and fuzzes the generators for
+every locale.
 
 ### A theme
 
@@ -506,8 +507,11 @@ scripts/verify-javascript-drills.mjs  runs every JS drill through the sandbox ha
 
 ## Mobile design notes
 
-- Drills are answered by tapping tokens; newlines are explicit (`⏎`), decoys are plausible.
-- A free-text mode exists for keyboard users; validation ignores whitespace and spacing around
-  punctuation/operators.
+- Drills are answered by tapping tokens; newlines are explicit (`⏎`), decoys are plausible, and a
+  token may carry the indentation of its line so the assembled answer is the script that runs.
+- Checking an answer executes it through the track's interpreter and grades the output, not the
+  spelling: a free-text mode exists for keyboard users, and a second spelling of the same query
+  passes because it returns the same rows. Themes the sandbox cannot run (numpy, pandas) keep their
+  token sequence as the reference.
 - Markdown tables become stacked cards under 640 px instead of horizontally scrolling grids.
 - Everything is server-prerendered, so the content works before JS hydrates.

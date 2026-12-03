@@ -80,11 +80,12 @@ function checkTrack(track: Track, lang: string) {
 		if (!drill.why) fail(`${id} : explication vide`);
 
 		if (drill.solution) {
-			const rendered = normalizeCode(renderTokens(drill.answer));
-			if (rendered !== solution) {
-				fail(
-					`${id} : les jetons rendent « ${renderTokens(drill.answer)} » au lieu de « ${drill.solution} »`
-				);
+			// Exactly, not modulo whitespace: a drill's answer is executed, so the tokens
+			// have to rebuild the reference script byte for byte. Losing the indentation
+			// of a block turns a correct answer into a syntax error.
+			const rendered = renderTokens(drill.answer);
+			if (rendered !== drill.solution) {
+				fail(`${id} : les jetons rendent « ${rendered} » au lieu de « ${drill.solution} »`);
 			}
 		}
 	}

@@ -100,11 +100,13 @@ export function renderTokens(tokens: string[]): string {
 			return;
 		}
 		const previous = tokens[index - 1];
+		// A token may carry the indentation of its line (`    g[k].append(v)`): the
+		// keyword test must look at the word, not at its leading spaces.
 		const tight =
 			previous === '\n' ||
 			TIGHT_BEFORE.test(token) ||
 			/[([{.]$/.test(previous) ||
-			(OPENERS.test(token) && /[\w)\]}]$/.test(previous) && !KEYWORDS.has(previous));
+			(OPENERS.test(token) && /[\w)\]}]$/.test(previous) && !KEYWORDS.has(previous.trim()));
 		out += (tight ? '' : ' ') + token;
 	});
 	return out;

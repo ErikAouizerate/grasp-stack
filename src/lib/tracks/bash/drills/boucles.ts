@@ -24,7 +24,7 @@ export const drills = [
 			['printf "a  b\\nc\\n" | copy_lines', 'a  b\nc'],
 			['printf "x\\n\\ny\\n" | copy_lines', 'x\n\ny']
 		],
-		['while', 'IFS=', 'read', '-r', 'line', ';', 'do', '\n', 'printf', "'%s\\n'", '"$line"', '\n', 'done'],
+		['while', 'IFS=', 'read', '-r', 'line', ';', 'do', '\n', '    printf', "'%s\\n'", '"$line"', '\n', 'done'],
 		['read line', 'echo "$line"', 'cat'],
 		{ fr: '`IFS=` et `-r` sont ce qui garde les espaces et les barres obliques : sans eux `read` rogne et échappe.', en: '`IFS=` and `-r` are what keep the blanks and the backslashes: without them `read` trims and unescapes.' },
 		"while IFS= read -r line; do\n    printf '%s\\n' \"$line\"\ndone"
@@ -38,7 +38,7 @@ export const drills = [
 			['printf "a\\nb\\n" | count_lines', '2'],
 			['printf "" | count_lines', '0']
 		],
-		['local', 'n=0', '\n', 'while', 'IFS=', 'read', '-r', '_', ';', 'do', '\n', 'n=$((n + 1))', '\n', 'done', '\n', 'printf', "'%s\\n'", '"$n"'],
+		['local', 'n=0', '\n', 'while', 'IFS=', 'read', '-r', '_', ';', 'do', '\n', '    n=$((n + 1))', '\n', 'done', '\n', 'printf', "'%s\\n'", '"$n"'],
 		['n=$n+1', 'n=$((n++))', 'read line'],
 		{ fr: '`n=$((n + 1))` fait de l\'arithmétique ; `n=$n+1` colle la chaîne `0+1`, et `n=$((n++))` réaffecte l\'ancienne valeur.', en: '`n=$((n + 1))` does arithmetic; `n=$n+1` glues the string `0+1`, and `n=$((n++))` assigns the old value back.' },
 		"local n=0\nwhile IFS= read -r _; do\n    n=$((n + 1))\ndone\nprintf '%s\\n' \"$n\""
@@ -52,7 +52,7 @@ export const drills = [
 			['printf "a\\nb\\nc\\n" | reverse_lines', 'c\nb\na'],
 			['printf "" | reverse_lines', '']
 		],
-		['local', '-a', 'rows', '\n', 'mapfile', '-t', 'rows', '\n', 'local', 'i', '\n', 'for', '((i = ${#rows[@]} - 1; i >= 0; i--))', ';', 'do', '\n', 'printf', "'%s\\n'", '"${rows[i]}"', '\n', 'done'],
+		['local', '-a', 'rows', '\n', 'mapfile', '-t', 'rows', '\n', 'local', 'i', '\n', 'for', '((i = ${#rows[@]} - 1; i >= 0; i--))', ';', 'do', '\n', '    printf', "'%s\\n'", '"${rows[i]}"', '\n', 'done'],
 		['mapfile rows', 'for ((i = ${#rows[@]}; i > 0; i--))', '"${rows[@]}"'],
 		{ fr: '`-t` retire le saut de ligne de chaque élément, et la boucle part du dernier indice (`len - 1`) pour finir à zéro.', en: '`-t` strips the newline from each element, and the loop starts at the last index (`len - 1`) to end at zero.' },
 		"local -a rows\nmapfile -t rows\nlocal i\nfor ((i = ${#rows[@]} - 1; i >= 0; i--)); do\n    printf '%s\\n' \"${rows[i]}\"\ndone"
