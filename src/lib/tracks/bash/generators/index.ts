@@ -62,42 +62,34 @@ function triple(rng: Rng): string[] {
 function genLength(rng: Rng, l: Localizer): DrawnQuestion {
 	const word = pick(WORDS, rng);
 	const length = word.length;
-	return build(
-		length,
-		[length + 1, length - 1, length * 2, 0],
-		{
-			prompt: l({
-				fr: `Après \`v=${word}\`, que vaut \`\${#v}\` ?`,
-				en: `After \`v=${word}\`, what is \`\${#v}\`?`
-			}),
-			why: l({
-				fr: '`${#v}` donne la longueur de la valeur, en caractères.',
-				en: '`${#v}` gives the length of the value, in characters.'
-			}),
-			mono: true
-		}
-	);
+	return build(length, [length + 1, length - 1, length * 2, 0], {
+		prompt: l({
+			fr: `Après \`v=${word}\`, que vaut \`\${#v}\` ?`,
+			en: `After \`v=${word}\`, what is \`\${#v}\`?`
+		}),
+		why: l({
+			fr: '`${#v}` donne la longueur de la valeur, en caractères.',
+			en: '`${#v}` gives the length of the value, in characters.'
+		}),
+		mono: true
+	});
 }
 
 /** `${v%%-*}`: cut at the FIRST separator, from the end. */
 function genStrip(rng: Rng, l: Localizer): DrawnQuestion {
 	const [head, a, b] = triple(rng);
 	const value = `${head}-${a}-${b}`;
-	return build(
-		head,
-		[`${head}-${a}`, `${a}-${b}`, value],
-		{
-			prompt: l({
-				fr: `Avec \`v=${value}\`, que vaut \`\${v%%-*}\` ?`,
-				en: `With \`v=${value}\`, what is \`\${v%%-*}\`?`
-			}),
-			why: l({
-				fr: '`%%` retire le plus long suffixe correspondant au motif : tout à partir du premier `-`.',
-				en: '`%%` strips the longest matching suffix: everything from the first `-`.'
-			}),
-			mono: true
-		}
-	);
+	return build(head, [`${head}-${a}`, `${a}-${b}`, value], {
+		prompt: l({
+			fr: `Avec \`v=${value}\`, que vaut \`\${v%%-*}\` ?`,
+			en: `With \`v=${value}\`, what is \`\${v%%-*}\`?`
+		}),
+		why: l({
+			fr: '`%%` retire le plus long suffixe correspondant au motif : tout à partir du premier `-`.',
+			en: '`%%` strips the longest matching suffix: everything from the first `-`.'
+		}),
+		mono: true
+	});
 }
 
 /** `${v^^}`: upper case, without an external command. */
@@ -105,21 +97,17 @@ function genCase(rng: Rng, l: Localizer): DrawnQuestion {
 	const word = pick(WORDS, rng);
 	const upper = word.toUpperCase();
 	const first = `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
-	return build(
-		upper,
-		[word, first, '$v'],
-		{
-			prompt: l({
-				fr: `Avec \`v=${word}\`, que vaut \`\${v^^}\` ?`,
-				en: `With \`v=${word}\`, what is \`\${v^^}\`?`
-			}),
-			why: l({
-				fr: '`^^` met en majuscules, `,,` en minuscules, sans passer par `tr`.',
-				en: '`^^` upper-cases, `,,` lower-cases, without going through `tr`.'
-			}),
-			mono: true
-		}
-	);
+	return build(upper, [word, first, '$v'], {
+		prompt: l({
+			fr: `Avec \`v=${word}\`, que vaut \`\${v^^}\` ?`,
+			en: `With \`v=${word}\`, what is \`\${v^^}\`?`
+		}),
+		why: l({
+			fr: '`^^` met en majuscules, `,,` en minuscules, sans passer par `tr`.',
+			en: '`^^` upper-cases, `,,` lower-cases, without going through `tr`.'
+		}),
+		mono: true
+	});
 }
 
 /**
@@ -129,41 +117,33 @@ function genCase(rng: Rng, l: Localizer): DrawnQuestion {
 function genStringCompare(rng: Rng, l: Localizer): DrawnQuestion {
 	const a = randInt(10, 19, rng);
 	const b = randInt(2, 9, rng);
-	return build(
-		`[[ $a -gt $b ]]`,
-		[`[[ $a > $b ]]`, `[[ $a -lt $b ]]`, `(( a < b ))`],
-		{
-			prompt: l({
-				fr: `Avec \`a=${a}\` et \`b=${b}\`, quelle expression est vraie ?`,
-				en: `With \`a=${a}\` and \`b=${b}\`, which expression is true?`
-			}),
-			why: l({
-				fr: '`>` compare des chaînes dans `[[ ]]` : « 10 » vient avant « 9 ». Pour comparer des nombres, `-gt` ou `(( ))`.',
-				en: '`>` compares strings inside `[[ ]]`: "10" sorts before "9". To compare numbers, use `-gt` or `(( ))`.'
-			}),
-			mono: true
-		}
-	);
+	return build(`[[ $a -gt $b ]]`, [`[[ $a > $b ]]`, `[[ $a -lt $b ]]`, `(( a < b ))`], {
+		prompt: l({
+			fr: `Avec \`a=${a}\` et \`b=${b}\`, quelle expression est vraie ?`,
+			en: `With \`a=${a}\` and \`b=${b}\`, which expression is true?`
+		}),
+		why: l({
+			fr: '`>` compare des chaînes dans `[[ ]]` : « 10 » vient avant « 9 ». Pour comparer des nombres, `-gt` ou `(( ))`.',
+			en: '`>` compares strings inside `[[ ]]`: "10" sorts before "9". To compare numbers, use `-gt` or `(( ))`.'
+		}),
+		mono: true
+	});
 }
 
 /** `cut -d -f`: the field asked for, not the separator. */
 function genCut(rng: Rng, l: Localizer): DrawnQuestion {
 	const [head, a, b] = triple(rng);
-	return build(
-		b,
-		[a, head, `${head}:${a}:${b}`],
-		{
-			prompt: l({
-				fr: `Que vaut \`printf '%s\\n' "${head}:${a}:${b}" | cut -d: -f3\` ?`,
-				en: `What is \`printf '%s\\n' "${head}:${a}:${b}" | cut -d: -f3\`?`
-			}),
-			why: l({
-				fr: '`-d` donne le séparateur, `-f` le numéro de champ, en partant de 1.',
-				en: '`-d` is the separator, `-f` the field number, starting at 1.'
-			}),
-			mono: true
-		}
-	);
+	return build(b, [a, head, `${head}:${a}:${b}`], {
+		prompt: l({
+			fr: `Que vaut \`printf '%s\\n' "${head}:${a}:${b}" | cut -d: -f3\` ?`,
+			en: `What is \`printf '%s\\n' "${head}:${a}:${b}" | cut -d: -f3\`?`
+		}),
+		why: l({
+			fr: '`-d` donne le séparateur, `-f` le numéro de champ, en partant de 1.',
+			en: '`-d` is the separator, `-f` the field number, starting at 1.'
+		}),
+		mono: true
+	});
 }
 
 /** Name a drawing with the level it writes at, so the level filter still works. */
