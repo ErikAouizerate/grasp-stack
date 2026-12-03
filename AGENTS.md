@@ -89,6 +89,9 @@ Rules that keep the seam honest:
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
 - A drill has two examples, one nominal and one edge case, and its tokens must render the reference
   solution exactly. Decoys are real mistakes, not random strings.
+- A drill is a **function**: python drills a `def`, bash drills a `name() {`, and the tokens are the
+  body — `drillSource` adds the last line (`}`). Examples are calls, so a body that prints nothing
+  fails instead of passing on an empty comparison.
 - Drills assume the harness prelude (`runner/harness.py`), and the page shows that prelude. Anything
   outside it stays token-only — that is why `numpy` and `pandas` drills never reach the sandbox.
 - Tone: direct, dense, `tu`, no marketing, no emoji. Inline code in backticks — the `Inline`
@@ -136,6 +139,11 @@ server, no proxy.
   in that track's `drills/helpers.ts`.
 - A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
   `CodeEditor.svelte`) and `sandboxStarter` (the code the editor holds before a keystroke).
+- `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
+  with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
+  rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script
+  that sources the solution and compares stdout. The applets stay BusyBox: no `find -printf`, no
+  `grep -P`, no `xargs -d` in any drill or fiche.
 - Modern browsers only (JSPI). The page checks support before downloading anything.
 
 ## Styling

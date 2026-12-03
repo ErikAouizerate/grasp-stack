@@ -34,6 +34,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/sql/qcm/`           | 300 curated questions + variants                       |
 | `/<locale>/sql/drills/`        | 60 queries rebuilt with **tap-to-build tokens**        |
 | `/<locale>/sql/sandbox/`       | a real `sqlite3` in the page (same guest)              |
+| `/<locale>/bash/cheatsheet/`   | 10 themed cheatsheets                                  |
+| `/<locale>/bash/qcm/`          | 120 curated questions + variants                       |
+| `/<locale>/bash/drills/`       | 40 functions rebuilt with **tap-to-build tokens**      |
+| `/<locale>/bash/sandbox/`      | a real bash 5 in the page (same guest, `bash` + `jq`)  |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -343,6 +347,26 @@ a parser that imitates one.
 - **~10 MB on first use**, 15 s per run, same browser requirement (JSPI) and same cache.
 - `PRAGMA foreign_keys` is per connection and off by default: the sandbox enables nothing, so a
   drill that relies on it says so.
+
+## Sandbox (real bash)
+
+`/bash/sandbox/` boots the same Linux guest and installs the `bash` package (1.2 MB with `jq`,
+`oniguruma` and `readline`) — a real bash 5.3, not BusyBox's `ash`: the track teaches
+`[[ ]]`, arrays and `${v//a/b}`, which `ash` rejects.
+
+- **Free run**: the editor's script goes to `bash -s`, so it behaves like a dropped snippet. A
+  runaway loop is killed after 15 s like everywhere else.
+- **Drills**: a drill is a function. `signature` is its opening line (`count_lines() {`), the tokens
+  are the body, and the page closes the brace before running it. Each example is a command line
+  calling the function, compared on **stdout** (trailing newlines stripped); an expected value
+  starting with `~` is a note, reported as `manual`.
+- **The harness is a shell script** (`runner/harness.sh`): it sources the candidate solution once,
+  then evaluates each example in a subshell. `jq` is installed in the guest so it reads the same
+  `{solution, examples}` JSON as the Python harness — one protocol, every language.
+- **~10.1 MB on first use** (the kernel and image are shared; the bash packages add ~1.2 MB), then
+  the Cache Storage entry every track uses.
+- **BusyBox applets, not GNU coreutils**: `find -printf`, `grep -P` and `xargs -d` do not exist. The
+  fiches and the drills stay inside what the guest ships.
 
 ## Deploy
 

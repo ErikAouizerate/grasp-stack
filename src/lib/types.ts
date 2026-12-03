@@ -127,15 +127,21 @@ export type Track = {
 	/** Language-neutral: a name, not prose. */
 	tagline: string;
 	/**
+	 * The highlight.js grammar the sandbox editor loads for this track (`bash`,
+	 * `python`, …). A track that has no grammar still gets a plain editor.
+	 */
+	editorLanguage: string;
+	/**
+	 * What the sandbox editor holds before the user picks a drill. It is code, so
+	 * it lives with the track, not in the page: `src/routes/` names no language.
+	 */
+	sandboxStarter: string;
+	/**
 	 * The interpreter the sandbox boots: a lazy loader plus the label the UI
 	 * shows. It sits behind `load()` so its code and its assets stay out of the
 	 * initial bundle and out of the build (see `lib/runtime/base.ts`).
 	 */
 	runtime: TrackRuntime;
-	/** highlight.js grammar of the code shown in the sandbox: a name, not prose. */
-	editorLanguage: string;
-	/** What the sandbox editor holds before the user types: code, not prose. */
-	sandboxStarter: string;
 	lang: Locale;
 	blurb: string;
 	themes: Theme[];
