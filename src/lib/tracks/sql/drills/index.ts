@@ -10,8 +10,10 @@ import { themeSlugs } from '../themes.ts';
 import * as agregats from './agregats.ts';
 import * as bases from './bases.ts';
 import * as chainesDates from './chaines-dates.ts';
+import * as fenetres from './fenetres.ts';
 import * as jointures from './jointures.ts';
 import * as modifications from './modifications.ts';
+import * as pieges from './pieges.ts';
 import * as schema from './schema.ts';
 import * as sousRequetes from './sous-requetes.ts';
 import * as tri from './tri.ts';
@@ -29,7 +31,9 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	'sous-requetes': sousRequetes,
 	modifications,
 	schema,
-	'chaines-dates': chainesDates
+	'chaines-dates': chainesDates,
+	fenetres,
+	pieges
 };
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
