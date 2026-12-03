@@ -13,11 +13,10 @@ in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javas
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
-The product argument, because it decides most copy and content choices: nobody needs to learn a
-language from scratch again, they need to get their bearings back on one they already used. Nothing
-here is a course — it puts the fundamentals, the subtleties and the traps back within reach, a few
-minutes at a time, so the knowledge stays usable. The LLM angle is a consequence, not the promise:
-whoever reviews generated code still has to know what it does.
+The product argument, because it decides most copy and content choices: the site keeps what a
+developer knows about a language active. It is not a course and never teaches from zero — read, decode,
+execute: understand the mechanics well enough to predict what the code does and to spot what is wrong
+in code you did not write. The LLM is context, not the promise; the promise is "stay a dev".
 
 ## Setup, commands, gates
 
@@ -118,8 +117,9 @@ Rules that keep the seam honest:
   prelude. Anything outside it stays token-only, and a token-only theme is **named in the track**
   (`PACKAGE_THEMES`, `runnableDrills`), never silently skipped: `numpy` and `pandas` are the current
   examples.
-- Tone: direct, dense, `tu`, no marketing, no emoji. Inline code in backticks — the `Inline`
-  component renders them.
+- Tone: direct, dense, `tu`, no marketing, no emoji. No school vocabulary either — no `réviser`,
+  `cours`, `leçon`: the product keeps knowledge active, it does not teach or revise. Inline code in
+  backticks — the `Inline` component renders them.
 - Under 640 px, tables become stacked cards: keep the column count low.
 
 ## Localisation

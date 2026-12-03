@@ -1,15 +1,13 @@
 # Grasp Stack
 
-A static, mobile-first practice ground for developers who need to **revise** what they already
-learned: themed cheatsheets, a quiz, token drills and a real interpreter in the page — one language at
-a time, in French or English.
+A static, mobile-first practice ground for developers who want to **stay sharp**: themed cheatsheets, a
+quiz, token drills and a real interpreter in the page — one language at a time, in French or English.
 
-> Revise, understand, practise.
+> Stay a dev. Stay sharp.
 
-**The premise.** Languages and tools move on, projects pile up, and some knowledge quietly slips away:
-the API you last touched two years ago, the trap you know you have already hit. This is not a course —
-it is a place to get the reflexes back, a few minutes at a time: read a cheatsheet, spot the trap,
-rebuild a snippet from its tokens, run it for real.
+**The premise.** An LLM writes more and more of the code; reading it, understanding what it does and
+spotting what is wrong is what stays yours. This is not a course — it keeps the reflexes alive: read a
+cheatsheet, decode a behaviour, rebuild a snippet from its tokens, run it for real.
 
 Stack: SvelteKit 3 + Svelte 5 runes, strict TypeScript, Vite, `@sveltejs/adapter-static`, Tailwind
 CSS v4 (utilities in markup, design tokens in `@theme`), Paraglide JS for the messages, `marked` for
