@@ -1,15 +1,15 @@
 /**
  * The drill bank: one module per theme, holding both locales, plus the helpers
- * the pages lean on. Only `title`, `prompt` and `why` are prose: `answer`,
- * `solution`, `signature`, `decoys` and `examples` are code and are written once.
+ * the pages lean on. Only `title`, `prompt`, `hints` and `why` are prose:
+ * `setup`, `signature`, `solution` and `examples` are code and are written once.
  *
  * A bash drill is a function: `signature` is its opening line (`count_lines() {`),
- * `answer` is the body, and `drillSource` closes the brace. Examples are command
- * lines calling the function; their stdout is compared to the expected text.
+ * `solution` is the body, and `drillSource` closes the brace. Examples are
+ * command lines calling the function; their stdout is compared to the expected
+ * text.
  */
 import { defaultLocale, getLocale } from '../../../i18n/index.ts';
-import type { Drill, DrillCode, DrillSeed, Locale, Rng, Token } from '../../../types.ts';
-import { shuffled } from '../../../random.ts';
+import type { Drill, DrillCode, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as bases from './bases.ts';
@@ -36,12 +36,17 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	pieges
 };
 
+/** Spaces one nesting level adds: what the editor inserts, what the body gets. */
+export const drillIndent = 4;
+
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
 const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale): Drill => ({
 	...drill,
 	title: localized(drill.title, locale),
 	prompt: localized(drill.prompt, locale),
+	hints: drill.hints.map((hint) => localized(hint, locale)),
 	why: localized(drill.why, locale),
+	setup: drill.setup ?? [],
 	theme: slug,
 	id: `${slug}-${index + 1}`
 });
@@ -62,73 +67,18 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 }
 
 /**
- * Render a token sequence as shell source.
- *
- * Shell words are separated by spaces; only a `;` hugs the word before it, and
- * only `(` hugs the word after it. Everything else — `|`, `&&`, `]]`, `do` — is
- * spaced, which is also how the reference solutions are written.
- */
-const TIGHT_BEFORE = new Set([';', ';;']);
-const TIGHT_AFTER = new Set(['(']);
-
-export function renderTokens(tokens: string[]): string {
-	let out = '';
-	tokens.forEach((token, index) => {
-		if (token === '\n') {
-			out += '\n';
-			return;
-		}
-		if (index === 0) {
-			out = token;
-			return;
-		}
-		const previous = tokens[index - 1];
-		const tight = previous === '\n' || TIGHT_BEFORE.has(token) || TIGHT_AFTER.has(previous);
-		out += (tight ? '' : ' ') + token;
-	});
-	return out;
-}
-
-/**
- * Normalise whitespace and punctuation spacing so a typed answer can differ
- * from the reference: `[ "$a" = b ]` and `["$a"=b]` are the same words.
- */
-export function normalizeCode(text: string): string {
-	return text
-		.replace(/\s+/g, ' ')
-		.replace(/\s*([;|&()])\s*/g, '$1')
-		.replace(/\s*([=<>!])\s*/g, '$1')
-		.trim();
-}
-
-export const drillSolution = (drill: DrillCode): string =>
-	drill.solution ?? renderTokens(drill.answer);
-
-/**
- * Every drill is runnable: the guest installs a real bash, so there is no
- * package-only theme to exclude here.
- */
-export const runnableDrillsFor = (lang: unknown): Drill[] => drillsFor(lang);
-
-/**
- * The whole snippet behind a drill: the body indented inside the function the
- * signature opens, the closing brace added on the last line.
+ * The whole snippet behind a drill: what the answer needs and never shows, the
+ * line that opens the function, the body indented inside it, and the closing
+ * brace.
  */
 export function drillSource(drill: DrillCode): string {
-	const solution = drillSolution(drill);
-	if (!drill.signature) return solution;
-	const body = solution
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	if (!head) return drill.solution;
+	const body = drill.solution
 		.split('\n')
-		.map((line) => (line ? `    ${line}` : line))
+		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
 		.join('\n');
-	return `${drill.signature}\n${body}\n}`;
-}
-
-/** What the sandbox puts in the editor when a drill is opened. */
-export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	if (!drill.signature) return `${localized(starterComment, lang)}\n`;
-	// `:` is the shell no-op: a syntactically valid body to replace.
-	return `${drill.signature}\n    :\n}\n`;
+	return `${head}\n${body}\n}`;
 }
 
 /**
@@ -140,8 +90,10 @@ const starterComment = {
 	en: '# Write the function body, then test.'
 };
 
-export const paletteFor = (drill: DrillCode, rng: Rng): Token[] =>
-	shuffled(
-		[...drill.answer, ...drill.decoys].map((token, index) => ({ token, key: `${index}-${token}` })),
-		rng
-	);
+/** What the sandbox puts in the editor when a drill is opened. */
+export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	if (!head) return `${localized(starterComment, lang)}\n`;
+	// `:` is the shell no-op: a syntactically valid body to replace.
+	return `${head}\n${' '.repeat(drillIndent)}:\n}\n`;
+}

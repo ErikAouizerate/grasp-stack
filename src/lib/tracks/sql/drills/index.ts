@@ -1,12 +1,19 @@
 /**
  * The drill bank: one module per theme, holding both locales, plus the helpers
- * the pages lean on. Only `title`, `prompt` and `why` are prose: `answer`,
- * `solution`, `signature`, `decoys` and `examples` are code and are written once.
+ * the pages lean on. Only `title`, `prompt`, `hints` and `why` are prose:
+ * `setup`, `signature`, `solution` and `examples` are code and are written once.
+ *
+ * A SQL drill is a script: `signature` declares the tables and their rows,
+ * `solution` is the query, and `examples` are `[setup, expected]` pairs — the
+ * SQL appended after the declaration for that case, and the rows the query
+ * must return (`|`-separated, as `sqlite3` prints them), or `error: …` when the
+ * query must fail, or `-- <note>` when the expected result is a remark.
  */
-import { getLocale } from '../../../i18n/index.ts';
-import type { Drill, DrillSeed, Locale } from '../../../types.ts';
+import { defaultLocale, getLocale } from '../../../i18n/index.ts';
+import type { Drill, DrillCode, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
+import { DATA_MARKER } from '../runner/marker.ts';
 import * as agregats from './agregats.ts';
 import * as bases from './bases.ts';
 import * as chainesDates from './chaines-dates.ts';
@@ -36,12 +43,17 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	pieges
 };
 
+/** A query is one statement: nesting never adds indentation to it. */
+export const drillIndent = 0;
+
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
 const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale): Drill => ({
 	...drill,
 	title: localized(drill.title, locale),
 	prompt: localized(drill.prompt, locale),
+	hints: drill.hints.map((hint) => localized(hint, locale)),
 	why: localized(drill.why, locale),
+	setup: drill.setup ?? [],
 	theme: slug,
 	id: `${slug}-${index + 1}`
 });
@@ -62,17 +74,28 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 }
 
 /**
- * Every drill is runnable in this track: the sandbox runs the engine itself,
- * and a drill needs nothing but the tables its signature declares.
+ * The whole script behind a drill: the declared tables, the marker that says
+ * where the data ends, then the query. It is what the sandbox runs, what
+ * "show the solution" puts in the editor, and where an example's `setup` is
+ * injected (see `runner/marker.ts`).
  */
-export const runnableDrillsFor = (lang: unknown): Drill[] => drillsFor(lang);
+export function drillSource(drill: DrillCode): string {
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	return head ? `${head}\n${DATA_MARKER}\n${drill.solution}` : drill.solution;
+}
 
-/** The token and source helpers, re-exported so the track has one seam. */
-export {
-	drillSolution,
-	drillSource,
-	drillStarter,
-	normalizeCode,
-	paletteFor,
-	renderTokens
-} from './helpers.ts';
+/**
+ * What an empty starter says: the comment marker and its wording belong to the
+ * language, so they live here rather than in `messages/`, which is language-blind.
+ */
+const starterComment = {
+	fr: '-- Écris la requête, puis teste.',
+	en: '-- Write the query, then test.'
+};
+
+/** What the sandbox puts in the editor when a drill is opened. */
+export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
+	const comment = localized(starterComment, lang);
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	return head ? `${head}\n${DATA_MARKER}\n${comment}\n` : `${comment}\n`;
+}

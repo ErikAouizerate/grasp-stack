@@ -9,7 +9,7 @@
  * `sqlite3`; run it after touching a drill, or when the engine moves.
  *
  * For every drill of `<repo-root>/src/lib/tracks/sql/drills/<theme>.ts`:
- * - renders the token answer and compares it with `solution` (when present);
+ * - checks the two hints and the reference solution are there;
  * - runs every example (`[setup, expected]`) through the real `sqlite3` on this
  *   machine, exactly like the kernel does in the guest (`.nullvalue NULL`,
  *   `-batch :memory:`), and compares the printed rows with the expected ones.
@@ -75,17 +75,8 @@ const fail = (drill, message) => {
 for (const theme of themes) {
 	const module = await import(`${base}${theme}.ts`);
 	for (const drill of module.drills) {
-		const rendered = helpers.renderTokens(drill.answer);
-		const solution = helpers.drillSolution(drill);
-		if (!drill.solution) fail(drill, 'no `solution`: the tokens are the reference');
-		if (normalize(rendered) !== normalize(solution)) {
-			fail(drill, `tokens render "${rendered}" but the solution is "${solution}"`);
-		}
-		if (
-			drill.decoys.some((decoy) => helpers.normalizeCode(decoy) === helpers.normalizeCode(solution))
-		) {
-			fail(drill, 'a decoy normalises to the solution');
-		}
+		if (!drill.solution) fail(drill, 'no `solution`: the reference is empty');
+		if (drill.hints.length !== 2) fail(drill, `${drill.hints.length} hints, expected 2`);
 		if (!drill.examples.length) fail(drill, 'no example');
 
 		for (const [setup, expected] of drill.examples) {

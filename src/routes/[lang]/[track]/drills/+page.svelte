@@ -5,7 +5,7 @@
 	import { makeRng, pick } from '#lib/random.ts';
 	import { runtimeModule, runtimeStore } from '#lib/runtime/state.svelte.ts';
 	import { asFailure, type DrillReport as DrillRun } from '#lib/runtime/types.ts';
-	import type { Drill, Token } from '#lib/types.ts';
+	import type { Drill } from '#lib/types.ts';
 	import Badge from '#lib/components/Badge.svelte';
 	import DrillReport from '#lib/components/DrillReport.svelte';
 	import Inline from '#lib/components/Inline.svelte';
@@ -14,38 +14,20 @@
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const {
-		themes,
-		drills,
-		drillsByTheme,
-		themeLabel,
-		normalizeCode,
-		drillSolution,
-		drillSource,
-		renderTokens,
-		paletteFor,
-		runnableDrills
-	} = track;
-
-	/**
-	 * The drills the interpreter can run. A drill whose theme needs a package the
-	 * sandbox does not install (`numpy`, `pandas`) keeps its token sequence as the
-	 * reference: it is never a reason to fake a run.
-	 */
-	const engineIds = new Set(runnableDrills.map((item) => item.id));
+	const { themes, drills, drillsByTheme, themeLabel, drillIndent, drillSource } = track;
 
 	const ALL = 'tous';
 
 	let filter = $state<string>(ALL);
 	let openId = $state<string | null>(null);
-	let mode = $state<'jetons' | 'clavier'>('jetons');
-	let selected = $state<Token[]>([]);
-	let palette = $state<Token[]>([]);
-	let result = $state<'correct' | 'wrong' | 'revealed' | null>(null);
 	let typed = $state('');
+	/** How many hints have been asked for: 0 to `drill.hints.length`. */
+	let revealed = $state(0);
+	let result = $state<'correct' | 'wrong' | 'revealed' | null>(null);
 	let busy = $state(false);
 	let report = $state<DrillRun | null>(null);
 	let error = $state<string | null>(null);
+	let area = $state<HTMLTextAreaElement | null>(null);
 
 	const visible = $derived(filter === ALL ? drills : (drillsByTheme[filter] ?? []));
 	/**
@@ -60,101 +42,68 @@
 			: [{ title: null, items: visible }]
 	);
 	const drill = $derived(drills.find((item) => item.id === openId) ?? null);
-	const solution = $derived(drill ? drillSolution(drill) : '');
-	const usedKeys = $derived(new Set(selected.map((item) => item.key)));
+	/** The code the answer runs against: the imports and values, then the signature. */
+	const head = $derived(drill ? [...drill.setup, drill.signature].filter(Boolean).join('\n') : '');
 	const ready = $derived(runtimeStore.status === 'ready');
-	/** Only a drill that runs needs the engine: the token-only ones never wait. */
-	const needsEngine = $derived(drill ? engineIds.has(drill.id) : false);
+	const shown = $derived(drill ? drill.hints.slice(0, revealed) : []);
 
 	const listItem =
 		'flex w-full cursor-pointer items-center gap-[0.7rem] rounded-[10px] border border-line bg-bg-soft px-3.5 py-2.5 text-left text-fg hover:border-accent';
-	/** `whitespace-pre`: a token may carry the indentation of its line. */
-	const token =
-		'max-w-full cursor-pointer rounded-[7px] border border-line bg-bg-soft px-2 py-1 font-mono text-[0.82rem] text-fg whitespace-pre break-words';
-	const answerZone = $derived(
-		[
-			'flex min-h-[4.2rem] flex-wrap content-start items-start gap-1.5 rounded-[10px] border-[1.5px] border-dashed px-2.5 py-2',
-			result === 'correct'
-				? 'border-ok bg-ok-soft'
-				: result === 'wrong'
-					? 'border-danger bg-danger-soft'
-					: 'border-line bg-bg-sunk'
-		].join(' ')
-	);
-
-	function seed(text: string): number {
-		let hash = 2166136261;
-		for (const char of text) {
-			hash ^= char.charCodeAt(0);
-			hash = Math.imul(hash, 16777619);
-		}
-		return hash >>> 0;
-	}
+	const editor =
+		'w-full resize-y rounded-[10px] border border-line bg-bg-sunk p-2.5 font-mono text-[0.9rem] leading-relaxed text-fg tab-4 focus:outline-2 focus:-outline-offset-1 focus:outline-accent';
 
 	function open(item: Drill) {
 		openId = item.id;
-		mode = 'jetons';
-		selected = [];
-		typed = '';
 		reset();
-		palette = paletteFor(item, makeRng(seed(item.id)));
 	}
 
 	function close() {
 		openId = null;
 	}
 
-	function tap(entry: Token) {
-		if (result === 'correct') return;
-		result = null;
-		report = null;
-		error = null;
-		selected = [...selected, entry];
-	}
-
-	function remove(index: number) {
-		if (result === 'correct') return;
-		selected = selected.filter((_, position) => position !== index);
-		result = null;
-		report = null;
-		error = null;
-	}
-
 	function reset() {
-		selected = [];
 		typed = '';
+		revealed = 0;
 		result = null;
 		report = null;
 		error = null;
 	}
 
 	/**
+	 * Indentation is the one thing a phone cannot type comfortably, and the
+	 * answer is executed, so a body typed flat is a syntax error: Enter carries
+	 * the current level over and opens a new one after `:` or `{`.
+	 */
+	function indent(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || !area || drillIndent === 0) return;
+		const caret = area.selectionStart;
+		const text = area.value;
+		if (caret !== area.selectionEnd) return;
+		const start = text.lastIndexOf('\n', caret - 1) + 1;
+		const line = text.slice(start, caret);
+		const level = line.match(/^[ ]*/)?.[0] ?? '';
+		const opens = /[:{]$/.test(line.trimEnd());
+		const insert = `\n${level}${opens ? ' '.repeat(drillIndent) : ''}`;
+		event.preventDefault();
+		typed = `${text.slice(0, caret)}${insert}${text.slice(caret)}`;
+		area.value = typed;
+		area.selectionStart = area.selectionEnd = caret + insert.length;
+	}
+
+	/**
 	 * Grade an answer by running it, not by comparing it with the reference.
 	 *
-	 * The assembled tokens (or the typed answer) become a script: the drill's
-	 * `signature` declares the tables and the function, `drillSource` wraps the
-	 * answer in it, and the interpreter decides. A second spelling of the same
-	 * query passes because it returns the same rows, and a wrong one fails with the
-	 * rows it actually printed.
+	 * The typed body becomes a script: the drill's `setup` and `signature` declare
+	 * the imports and the function, `drillSource` wraps the answer in them, and the
+	 * interpreter decides. A second spelling of the same answer passes because it
+	 * returns the same values, and a wrong one fails with what it actually
+	 * returned.
 	 */
 	async function check() {
 		if (!drill || busy) return;
 		result = null;
 		report = null;
 		error = null;
-
-		if (!engineIds.has(drill.id)) {
-			// Token-only drill: no interpreter can run it, so its token sequence is the
-			// only reference there is.
-			const ok =
-				mode === 'jetons'
-					? selected.length === drill.answer.length &&
-						selected.every((entry, index) => entry.token === drill.answer[index])
-					: normalizeCode(typed) === normalizeCode(solution);
-			result = ok ? 'correct' : 'wrong';
-			return;
-		}
-
 		busy = true;
 		try {
 			const module = runtimeModule();
@@ -165,11 +114,12 @@
 					: m['drills.notReady']({}, { locale: lang });
 				return;
 			}
-			const code = mode === 'jetons' ? renderTokens(selected.map((entry) => entry.token)) : typed;
-			const run = await module.runDrill(drillSource({ ...drill, solution: code }), drill.examples);
+			const run = await module.runDrill(
+				drillSource({ ...drill, solution: typed }),
+				drill.examples
+			);
 			report = run;
-			const failed =
-				run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
+			const failed = run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
 			result = failed ? 'wrong' : 'correct';
 		} catch (problem) {
 			const failure = asFailure(problem);
@@ -256,11 +206,12 @@
 			<p class="m-0"><Inline text={drill.prompt} /></p>
 
 			<!--
-				The context comes first: on a drill whose `signature` declares the tables
-				and their rows, the expected output is unreadable without it.
+				The context comes first: the imports the answer reads, then the line that
+				opens the declaration. The expected values are unreadable without it, and
+				the editor below only asks for the body.
 			-->
-			{#if drill.signature}
-				<pre><code>{drill.signature}</code></pre>
+			{#if head}
+				<pre><code>{head}</code></pre>
 			{/if}
 
 			<div class="grid gap-1.5 font-mono text-[0.83rem]">
@@ -286,63 +237,34 @@
 				</div>
 			{/if}
 
-			<div class="flex flex-wrap items-center gap-2.5 text-[0.85rem]">
-				<Chip pressed={mode === 'jetons'} onclick={() => ((mode = 'jetons'), reset())}>
-					{m['drills.tokens']({}, { locale: lang })}
-				</Chip>
-				<Chip pressed={mode === 'clavier'} onclick={() => ((mode = 'clavier'), reset())}>
-					{m['drills.keyboard']({}, { locale: lang })}
-				</Chip>
-			</div>
-
-			{#if mode === 'jetons'}
-				<div class={answerZone}>
-					{#each selected as entry, index (index)}
-						<button
-							type="button"
-							class="{token} border-accent bg-accent-soft"
-							onclick={() => remove(index)}
-							aria-label={m['drills.remove']({}, { locale: lang })}
-						>
-							{entry.token === '\n' ? '⏎' : entry.token}
-						</button>
-					{:else}
-						<span class="text-[0.85rem] text-fg-muted italic">
-							{m['drills.placeholder']({}, { locale: lang })}
-						</span>
+			<!--
+				The hints come before the editor: reading them is the point, and hiding
+				them behind the fold would push the thing they guide out of view.
+			-->
+			{#if shown.length}
+				<ol class="m-0 list-decimal space-y-1 pl-5 text-[0.9rem] text-fg-muted">
+					{#each shown as hint, index (index)}
+						<li><Inline text={hint} /></li>
 					{/each}
-				</div>
-
-				<div class="flex flex-wrap gap-[0.4rem]">
-					{#each palette as entry (entry.key)}
-						{@const used = usedKeys.has(entry.key)}
-						<button
-							type="button"
-							class="{token} {used ? 'opacity-30' : 'hover:border-accent'}"
-							disabled={used}
-							onclick={() => tap(entry)}
-						>
-							{entry.token === '\n' ? '⏎' : entry.token}
-						</button>
-					{/each}
-				</div>
-			{:else}
-				<textarea
-					class="w-full resize-y rounded-[10px] border border-line bg-bg-sunk p-2.5 font-mono text-[0.9rem] leading-relaxed text-fg focus:outline-2 focus:-outline-offset-1 focus:outline-accent"
-					rows="4"
-					bind:value={typed}
-					spellcheck="false"
-					autocapitalize="off"
-					autocorrect="off"
-					placeholder={m['drills.typedPlaceholder']({}, { locale: lang })}></textarea>
+				</ol>
 			{/if}
+
+			<textarea
+				class={editor}
+				rows="4"
+				bind:this={area}
+				bind:value={typed}
+				onkeydown={indent}
+				spellcheck="false"
+				autocapitalize="off"
+				autocorrect="off"
+				aria-label={m['drills.typedPlaceholder']({}, { locale: lang })}
+				placeholder={m['drills.typedPlaceholder']({}, { locale: lang })}></textarea>
 
 			<div class="flex flex-wrap items-center gap-2.5">
 				<Button
 					variant="primary"
-					disabled={busy ||
-						(needsEngine && !ready) ||
-						(mode === 'jetons' ? selected.length === 0 : typed.trim() === '')}
+					disabled={busy || !ready || typed.trim() === ''}
 					onclick={check}
 				>
 					{busy
@@ -350,6 +272,14 @@
 						: m['drills.validate']({}, { locale: lang })}
 				</Button>
 				<Button onclick={reset}>{m['drills.clear']({}, { locale: lang })}</Button>
+				{#if revealed < drill.hints.length}
+					<Button variant="ghost" onclick={() => (revealed += 1)}>
+						{m['drills.hint'](
+							{ n: revealed + 1, total: drill.hints.length },
+							{ locale: lang }
+						)}
+					</Button>
+				{/if}
 				<Button variant="ghost" onclick={() => (result = 'revealed')}>
 					{m['drills.solution']({}, { locale: lang })}
 				</Button>
@@ -360,7 +290,7 @@
 				{/if}
 			</div>
 
-			{#if needsEngine && !ready}
+			{#if !ready}
 				<p class="m-0 text-[0.8rem] text-fg-muted">
 					{runtimeStore.status === 'failed'
 						? m['drills.notReadyFailed']({}, { locale: lang })
@@ -403,7 +333,7 @@
 					<p class="mb-1.5 text-[0.85rem] text-fg-muted">
 						{m['drills.solution']({}, { locale: lang })}
 					</p>
-					<pre class="m-0"><code>{solution}</code></pre>
+					<pre class="m-0"><code>{drill.solution}</code></pre>
 				</div>
 			{/if}
 		</div>

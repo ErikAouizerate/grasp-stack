@@ -9,8 +9,7 @@
  * `bash` and `jq`; run it after touching a drill, or when the toolchain moves.
  *
  * For every drill of `<repo-root>/src/lib/tracks/bash/drills/<theme>.ts`:
- * - renders the token answer and compares it with `solution` exactly, because
- *   the drills page executes what the tokens rebuild;
+ * - checks the two hints and the reference solution are there;
  * - runs every example through the track's own `harness.sh`, in a temporary
  *   directory, exactly like the kernel (`bash harness.sh`, payload on stdin).
  *
@@ -65,19 +64,8 @@ try {
 	for (const theme of themes) {
 		const module = await import(`${base}${theme}.ts`);
 		for (const drill of module.drills) {
-			const rendered = helpers.renderTokens(drill.answer);
-			const solution = helpers.drillSolution(drill);
-			if (!drill.solution) fail(drill, 'no `solution`: the tokens are the reference');
-			if (rendered !== solution) {
-				fail(drill, `tokens render "${rendered}" but the solution is "${solution}"`);
-			}
-			if (
-				drill.decoys.some(
-					(decoy) => helpers.normalizeCode(decoy) === helpers.normalizeCode(solution)
-				)
-			) {
-				fail(drill, 'a decoy normalises to the solution');
-			}
+			if (!drill.solution) fail(drill, 'no `solution`: the reference is empty');
+			if (drill.hints.length !== 2) fail(drill, `${drill.hints.length} hints, expected 2`);
 			if (!drill.examples.length) fail(drill, 'no example');
 
 			// The drills page wraps the assembled body in the function the signature

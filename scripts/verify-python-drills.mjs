@@ -9,10 +9,11 @@
  * `python3`; run it after touching a drill, or when the interpreter moves.
  *
  * For every drill of `<repo-root>/src/lib/tracks/python/drills/<theme>.ts`:
- * - renders the token answer and compares it with `solution` exactly, because
- *   the drills page executes what the tokens rebuild;
+ * - checks the two hints and the reference solution are there;
  * - runs every example through `python3` and the track's own `harness.py`, in a
  *   temporary directory holding the guest's fixtures, exactly like the kernel.
+ *   The `numpy` and `pandas` themes need those packages on this machine; without
+ *   them the script says so and runs the other themes.
  *
  * `-- <note>` means "no verdict", a `NameError`-style value means the example
  * must raise that exception (`error: …` is not used here: the harness compares
@@ -36,13 +37,22 @@ const all = readdirSync(`${track}/drills`)
 	.filter((name) => name.endsWith('.ts') && name !== 'helpers.ts' && name !== 'index.ts')
 	.map((name) => name.slice(0, -3));
 /**
- * A theme whose drills need a package the sandbox does not install is not
- * runnable there either: `numpy` and `pandas` stay token-only, and this script
- * cannot verify what no interpreter will run. `pnpm run check` still holds them
- * to the token rules.
+ * The `numpy` and `pandas` themes run in the sandbox (the guest installs both),
+ * so they are verified here too — when this machine has the package. Without it
+ * the theme is named and skipped rather than silently left unchecked.
  */
-const skipped = all.filter((theme) => helpers.PACKAGE_THEMES.has(theme));
-const themes = asked ? [asked] : all.filter((theme) => !helpers.PACKAGE_THEMES.has(theme));
+const missing = ['numpy', 'pandas'].filter((name) => {
+	try {
+		execFileSync('python3', ['-c', `import ${name}`], { stdio: 'ignore' });
+		return false;
+	} catch {
+		return true;
+	}
+});
+for (const theme of missing) console.warn(`- ${theme} : paquet absent ici, thème ignoré`);
+const themes = asked
+	? [asked]
+	: all.filter((theme) => !missing.includes(theme));
 
 /**
  * The guest writes the fixtures to its working directory and the drills read
@@ -86,19 +96,8 @@ try {
 		const before = failures;
 		const module = await import(`${base}${theme}.ts`);
 		for (const drill of module.drills) {
-			const rendered = helpers.renderTokens(drill.answer);
-			const solution = helpers.drillSolution(drill);
-			if (!drill.solution) fail(drill, 'no `solution`: the tokens are the reference');
-			if (rendered !== solution) {
-				fail(drill, `tokens render "${rendered}" but the solution is "${solution}"`);
-			}
-			if (
-				drill.decoys.some(
-					(decoy) => helpers.normalizeCode(decoy) === helpers.normalizeCode(solution)
-				)
-			) {
-				fail(drill, 'a decoy normalises to the solution');
-			}
+			if (!drill.solution) fail(drill, 'no `solution`: the reference is empty');
+			if (drill.hints.length !== 2) fail(drill, `${drill.hints.length} hints, expected 2`);
 			if (!drill.examples.length) fail(drill, 'no example');
 
 			// The drills page wraps the assembled answer in the drill's signature

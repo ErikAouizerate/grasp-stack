@@ -80,12 +80,17 @@ export type DrillSeed = {
 	signature: string;
 	prompt: Localized;
 	examples: Example[];
-	/** Canonical token sequence; `'\n'` is a line break. */
-	answer: string[];
-	decoys: string[];
+	/**
+	 * Code the answer needs and never shows: the imports and the values it reads
+	 * (`import numpy as np`, a `df` built for the drill). Written once, prepended
+	 * to the reference source and shown above the answer.
+	 */
+	setup?: string[];
+	/** The reference answer: the body when a signature is given. */
+	solution: string;
+	/** Progressive nudges, in order: the strategy, then the tool. */
+	hints: Localized[];
 	why: Localized;
-	/** Pretty-printed reference; defaults to the rendered tokens. */
-	solution?: string;
 };
 
 export type Drill = {
@@ -94,10 +99,10 @@ export type Drill = {
 	signature: string;
 	prompt: string;
 	examples: Example[];
-	answer: string[];
-	decoys: string[];
+	setup: string[];
+	solution: string;
+	hints: string[];
 	why: string;
-	solution?: string;
 	id: string;
 	theme: string;
 };
@@ -106,10 +111,7 @@ export type Drill = {
  * What the drill helpers need: the code side of a drill, never the prose. Both
  * a `DrillSeed` and a resolved `Drill` satisfy it.
  */
-export type DrillCode = Pick<DrillSeed, 'signature' | 'answer' | 'decoys' | 'solution'>;
-
-/** A tap-to-build token: `key` is unique even when the token repeats. */
-export type Token = { token: string; key: string };
+export type DrillCode = Pick<DrillSeed, 'signature' | 'solution' | 'setup'>;
 
 /** Seeded random source, as returned by `makeRng`. */
 export type Rng = () => number;
@@ -154,11 +156,12 @@ export type Track = {
 	shuffleOptions: <Q extends GeneratedQuestion>(question: Q, rng: Rng) => Q;
 	drills: Drill[];
 	drillsByTheme: Record<string, Drill[]>;
-	runnableDrills: Drill[];
-	drillSolution: (drill: DrillCode) => string;
+	/**
+	 * Spaces one nesting level adds in the track's answers: what the drill editor
+	 * inserts after a line that opens a block, and what `drillSource` adds around
+	 * the body. `0` for a track whose answers are one statement (SQL).
+	 */
+	drillIndent: number;
 	drillSource: (drill: DrillCode) => string;
 	drillStarter: (drill: DrillCode) => string;
-	normalizeCode: (text: string) => string;
-	renderTokens: (tokens: string[]) => string;
-	paletteFor: (drill: DrillCode, rng: Rng) => Token[];
 };
