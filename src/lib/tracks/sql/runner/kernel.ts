@@ -18,6 +18,7 @@
 import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
+	apkRepositoryUrls,
 	getManifest,
 	totalBytes,
 	versionedUrl,
@@ -176,10 +177,11 @@ async function servePackages(manifest: RuntimeManifest, request: Request): Promi
  * engine, then report its version.
  */
 function installScript(): string {
+	// The repositories the site serves: plain HTTP, no proxy, no network.
+	const repositories = apkRepositoryUrls(packages);
 	return [
 		'set -e',
-		// apk uses https; the route can only answer plain HTTP.
-		"sed -i 's#https://#http://#' /etc/apk/repositories",
+		`printf '%s\\n' ${repositories.join(' ')} > /etc/apk/repositories`,
 		'apk add -q --no-progress sqlite',
 		'sqlite3 --version'
 	].join('\n');

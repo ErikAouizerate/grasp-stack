@@ -67,17 +67,13 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		questions: questionBank.questionsFor(locale),
 		byTheme: questionBank.byThemeFor(locale),
 		levelRank: questionBank.levelRank,
-		// drills, drillsByTheme, runnableDrills
+		// drills, drillsByTheme, drillIndent
 		drills: drillBank.drillsFor(locale),
 		drillsByTheme: drillBank.drillsByThemeFor(locale),
-		runnableDrills: drillBank.runnableDrillsFor(locale),
+		drillIndent: drillBank.drillIndent,
 		// Pure helpers, plus `drillStarter` bound to the locale it was built for.
-		normalizeCode: drillBank.normalizeCode,
-		renderTokens: drillBank.renderTokens,
-		drillSolution: drillBank.drillSolution,
 		drillSource: drillBank.drillSource,
 		drillStarter: (drill) => drillBank.drillStarter(drill, locale),
-		paletteFor: drillBank.paletteFor,
 		// generateQuestions, shuffleOptions
 		generateQuestions: (theme: string, count: number, rng: Rng) =>
 			generators.generateQuestions(theme, count, rng, locale),

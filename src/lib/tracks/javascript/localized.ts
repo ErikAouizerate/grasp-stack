@@ -1,8 +1,8 @@
 /**
  * One bilingual value, resolved for a locale.
  *
- * The content of a track is written once: the code (tokens, options that are
- * code, solutions) is a plain value, and the prose is a `{ fr, en }` object. A
+ * The content of a track is written once: the code (options that are code,
+ * solutions) is a plain value, and the prose is a `{ fr, en }` object. A
  * string passes through, so an option shared by both locales — `'True'`, `'42'`
  * — stays written once.
  *
@@ -33,4 +33,17 @@ export function assertLocalized(value: Localized | undefined, where: string): vo
 			throw new Error(`${where}: missing "${locale}" translation`);
 		}
 	}
+}
+
+/**
+ * Prose that is always translated: `prompt` and `why` are sentences, so a plain
+ * string would be served verbatim to the other locale. `localized()` passes a
+ * string through by design (an option that is code has no translation to carry),
+ * which is why the factories ask for the stronger shape here.
+ */
+export function assertBilingual(value: Localized | undefined, where: string): void {
+	if (typeof value === 'string') {
+		throw new Error(`${where}: prose must be a { fr, en } pair, not a plain string`);
+	}
+	assertLocalized(value, where);
 }

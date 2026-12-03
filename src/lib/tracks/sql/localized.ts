@@ -1,8 +1,8 @@
 /**
  * One bilingual value, resolved for a locale.
  *
- * The content of a track is written once: the code (tokens, options that are
- * code, solutions, examples) is a plain value, and the prose is a `{ fr, en }`
+ * The content of a track is written once: the code (options that are code,
+ * solutions, examples) is a plain value, and the prose is a `{ fr, en }`
  * object. A string passes through, so an option shared by both locales stays
  * written once.
  *

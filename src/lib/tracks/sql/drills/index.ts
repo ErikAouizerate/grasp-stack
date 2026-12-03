@@ -1,7 +1,13 @@
 /**
  * The drill bank: one module per theme, holding both locales, plus the helpers
- * the pages lean on. Only `title`, `prompt` and `why` are prose: `answer`,
- * `solution`, `signature`, `decoys` and `examples` are code and are written once.
+ * the pages lean on. Only `title`, `prompt`, `hints` and `why` are prose:
+ * `setup`, `signature`, `solution` and `examples` are code and are written once.
+ *
+ * A SQL drill is a script: `signature` declares the tables and their rows,
+ * `solution` is the query, and `examples` are `[setup, expected]` pairs — the
+ * SQL appended after the declaration for that case, and the rows the query
+ * must return (`|`-separated, as `sqlite3` prints them), or `error: …` when the
+ * query must fail, or `-- <note>` when the expected result is a remark.
  */
 import { getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillSeed, Locale } from '../../../types.ts';
@@ -41,7 +47,9 @@ const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale):
 	...drill,
 	title: localized(drill.title, locale),
 	prompt: localized(drill.prompt, locale),
+	hints: drill.hints.map((hint) => localized(hint, locale)),
 	why: localized(drill.why, locale),
+	setup: drill.setup ?? [],
 	theme: slug,
 	id: `${slug}-${index + 1}`
 });
@@ -61,18 +69,5 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 	);
 }
 
-/**
- * Every drill is runnable in this track: the sandbox runs the engine itself,
- * and a drill needs nothing but the tables its signature declares.
- */
-export const runnableDrillsFor = (lang: unknown): Drill[] => drillsFor(lang);
-
-/** The token and source helpers, re-exported so the track has one seam. */
-export {
-	drillSolution,
-	drillSource,
-	drillStarter,
-	normalizeCode,
-	paletteFor,
-	renderTokens
-} from './helpers.ts';
+/** What wraps an answer into a runnable script, re-exported by name for the track. */
+export { drillIndent, drillSource, drillStarter } from './helpers.ts';

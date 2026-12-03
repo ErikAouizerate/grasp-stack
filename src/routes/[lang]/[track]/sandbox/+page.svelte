@@ -18,15 +18,8 @@
 
 	const lang = getLocale(page.params.lang);
 	const track = requireTrack(page.params.track ?? '', lang);
-	const {
-		themes,
-		runnableDrills,
-		drillSource,
-		drillStarter,
-		runtime,
-		editorLanguage,
-		sandboxStarter
-	} = track;
+	const { themes, drills, drillSource, drillStarter, runtime, editorLanguage, sandboxStarter } =
+		track;
 
 	let drillId = $state('');
 	let code = $state(sandboxStarter);
@@ -38,10 +31,10 @@
 	const groups = themes
 		.map((theme) => ({
 			title: theme.title,
-			drills: runnableDrills.filter((item) => item.theme === theme.slug)
+			drills: drills.filter((item) => item.theme === theme.slug)
 		}))
 		.filter((group) => group.drills.length);
-	const drill = $derived(runnableDrills.find((item) => item.id === drillId) ?? null);
+	const drill = $derived(drills.find((item) => item.id === drillId) ?? null);
 	const ready = $derived(runtimeStore.status === 'ready');
 
 	const card =
@@ -51,7 +44,7 @@
 
 	function pick(event: Event & { currentTarget: HTMLSelectElement }) {
 		drillId = event.currentTarget.value;
-		const chosen = runnableDrills.find((item) => item.id === drillId);
+		const chosen = drills.find((item) => item.id === drillId);
 		if (chosen) code = drillStarter(chosen);
 		reset();
 	}
