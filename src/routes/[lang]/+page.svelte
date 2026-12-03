@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import Button from '#lib/components/Button.svelte';
 	import Inline from '#lib/components/Inline.svelte';
-	import { getLocale, locales, m } from '#lib/i18n/index.ts';
+	import { getLocale, m } from '#lib/i18n/index.ts';
 	import { tracksFor } from '#lib/tracks/index.ts';
 
 	const lang = $derived(getLocale(page.params.lang));
@@ -25,7 +25,7 @@
 		{ value: totals.questions, label: m['stat.questions']({}, { locale: lang }) },
 		{ value: totals.drills, label: m['stat.drills']({}, { locale: lang }) },
 		{ value: totals.themes, label: m['stat.themes']({}, { locale: lang }) },
-		{ value: locales.length, label: m['stat.locales']({}, { locale: lang }) }
+		{ value: tracks.length, label: m['stat.tracks']({}, { locale: lang }) }
 	]);
 
 	const steps = $derived([
@@ -98,11 +98,11 @@
 
 			<!--
 				Two lines, never three: the size is capped so the longest line
-				("et comprends-le !") still fits the column, on a 320 px phone as
-				well as in the desktop grid's left column.
+				("Retrouve tes réflexes") still fits the column, on a 320 px phone
+				as well as in the desktop grid's left column.
 			-->
 			<h1
-				class="mt-4 text-[clamp(1.9rem,7.4vw,3.6rem)] leading-[0.98] font-extrabold tracking-[-0.045em]"
+				class="mt-4 text-[clamp(1.6rem,6.4vw,3.4rem)] leading-[1.02] font-extrabold tracking-[-0.045em]"
 			>
 				<span class="block text-fg">{m['home.hero.1']({}, { locale: lang })}</span>
 				<span
@@ -116,13 +116,17 @@
 				<Inline text={m['home.lede']({}, { locale: lang })} />
 			</p>
 
+			<p class="mt-3 max-w-136 text-[0.92rem] leading-relaxed text-fg-muted">
+				{m['home.ledeShort']({}, { locale: lang })}
+			</p>
+
 			{#if first}
 				<div class="mt-7 flex flex-wrap items-center gap-2.5">
 					<Button variant="primary" href={resolve('/[lang]/[track]', { lang, track: first.slug })}>
-						{m['home.cta.start']({ track: first.label }, { locale: lang })}
+						{m['home.cta.start']({}, { locale: lang })}
 					</Button>
-					<Button href={resolve('/[lang]/[track]/cheatsheet', { lang, track: first.slug })}>
-						{m['home.cta.sheet']({}, { locale: lang })}
+					<Button href="#tracks">
+						{m['home.cta.tracks']({}, { locale: lang })}
 					</Button>
 				</div>
 			{/if}
@@ -175,8 +179,8 @@
 	</div>
 </section>
 
-<!-- Tracks -->
-<section class="mb-14">
+<!-- Tracks. `id` is the target of the secondary CTA in the hero. -->
+<section id="tracks" class="mb-14 scroll-mt-24">
 	<div class="mb-4 flex flex-wrap items-end justify-between gap-2">
 		<h2 class="m-0 text-[1.4rem] font-bold tracking-tight">
 			{m['home.tracks.title']({}, { locale: lang })}

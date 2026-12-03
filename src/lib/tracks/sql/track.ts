@@ -39,8 +39,8 @@ export const runtime: TrackRuntime = {
 };
 
 export const blurb: Record<Locale, string> = {
-	fr: "SELECT, jointures, agrégats, fenêtres : lire une requête à voix haute avant qu'elle ne coûte une nuit de production.",
-	en: 'SELECT, joins, aggregates, windows: read a query out loud before it costs a night of production.'
+	fr: 'Requêtes, jointures, agrégations, sous-requêtes et fonctions de fenêtre : lire et écrire des requêtes justes.',
+	en: 'Queries, joins, aggregations, subqueries and window functions: reading and writing queries that hold.'
 };
 
 const cache = new Map<Locale, Track>();

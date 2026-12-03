@@ -13,9 +13,11 @@ in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javas
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
-The product argument, because it decides most copy and content choices: an LLM writes the syntax,
-the developer keeps the semantics. Nothing here trains someone to write code faster — it trains the
-reading reflexes that let them review, debug and be trusted with code they did not write.
+The product argument, because it decides most copy and content choices: nobody needs to learn a
+language from scratch again, they need to get their bearings back on one they already used. Nothing
+here is a course — it puts the fundamentals, the subtleties and the traps back within reach, a few
+minutes at a time, so the knowledge stays usable. The LLM angle is a consequence, not the promise:
+whoever reviews generated code still has to know what it does.
 
 ## Setup, commands, gates
 
