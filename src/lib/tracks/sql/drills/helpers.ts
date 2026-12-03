@@ -8,8 +8,10 @@
  * The factory rejects a half-translated entry at import time, so a missing
  * translation fails the build instead of rendering `undefined`.
  */
-import type { DrillSeed, Localized } from '../../../types.ts';
-import { assertBilingual, assertLocalized } from '../localized.ts';
+import { defaultLocale } from '../../../i18n/index.ts';
+import type { DrillCode, DrillSeed, Localized } from '../../../types.ts';
+import { assertBilingual, assertLocalized, localized } from '../localized.ts';
+import { DATA_MARKER } from '../runner/marker.ts';
 
 /** Hints per drill: one orientation, then the tool. Revealed one at a time. */
 export const HINTS = 2;
@@ -37,4 +39,34 @@ export function d(seed: DrillSeed): DrillSeed {
 	}
 	seed.hints.forEach((hint, index) => assertBilingual(hint, `${where} (hint ${index + 1})`));
 	return seed;
+}
+
+/** A query is one statement: nesting never adds indentation to it. */
+export const drillIndent = 0;
+
+/**
+ * The whole script behind a drill: the declared tables, the marker that says
+ * where the data ends, then the query. It is what the sandbox runs, what
+ * "show the solution" puts in the editor, and where an example's `setup` is
+ * injected (see `runner/marker.ts`).
+ */
+export function drillSource(drill: DrillCode): string {
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	return head ? `${head}\n${DATA_MARKER}\n${drill.solution}` : drill.solution;
+}
+
+/**
+ * What an empty starter says: the comment marker and its wording belong to the
+ * language, so they live here rather than in `messages/`, which is language-blind.
+ */
+const starterComment = {
+	fr: '-- Écris la requête, puis teste.',
+	en: '-- Write the query, then test.'
+};
+
+/** What the sandbox puts in the editor when a drill is opened. */
+export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
+	const comment = localized(starterComment, lang);
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	return head ? `${head}\n${DATA_MARKER}\n${comment}\n` : `${comment}\n`;
 }

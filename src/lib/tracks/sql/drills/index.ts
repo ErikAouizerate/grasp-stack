@@ -9,11 +9,10 @@
  * must return (`|`-separated, as `sqlite3` prints them), or `error: …` when the
  * query must fail, or `-- <note>` when the expected result is a remark.
  */
-import { defaultLocale, getLocale } from '../../../i18n/index.ts';
-import type { Drill, DrillCode, DrillSeed, Locale } from '../../../types.ts';
+import { getLocale } from '../../../i18n/index.ts';
+import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
-import { DATA_MARKER } from '../runner/marker.ts';
 import * as agregats from './agregats.ts';
 import * as bases from './bases.ts';
 import * as chainesDates from './chaines-dates.ts';
@@ -43,9 +42,6 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	pieges
 };
 
-/** A query is one statement: nesting never adds indentation to it. */
-export const drillIndent = 0;
-
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
 const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale): Drill => ({
 	...drill,
@@ -73,29 +69,5 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 	);
 }
 
-/**
- * The whole script behind a drill: the declared tables, the marker that says
- * where the data ends, then the query. It is what the sandbox runs, what
- * "show the solution" puts in the editor, and where an example's `setup` is
- * injected (see `runner/marker.ts`).
- */
-export function drillSource(drill: DrillCode): string {
-	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
-	return head ? `${head}\n${DATA_MARKER}\n${drill.solution}` : drill.solution;
-}
-
-/**
- * What an empty starter says: the comment marker and its wording belong to the
- * language, so they live here rather than in `messages/`, which is language-blind.
- */
-const starterComment = {
-	fr: '-- Écris la requête, puis teste.',
-	en: '-- Write the query, then test.'
-};
-
-/** What the sandbox puts in the editor when a drill is opened. */
-export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	const comment = localized(starterComment, lang);
-	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
-	return head ? `${head}\n${DATA_MARKER}\n${comment}\n` : `${comment}\n`;
-}
+/** What wraps an answer into a runnable script, re-exported by name for the track. */
+export { drillIndent, drillSource, drillStarter } from './helpers.ts';

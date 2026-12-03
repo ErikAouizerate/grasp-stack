@@ -7,8 +7,8 @@
  * (`function lastItem(xs) {`), `solution` is the body, and `drillSource` closes
  * the brace.
  */
-import { defaultLocale, getLocale } from '../../../i18n/index.ts';
-import type { Drill, DrillCode, DrillSeed, Locale } from '../../../types.ts';
+import { getLocale } from '../../../i18n/index.ts';
+import type { Drill, DrillSeed, Locale } from '../../../types.ts';
 import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as arrays from './arrays.ts';
@@ -34,9 +34,6 @@ const banks: Record<string, { drills: DrillSeed[] }> = {
 	modules,
 	traps
 };
-
-/** Spaces one nesting level adds: what the editor inserts, what the body gets. */
-export const drillIndent = 2;
 
 /** One drill, with its prose resolved for `locale`, and `theme`/`id` attached. */
 const resolve = (slug: string, drill: DrillSeed, index: number, locale: Locale): Drill => ({
@@ -65,30 +62,5 @@ export function drillsByThemeFor(lang: unknown): Record<string, Drill[]> {
 	);
 }
 
-/**
- * The whole snippet behind a drill: what the answer needs and never shows, the
- * signature that opens the function (it ends with `{`), the body indented
- * inside it, and the closing brace.
- */
-export function drillSource(drill: DrillCode): string {
-	const setup = (drill.setup ?? []).join('\n');
-	// No signature: the reader writes the whole declaration, indentation included.
-	if (!drill.signature) return [setup, drill.solution].filter(Boolean).join('\n');
-	const body = drill.solution
-		.split('\n')
-		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
-		.join('\n');
-	return [setup, drill.signature, body].filter(Boolean).join('\n') + '\n}';
-}
-
-const starterComment = {
-	fr: '// Écris la déclaration complète, puis teste.',
-	en: '// Write the full declaration, then test.'
-};
-
-/** What the sandbox puts in the editor when a drill is opened. */
-export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
-	if (!head) return `${localized(starterComment, lang)}\n`;
-	return `${head}\n\n}`;
-}
+/** What wraps an answer into a runnable script, re-exported by name for the track. */
+export { drillIndent, drillSource, drillStarter } from './helpers.ts';

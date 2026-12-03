@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const track = `${root}/src/lib/tracks/bash`;
 const base = pathToFileURL(`${track}/drills/`).href;
-const bank = await import(`${base}index.ts`);
+const helpers = await import(`${base}helpers.ts`);
 const harness = `${track}/runner/harness.sh`;
 
 const asked = process.argv[2];
@@ -70,7 +70,7 @@ try {
 
 			// The drills page wraps the assembled body in the function the signature
 			// opens; the reference solution goes through the same door.
-			const { report, error } = run(bank.drillSource(drill), drill.examples);
+			const { report, error } = run(helpers.drillSource(drill), drill.examples);
 			if (error) {
 				fail(drill, `harness failed: ${error.trim().split('\n')[0]}`);
 				continue;

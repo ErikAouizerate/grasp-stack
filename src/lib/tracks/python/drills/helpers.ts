@@ -8,8 +8,9 @@
  * The factory rejects a half-translated entry at import time, so a missing
  * translation fails the build instead of rendering `undefined`.
  */
-import type { DrillSeed, Localized } from '../../../types.ts';
-import { assertBilingual, assertLocalized } from '../localized.ts';
+import { defaultLocale } from '../../../i18n/index.ts';
+import type { DrillCode, DrillSeed, Localized } from '../../../types.ts';
+import { assertBilingual, assertLocalized, localized } from '../localized.ts';
 
 /** Hints per drill: one orientation, then the tool. Revealed one at a time. */
 export const HINTS = 2;
@@ -38,3 +39,39 @@ export function d(seed: DrillSeed): DrillSeed {
 	seed.hints.forEach((hint, index) => assertBilingual(hint, `${where} (hint ${index + 1})`));
 	return seed;
 }
+
+/** Spaces one nesting level adds: what the editor inserts, what the body gets. */
+export const drillIndent = 4;
+
+/**
+ * The whole snippet behind a drill: what the answer needs and never shows (the
+ * imports and the values it reads), the signature that opens the declaration,
+ * then the body indented inside it. It is what the sandbox runs and what the
+ * "solution" panel shows, so both spellings come from one place.
+ */
+export function drillSource(drill: DrillCode): string {
+	const setup = (drill.setup ?? []).join('\n');
+	// No signature: the reader writes the whole declaration, indentation included.
+	if (!drill.signature) return [setup, drill.solution].filter(Boolean).join('\n');
+	const body = drill.solution
+		.split('\n')
+		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
+		.join('\n');
+	return [setup, drill.signature, body].filter(Boolean).join('\n');
+}
+
+/** What the sandbox puts in the editor when a drill is opened. */
+export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	if (!head) return `${localized(starterComment, lang)}\n`;
+	return `${head}\n${' '.repeat(drillIndent)}pass\n`;
+}
+
+/**
+ * What an empty starter says: the comment marker and its wording belong to the
+ * language, so they live here rather than in `messages/`, which is language-blind.
+ */
+const starterComment = {
+	fr: '# Écris la déclaration complète, puis teste.',
+	en: '# Write the full declaration, then test.'
+};

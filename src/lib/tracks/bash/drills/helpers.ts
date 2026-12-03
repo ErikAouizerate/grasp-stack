@@ -8,8 +8,9 @@
  * The factory rejects a half-translated entry at import time, so a missing
  * translation fails the build instead of rendering `undefined`.
  */
-import type { DrillSeed, Localized } from '../../../types.ts';
-import { assertBilingual, assertLocalized } from '../localized.ts';
+import { defaultLocale } from '../../../i18n/index.ts';
+import type { DrillCode, DrillSeed, Localized } from '../../../types.ts';
+import { assertBilingual, assertLocalized, localized } from '../localized.ts';
 
 /** Hints per drill: one orientation, then the tool. Revealed one at a time. */
 export const HINTS = 2;
@@ -37,4 +38,40 @@ export function d(seed: DrillSeed): DrillSeed {
 	}
 	seed.hints.forEach((hint, index) => assertBilingual(hint, `${where} (hint ${index + 1})`));
 	return seed;
+}
+
+/** Spaces one nesting level adds: what the editor inserts, what the body gets. */
+export const drillIndent = 4;
+
+/**
+ * The whole snippet behind a drill: what the answer needs and never shows, the
+ * line that opens the function, the body indented inside it, and the closing
+ * brace.
+ */
+export function drillSource(drill: DrillCode): string {
+	const setup = (drill.setup ?? []).join('\n');
+	// No signature: the reader writes the whole declaration, indentation included.
+	if (!drill.signature) return [setup, drill.solution].filter(Boolean).join('\n');
+	const body = drill.solution
+		.split('\n')
+		.map((line) => (line ? `${' '.repeat(drillIndent)}${line}` : line))
+		.join('\n');
+	return [setup, drill.signature, body].filter(Boolean).join('\n') + '\n}';
+}
+
+/**
+ * What an empty starter says: the comment marker belongs to the language, so it
+ * lives here rather than in `messages/`, which is language-blind.
+ */
+const starterComment = {
+	fr: '# Écris le corps de la fonction, puis teste.',
+	en: '# Write the function body, then test.'
+};
+
+/** What the sandbox puts in the editor when a drill is opened. */
+export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
+	const head = [...(drill.setup ?? []), drill.signature].filter(Boolean).join('\n');
+	if (!head) return `${localized(starterComment, lang)}\n`;
+	// `:` is the shell no-op: a syntactically valid body to replace.
+	return `${head}\n${' '.repeat(drillIndent)}:\n}\n`;
 }
