@@ -1,5 +1,3 @@
-import '../app.css';
-
 /** @type {import('@sveltejs/kit').LayoutProps} */
 export const prerender = true;
 

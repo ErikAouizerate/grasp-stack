@@ -1,4 +1,8 @@
 <script lang="ts">
+	// The global stylesheet is imported here, not in `+layout.ts`: SvelteKit only
+	// links a stylesheet in the prerendered `<head>` when a component imports it,
+	// otherwise the browser fetches it from a JS chunk and paints unstyled first.
+	import '../app.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { defaultLocale, getLocale, localeHref, locales, m } from '#lib/i18n/index.ts';
