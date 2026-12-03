@@ -21,15 +21,20 @@ and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 A **track** is one language, platform or framework, with its own themes, content, data and
 interpreter. Everything lives under one URL prefix per track:
 
-| URL                            | Content                                                |
-| ------------------------------ | ------------------------------------------------------ |
-| `/`                            | redirects to `/fr/`                                    |
-| `/<locale>/`                   | language (track) chooser: `fr` or `en`                 |
-| `/<locale>/python/`            | track home: counts, how to use it                      |
-| `/<locale>/python/cheatsheet/` | 14 themed cheatsheets, one markdown file each          |
-| `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants      |
-| `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens** |
-| `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)          |
+| URL                            | Content                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| `/`                            | redirects to `/fr/`                                     |
+| `/<locale>/`                   | language (track) chooser: `fr` or `en`                  |
+| `/<locale>/python/`            | track home: counts, how to use it                       |
+| `/<locale>/python/cheatsheet/` | 14 themed cheatsheets, one markdown file each           |
+| `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants       |
+| `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens**  |
+| `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)           |
+| `/<locale>/bash/`              | track home: counts, how to use it                       |
+| `/<locale>/bash/cheatsheet/`   | 10 themed cheatsheets, one markdown file each           |
+| `/<locale>/bash/qcm/`          | 120 curated questions + value-randomised variants       |
+| `/<locale>/bash/drills/`       | 40 short functions rebuilt with **tap-to-build tokens** |
+| `/<locale>/bash/sandbox/`      | a real bash 5 in the same guest (bash + jq)             |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -135,7 +140,7 @@ from the track registry. To add a language:
 
    | Key                                                                                           | Used by                                   |
    | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
-   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox |
+   | `slug`, `label`, `tagline`, `blurb`, `runtime`, `editorLanguage`                              | header, chooser, home, `<title>`, sandbox |
    | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter      |
    | `questions`, `byTheme`, `levelRank`                                                           | QCM                                       |
    | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                            |
@@ -151,7 +156,11 @@ from the track registry. To add a language:
 4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
    `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
    and a `load()` that dynamically imports the module. Nothing else changes: the sandbox page, the
-   progress window and the cache are already generic.
+   progress window and the cache are already generic. Pin its packages in `scripts/fetch-runtime.mjs`
+   under `TRACK_PACKAGES`: the progress window reports the total of that list, not of the whole
+   shared asset directory.
+5. **Name its grammar** in `editorLanguage` (`'bash'`, `'python'`): `CodeEditor.svelte` loads the
+   `highlight.js` grammar on demand and falls back to a plain, escaped editor.
 
 Nothing else to touch: no route, no component, no script knows a language by name.
 
@@ -257,8 +266,10 @@ What you get without writing anything else:
 - **Out of the build**: assets are served from `PUBLIC_RUNTIME_BASE_URL`, deleted from `build/` by
   `scripts/prune-runtime.mjs` unless you ask for `build:full`.
 
-`scripts/fetch-runtime.mjs` is the Python one (pinned version, sha256, `manifest.json` with the file
-sizes the progress bar needs). A second interpreter adds its own download list, in the same shape.
+`scripts/fetch-runtime.mjs` writes one shared asset directory and a `manifest.json` carrying, next to
+the file sizes, a first-visit **total per interpreter** (`runtimes.bash`, `runtimes.python`): every
+track downloads the kernel and the image, then only its own packages. A new interpreter adds its
+pinned list to `ALPINE_FILES` and its closure to `TRACK_PACKAGES`.
 
 ## Sandbox (real Python)
 
@@ -277,8 +288,8 @@ Python level:
    execution (`exec`, with an `AbortSignal` so a runaway loop is killed).
 
 The editor (`lib/components/CodeEditor.svelte`) is a transparent textarea over a highlighted `<pre>`
-(highlight.js, Python only), with a synced line-number gutter; `Tab` indents, and its height follows
-the number of lines within a fixed range.
+(highlight.js, the grammar named by the track's `editorLanguage`, loaded on demand), with a synced
+line-number gutter; `Tab` indents, and its height follows the number of lines within a fixed range.
 
 The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example
 `pass` (repr or float match), `fail`, or `manual` when the expected value is a note rather than a
@@ -297,6 +308,27 @@ Limits to know about:
 - **Standard library only**: the numpy and pandas themes stay token-only on `/python/drills/`.
 - **15 s per run**: a hanging program is killed (SIGKILL) and the sandbox stays usable.
 - The guest runs as root in `/tmp/drills`; changing it would only add friction.
+
+## Sandbox (real bash)
+
+`/bash/sandbox/` runs a real **bash 5.3** in the page, in the same guest as Python: same kernel,
+same Alpine image, same Cache Storage entry. Only the packages differ.
+
+1. `bash/runner/kernel.ts` boots the guest and runs `apk add bash jq`. Real bash, because BusyBox's
+   `ash` has no `[[ ]]`, no arrays and no `${v//a/b}`: teaching those traps on an interpreter that
+   rejects them would be a lie. `jq`, so the drill harness reads the same JSON protocol as Python's
+   (`{"solution", "examples"}` on stdin, one JSON line out).
+2. `bash/runner/harness.sh` sources the candidate solution once, then evaluates each example as a
+   command line in a subshell and compares its stdout, trailing newlines stripped. An expected value
+   starting with `~` is a note, not a value: the result comes back as `manual`.
+3. A drill is a **function**: the page shows the signature (`count_lines() {`), the tokens are the
+   body, and the guest runs `signature` + body + `}`. The examples call it, so a body that prints
+   nothing fails — nothing is mocked.
+4. First visit: ~11 MB (kernel and image are already paid for by any track; bash, jq, oniguruma and
+   readline add ~1.5 MB), cached afterwards. Same 15 s timeout, same stage reporting.
+
+The applets are **BusyBox**, not GNU coreutils: `find -printf`, `grep -P` and `xargs -d` do not
+exist. The fiches and the drills stay inside what the guest actually ships.
 
 ## Deploy
 
@@ -405,6 +437,15 @@ src/
         runner/kernel.ts        boots unkernel, installs Python, runs code in the guest (RuntimeModule)
         runner/harness.py       the example runner
         runner/fixtures.json    files the drills read (a.txt, data.json, data/...)
+      bash/
+        track.ts                buildTrack(lang): the bash track object
+        themes.ts               the 10 themes, per locale
+        cheatsheet/<locale>/    one markdown file per theme
+        questions/              curated QCM, one module per theme, both locales inside
+        drills/                 function bodies as token sequences, plus the shell renderer
+        generators/index.ts     randomised variants (expansion, length, string comparison, cut)
+        runner/kernel.ts        boots unkernel, installs bash and jq, runs code in the guest
+        runner/harness.sh       the example runner: sources the solution, compares stdout
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     types.ts                    the data contract: Localized, Question, Drill, Theme, Track
