@@ -19,6 +19,7 @@ import * as paths from './paths.ts';
 import * as processTheme from './process.ts';
 import * as streams from './streams.ts';
 import * as traps from './traps.ts';
+import * as buffers from './buffers.ts';
 
 const banks: Record<string, { questions: QuestionSeed[] }> = {
 	'async-patterns': asyncPatterns,
@@ -29,7 +30,8 @@ const banks: Record<string, { questions: QuestionSeed[] }> = {
 	paths: paths,
 	process: processTheme,
 	streams: streams,
-	traps: traps
+	traps: traps,
+	buffers: buffers
 };
 
 /** One question, with its prose resolved for `locale`, and `theme`/`id` attached. */
