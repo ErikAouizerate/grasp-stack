@@ -35,8 +35,8 @@ export const runtime: TrackRuntime = {
 };
 
 export const blurb: Record<Locale, string> = {
-	fr: 'Syntaxe, structures de données, fonctions, stdlib, NumPy et pandas : les fondamentaux à réviser thème par thème.',
-	en: 'Syntax, data structures, functions, stdlib, NumPy and pandas: the fundamentals, one theme at a time.'
+	fr: 'Types, structures de données, fonctions, stdlib, NumPy et pandas : les mécanismes du langage et ce qu’ils cachent.',
+	en: 'Types, data structures, functions, stdlib, NumPy and pandas: the mechanics of the language and what they hide.'
 };
 
 /** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
