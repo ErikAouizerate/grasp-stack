@@ -89,6 +89,9 @@ Rules that keep the seam honest:
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
 - A drill has two examples, one nominal and one edge case, and its tokens must render the reference
   solution exactly. Decoys are real mistakes, not random strings.
+- A drill is a **function**: python drills a `def`, bash drills a `name() {`, and the tokens are the
+  body — `drillSource` adds the last line (`}`). Examples are then calls, so a solution that prints
+  nothing fails instead of passing on an empty comparison.
 - Drills assume the harness prelude (`runner/harness.py`), and the page shows that prelude. Anything
   outside it stays token-only — that is why `numpy` and `pandas` drills never reach the sandbox.
 - Tone: direct, dense, `tu`, no marketing, no emoji. Inline code in backticks — the `Inline`
@@ -117,16 +120,28 @@ server, no proxy.
   `load()` that dynamically imports a module implementing `RuntimeModule` (`onProgress`, `boot`,
   `runFree`, `runDrill`, `stop?`). Nothing in `src/routes/` knows about it — the progress window,
   the cache and the retry are already generic.
+- A track also names what the sandbox editor needs: `editorLanguage` (the highlight.js grammar,
+  loaded on demand) and `sandboxStarter` (the code it opens with). No language name belongs in
+  `src/routes/`.
 - The module reports a stage id and a `RuntimeFailure` **code**. Sentences live in `messages/*.json`
   and are looked up through `runtimeFailureLabel`: a French or English string in the runtime is a bug.
 - Assets live outside the build, behind `PUBLIC_RUNTIME_BASE_URL`, and are cached in Cache Storage
   keyed by `runtime/manifest.json`'s version. Every asset is pinned by version **and** sha256 in
-  `scripts/fetch-runtime.mjs`, which also writes the per-file sizes the progress bar needs.
+  `scripts/fetch-runtime.mjs`.
+- One asset directory, one guest, several toolchains: `ALPINE_FILES` is the shared pinned set and
+  `TRACK_PACKAGES` lists what each installer asks apk for. The manifest carries a per-interpreter
+  first-visit total (`runtimes.python` = 25.0 MB, `runtimes.bash` = 10.6 MB), because the progress
+  window must not count packages the user will never download.
 - Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
-  (`pass`, `fail`, `manual`). A run is killed after 15 s, never queued.
+  (`pass`, `fail`, `manual`). A run is killed after 15 s, never queued. How a language grades is its
+  own business: python compares `repr`, bash compares stdout with trailing newlines stripped, and an
+  expected value starting with `~` is a note graded `manual`.
+- Bash is not BusyBox `ash`: the guest installs `bash` and `jq` (~1.7 MB) because the track teaches
+  `[[ ]]`, arrays and `${v//a/b}`, which `ash` rejects. The applets around it stay BusyBox, so
+  `find -printf`, `grep -P` and `xargs -d` do not exist — never write a drill that needs them.
 - Modern browsers only (JSPI). The page checks support before downloading anything.
 
 ## Styling
@@ -154,23 +169,22 @@ the **shared** checkout and must stay clean.
 - a shared-code change (types, registry, i18n seam, components, `check-data.ts`) lands **once, in its
   own commit**, before any content fanout — never hidden inside a content commit.
 
-## What comes next (not started)
+## What comes next
 
-The plan for the coming tracks lives outside this repo, in `~/workspace/grasp-stack-mission`:
-`PROMPT.md` (the session brief), `TRACKS.md` (the ordered backlog: `sql`, `bash`, `javascript`,
-`typescript`, `node`, frameworks, ORMs…) and its own `AGENTS.md` (older practices — **this file wins
-where they differ**).
+`TRACKS.md` at the root is the ordered backlog, one line per track, one session per line. The
+original brief still lives outside the repo, in `~/workspace/grasp-stack-mission` (`PROMPT.md` plus
+its own older `AGENTS.md` — **this file wins where they differ**). `python` and `bash` are shipped.
 
-None of it is implemented here yet: there is no `TRACKS.md` at the repo root, and `python` is still
-the only track. **Do not start a track without the operator asking for it.** When they do, that
-brief is the procedure: claim the line, work in an isolated worktree on `track/<slug>`, verify, hand
-over the merge commands.
+**Do not start a track without the operator asking for it.** When they do: claim the line, work in
+an isolated worktree on `track/<slug>` outside this checkout, verify, and hand over the merge
+commands.
 
-What a new track needs, for reference: `src/lib/tracks/<slug>/` (`track.ts`, `themes.ts`,
+What a new track needs, for reference: `src/lib/tracks/<slug>/` (`track.ts` exporting `slug`,
+`label`, `tagline`, `editorLanguage`, `sandboxStarter` and `buildTrack`, `themes.ts`,
 `localized.ts`, `cheatsheet/{fr,en}/<theme>.md`, `questions/<theme>.ts`, `drills/<theme>.ts`,
-`generators/index.ts`, `runner/` when the sandbox runs it), one line in `builders`, and a
-`TrackRuntime`. Volume per track: 8-10 themes, ~120 curated questions, 3-5 generators, ~40 drills,
-each in both locales.
+`generators/index.ts`, `runner/` when the sandbox runs it), one line in `builders`, one
+`TrackRuntime`, and its package closure in `scripts/fetch-runtime.mjs`. Volume per track: 8-10
+themes, ~120 curated questions, 3-5 generators, ~40 drills, each in both locales.
 
 ## Delegation (pi-subagents)
 

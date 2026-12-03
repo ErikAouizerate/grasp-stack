@@ -324,8 +324,9 @@ same Alpine image, same Cache Storage entry. Only the packages differ.
 3. A drill is a **function**: the page shows the signature (`count_lines() {`), the tokens are the
    body, and the guest runs `signature` + body + `}`. The examples call it, so a body that prints
    nothing fails — nothing is mocked.
-4. First visit: ~11 MB (kernel and image are already paid for by any track; bash, jq, oniguruma and
-   readline add ~1.5 MB), cached afterwards. Same 15 s timeout, same stage reporting.
+4. First visit: ~10.6 MB (kernel and image are shared with every track; bash, jq, oniguruma,
+   readline and the package index add ~1.7 MB), cached afterwards. Same 15 s timeout, same stage
+   reporting.
 
 The applets are **BusyBox**, not GNU coreutils: `find -printf`, `grep -P` and `xargs -d` do not
 exist. The fiches and the drills stay inside what the guest actually ships.

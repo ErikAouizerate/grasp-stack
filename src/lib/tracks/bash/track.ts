@@ -34,7 +34,7 @@ export const runtime: TrackRuntime = {
 	id: 'bash',
 	label: 'Bash 5',
 	/** First-visit download, for the copy shown before the manifest lands. */
-	bytes: 11_000_000,
+	bytes: 10_630_000,
 	load: async () => (await import('./runner/kernel.ts')).default
 };
 
