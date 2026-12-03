@@ -189,6 +189,13 @@ Authorised, bounded, and the parent session keeps intent, routing, merges and ac
   outside the list";
 - children start cold: paste the contract and the content model, never "do theme 3";
 - a failed lane stops the wave: report the lane, the command and the failing file. No retry loop.
+- a worktree the harness manages is **deleted when the run ends**, branch included, unless the child
+  committed. Two lanes lost their files that way. So either the brief says "commit before you reply",
+  or the parent creates the worktree itself and passes it as `cwd`. The session transcript still holds
+  every `write`/`edit` call, which is how the lost work was recovered (`/tmp/grasp-sql/replay.py`);
+  the gates, not the recovery, are what accepted it.
+- a reviewer without a shell reports static findings only. Ask for execution tools when the review
+  must run commands, and say in the brief which claims have already been machine-checked.
 
 ## Don'ts
 
