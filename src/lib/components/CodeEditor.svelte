@@ -1,37 +1,46 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
+	import bash from 'highlight.js/lib/languages/bash';
 	import javascript from 'highlight.js/lib/languages/javascript';
-	import plaintext from 'highlight.js/lib/languages/plaintext';
 	import python from 'highlight.js/lib/languages/python';
+	import sql from 'highlight.js/lib/languages/sql';
 
-	/**
-	 * The grammars a track can name. Registered once per module, at import time:
-	 * the highlighting runs during prerendering too, where a lazy registration
-	 * would still be pending. A track whose grammar is missing here still gets a
-	 * plain editor — the highlighting is a comfort, not a requirement.
-	 */
-	const grammars = { javascript, plaintext, python };
-	for (const [name, grammar] of Object.entries(grammars)) hljs.registerLanguage(name, grammar);
+	// One grammar per track, registered once per module: `registerLanguage`
+	// mutates a global registry, and this component is prerendered, so the
+	// grammar has to be there synchronously (a lazy import would highlight on
+	// hydration only). A grammar is ~4 kB gzipped.
+	hljs.registerLanguage('bash', bash);
+	hljs.registerLanguage('javascript', javascript);
+	hljs.registerLanguage('python', python);
+	hljs.registerLanguage('sql', sql);
 
 	let {
 		value = $bindable(''),
-		language = 'plaintext',
+		language,
 		label = 'Code'
-	}: { value?: string; language?: string; label?: string } = $props();
+	}: { value?: string; language: string; label?: string } = $props();
 
 	let area = $state<HTMLTextAreaElement | null>(null);
 	let pre = $state<HTMLPreElement | null>(null);
 	let gutter = $state<HTMLDivElement | null>(null);
 
-	/** A track whose grammar is not in the map still gets a plain editor. */
-	const grammar = $derived(hljs.getLanguage(language) ? language : 'plaintext');
+	/** A track whose grammar is not registered still gets a plain editor. */
+	const grammar = $derived(hljs.getLanguage(language) ? language : null);
 
 	// A textarea shows the empty line after a trailing newline, a <pre> does
 	// not: paint one extra character so both have the same height, and the
 	// line numbers stay aligned.
 	const painted = $derived(value === '' ? ' ' : value + (value.endsWith('\n') ? ' ' : ''));
-	const html = $derived(hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value);
+	/** highlight.js output is HTML: the fallback has to escape as carefully. */
+	const escapeHtml = (text: string): string =>
+		text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+	const html = $derived(
+		grammar
+			? hljs.highlight(painted, { language: grammar, ignoreIllegals: true }).value
+			: escapeHtml(painted)
+	);
 	const lines = $derived(value.split('\n').length);
 	const numbers = $derived(Array.from({ length: lines }, (_, index) => index + 1));
 	// Tall enough for the code, clamped so a pasted file does not push the

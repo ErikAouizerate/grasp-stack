@@ -10,7 +10,7 @@
  * translation fails the build instead of rendering `undefined`.
  */
 import type { Level, Localized, QuestionSeed } from '../../../types.ts';
-import { assertLocalized } from '../localized.ts';
+import { assertBilingual, assertLocalized } from '../localized.ts';
 
 const label = (value: Localized) => (typeof value === 'string' ? value : value.fr);
 
@@ -31,8 +31,8 @@ export function q(
 	extra: Pick<QuestionSeed, 'mono' | 'code' | 'tags'> = {}
 ): QuestionSeed {
 	const where = `question "${label(prompt).slice(0, 40)}"`;
-	assertLocalized(prompt, `${where} (prompt)`);
-	assertLocalized(why, `${where} (why)`);
+	assertBilingual(prompt, `${where} (prompt)`);
+	assertBilingual(why, `${where} (why)`);
 	options.forEach((option, index) => assertLocalized(option, `${where} (option ${index + 1})`));
 	return { level, prompt, options, answer, why, ...extra };
 }

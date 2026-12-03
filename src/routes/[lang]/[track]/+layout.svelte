@@ -12,7 +12,7 @@
 
 	// Entering a track starts its interpreter download, so the sandbox is ready
 	// by the time the user reaches it. Delayed a little: hydration and the first
-	// paint matter more than the 25 MB, and the window reports the rest.
+	// paint matter more than the first megabytes, and the window reports the rest.
 	$effect(() => {
 		const runtime = track.runtime;
 		const timer = setTimeout(() => void ensureRuntime(runtime), 400);

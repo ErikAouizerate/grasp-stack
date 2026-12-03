@@ -2,21 +2,21 @@
 /**
  * Fetches everything the browser sandbox needs, into static/.
  *
- *   static/runtime/                     the kernel, the Alpine image, the packages of every track
+ *   static/runtime/                     the kernel, the Alpine image, the .apk files
  *   static/runtime/vendor/unkernel/     the unkernel SDK, copied from node_modules
- *
- * The download list is data, not code: `src/lib/runtime/assets.json` pins the
- * kernel, the image and the apk index every track shares, and each track pins
- * the packages its interpreter needs in `src/lib/tracks/<slug>/runner/packages.json`.
- * A new interpreter is therefore a new packages file, not an edit here.
  *
  * The files are pinned by version and sha256, and skipped when already there,
  * so `pnpm run dev` and `pnpm run build` can call this on every run.
  * They are git-ignored: a checkout stays small, and the build fetches them.
  *
- * Python 3 and Node are installed *in the guest* by `apk add` (see the track's
- * runner), from the .apk files below: no network and no proxy at runtime, so
- * the site stays a plain static site.
+ * What is fetched comes from two descriptors, so a track never edits this file:
+ *
+ *   src/lib/runtime/assets.json          the host: kernel, image, apk index
+ *   src/lib/tracks/<slug>/runner/packages.json
+ *                                        the .apk files that track installs
+ *
+ * The interpreter is installed *in the guest* by `apk add`, from those files:
+ * no network and no proxy at runtime, so the site stays a plain static site.
  */
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -25,56 +25,45 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STATIC = join(ROOT, 'static');
-const RUNTIME = join(STATIC, 'runtime');
-const SDK_SRC = join(ROOT, 'node_modules/unkernel');
-const VENDOR = join(RUNTIME, 'vendor/unkernel');
 const TRACKS = join(ROOT, 'src/lib/tracks');
-const ASSETS = join(ROOT, 'src/lib/runtime/assets.json');
+const SDK_SRC = join(ROOT, 'node_modules/unkernel');
+const VENDOR = join(STATIC, 'runtime/vendor/unkernel');
+const RUNTIME = join(STATIC, 'runtime');
 
 const UNKERNEL_VERSION = '0.3.0-261202-b033dc7';
 const RELEASE = `https://github.com/pithings/unkernel/releases/download/v${UNKERNEL_VERSION}/`;
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'));
 
-/**
- * The shared assets: the kernel (decompressed in the browser, 4.8 MB instead
- * of 12.8 MB over the wire), the Alpine image (read with range requests), and
- * the package index apk resolves dependencies from.
- */
-const assets = await readJson(ASSETS);
+/** The host's assets: the kernel, the image, the apk index. Shared by every track. */
+const HOST = await readJson(join(ROOT, 'src/lib/runtime/assets.json'));
 
 /**
- * Every track's package set, from its `runner/packages.json`. The index is
- * stored with a .bin suffix: dev servers send *.gz with Content-Encoding: gzip,
- * and the guest would receive the decompressed tar instead of the gzip archive
- * apk expects (see the track's runner).
+ * Every track's package list, keyed by slug. A track without a sandbox has no
+ * `runner/packages.json` and simply does not appear here.
  */
 async function trackPackages() {
-	const packages = {};
-	for (const entry of await readdir(TRACKS, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-		const path = join(TRACKS, entry.name, 'runner/packages.json');
+	const out = {};
+	for (const slug of await readdir(TRACKS)) {
+		if (!(await stat(join(TRACKS, slug))).isDirectory()) continue;
 		try {
-			packages[entry.name] = await readJson(path);
+			out[slug] = await readJson(join(TRACKS, slug, 'runner/packages.json'));
 		} catch (error) {
-			if (error.code === 'ENOENT') continue;
-			throw error;
+			if (error.code !== 'ENOENT') throw error;
 		}
 	}
-	return packages;
+	return out;
 }
-
-const packages = await trackPackages();
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 /**
  * The version the browser keys its cache on: the pinned kernel plus every
- * package hash of every track, so re-running `prepare:runtime` with a new
- * package invalidates the old copies instead of mixing two runtimes.
+ * package hash, so re-running `prepare:runtime` with a new package invalidates
+ * the old copies instead of mixing two runtimes.
  */
 const RUNTIME_VERSION = createHash('sha256')
-	.update(JSON.stringify({ UNKERNEL_VERSION, assets, packages }))
+	.update(JSON.stringify({ UNKERNEL_VERSION, host: HOST, packages: await trackPackages() }))
 	.digest('hex')
 	.slice(0, 16);
 
@@ -83,15 +72,18 @@ const RUNTIME_VERSION = createHash('sha256')
  * window needs a total before it fetches anything, and the cache needs a
  * version. Keys are the paths the loader and the guest ask for.
  */
-async function writeManifest() {
+async function writeManifest(packages) {
 	const files = {};
-	for (const name of Object.keys(assets.release)) {
+	for (const name of Object.keys(HOST.release)) {
 		files[name] = await sizeOf(join(RUNTIME, name));
 	}
-	const index = Object.keys(assets.apkIndex);
-	const apks = new Set(Object.values(packages).flatMap((list) => Object.keys(list)));
-	for (const name of [...index, ...apks]) {
-		files[`${assets.apkDir}/${name}`] = await sizeOf(join(RUNTIME, assets.apkDir, name));
+	for (const name of Object.keys(HOST.alpine)) {
+		files[`${HOST.apkDir}/${name}`] = await sizeOf(join(RUNTIME, HOST.apkDir, name));
+	}
+	for (const list of Object.values(packages)) {
+		for (const name of Object.keys(list)) {
+			files[`${HOST.apkDir}/${name}`] = await sizeOf(join(RUNTIME, HOST.apkDir, name));
+		}
 	}
 	const total = Object.values(files).reduce((sum, size) => sum + size, 0);
 	await writeFile(
@@ -100,7 +92,6 @@ async function writeManifest() {
 	);
 	return { version: RUNTIME_VERSION, total, files };
 }
-
 async function sizeOf(path) {
 	try {
 		return (await stat(path)).size;
@@ -124,7 +115,8 @@ async function download(url, dest, expected) {
 	if (!res.ok) throw new Error(`${url} -> ${res.status} ${res.statusText}`);
 	const bytes = Buffer.from(await res.arrayBuffer());
 	const got = sha256(bytes);
-	if (expected && got !== expected) {
+	if (!expected) throw new Error(`${url}: no sha256 pin in the descriptors`);
+	if (got !== expected) {
 		throw new Error(`${url}: sha256 ${got}, expected ${expected}`);
 	}
 	await mkdir(dirname(dest), { recursive: true });
@@ -138,7 +130,7 @@ async function vendorSdk() {
 	try {
 		version = JSON.parse(await readFile(join(SDK_SRC, 'package.json'), 'utf8')).version;
 	} catch {
-		throw new Error('node_modules/unkernel is missing: run `pnpm install` first');
+		throw new Error('node_modules/unkernel is missing: run `npm install` first');
 	}
 	if (version !== UNKERNEL_VERSION) {
 		throw new Error(
@@ -148,7 +140,7 @@ async function vendorSdk() {
 	}
 
 	// Vendored rather than bundled: the SDK resolves its kernel relative to its
-	// own URL, and we load it with a plain dynamic import (see kernel.ts).
+	// own URL, and we load it with a plain dynamic import (see kernel.js).
 	await rm(VENDOR, { recursive: true, force: true });
 	await mkdir(join(VENDOR, '_chunks'), { recursive: true });
 	for (const name of await readdir(join(SDK_SRC, 'dist', '_chunks'))) {
@@ -165,26 +157,44 @@ async function main() {
 	console.log('runtime assets');
 	await vendorSdk();
 
+	const packages = await trackPackages();
+	const pinned = { ...HOST.alpine };
+	for (const [slug, list] of Object.entries(packages)) {
+		for (const [name, hash] of Object.entries(list)) {
+			if (pinned[name] && pinned[name] !== hash) {
+				throw new Error(`${name}: pinned twice with different hashes (${slug})`);
+			}
+			pinned[name] = hash;
+		}
+	}
+
 	let bytes = 0;
-	for (const [name, hash] of Object.entries(assets.release)) {
+	for (const [name, hash] of Object.entries(HOST.release)) {
 		bytes += await download(RELEASE + name, join(RUNTIME, name), hash);
 	}
-
-	const apkDir = join(RUNTIME, assets.apkDir);
-	const apks = new Set(Object.values(packages).flatMap((list) => Object.entries(list)));
-	for (const [name, hash] of Object.entries(assets.apkIndex)) {
+	for (const [name, hash] of Object.entries(pinned)) {
 		// The .bin suffix is local: apk still asks for the archive's real name.
-		bytes += await download(assets.apkRepo + name.replace(/\.bin$/, ''), join(apkDir, name), hash);
-	}
-	for (const [name, hash] of new Map(apks)) {
-		bytes += await download(assets.apkRepo + name, join(apkDir, name), hash);
+		bytes += await download(
+			HOST.apkRepo + name.replace(/\.bin$/, ''),
+			join(RUNTIME, HOST.apkDir, name),
+			hash
+		);
 	}
 
-	const manifest = await writeManifest();
-	const tracks = Object.keys(packages).join(', ');
+	const manifest = await writeManifest(packages);
+	// What each track transfers on a first visit: the progress window shows it
+	// before the manifest lands, and README quotes it.
+	for (const [slug, list] of Object.entries(packages)) {
+		const keys = [
+			...Object.keys(HOST.release),
+			...Object.keys(HOST.alpine),
+			...Object.keys(list).map((name) => `${HOST.apkDir}/${name}`)
+		];
+		const total = keys.reduce((sum, key) => sum + (manifest.files[key] ?? 0), 0);
+		console.log(`  ${slug}: ${(total / 1e6).toFixed(1)} MB on a first visit`);
+	}
 	console.log(
-		`  ${(manifest.total / 1e6).toFixed(1)} MB on disk for ${tracks}` +
-			`${bytes ? `, ${(bytes / 1e6).toFixed(1)} MB fetched` : ''}`
+		`  ${(manifest.total / 1e6).toFixed(1)} MB on disk${bytes ? `, ${(bytes / 1e6).toFixed(1)} MB fetched` : ''}`
 	);
 }
 

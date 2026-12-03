@@ -15,10 +15,10 @@ import type { ExecResult } from 'unkernel/web';
 import {
 	fetchAsset,
 	getManifest,
+	totalBytes,
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
-import assets from '../../../runtime/assets.json';
 import {
 	RuntimeFailure,
 	type DrillReport,
@@ -44,17 +44,6 @@ const DRILLS = '/tmp/drills';
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
 const RUN_TIMEOUT_MS = 15_000;
-
-/**
- * The bytes this track transfers on a first visit: the kernel, the image and
- * its own packages, not every track's. The manifest is shared, so its `total`
- * would count the Python track too.
- */
-const OWN_FILES = [
-	...Object.keys(assets.release),
-	...Object.keys(assets.apkIndex).map((name) => `${assets.apkDir}/${name}`),
-	...Object.keys(packages).map((name) => `${assets.apkDir}/${name}`)
-];
 
 let guest: Guest | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
@@ -97,7 +86,9 @@ export function boot(): Promise<{ version: string; prelude: string }> {
 
 async function run(): Promise<{ version: string; prelude: string }> {
 	const manifest = await getManifest();
-	const total = OWN_FILES.reduce((sum, path) => sum + (manifest.files[path] ?? 0), 0);
+	// The manifest lists every track's packages: a first visit transfers a
+	// subset, and the progress window needs that subset's total.
+	const total = totalBytes(manifest, packages);
 	report({ stage: 'download', loaded: 0, total, file: undefined });
 
 	const sdk = (await import(

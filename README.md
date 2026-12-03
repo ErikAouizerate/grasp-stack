@@ -21,15 +21,27 @@ and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 A **track** is one language, platform or framework, with its own themes, content, data and
 interpreter. Everything lives under one URL prefix per track:
 
-| URL                            | Content                                                |
-| ------------------------------ | ------------------------------------------------------ |
-| `/`                            | redirects to `/fr/`                                    |
-| `/<locale>/`                   | language (track) chooser: `fr` or `en`                 |
-| `/<locale>/python/`            | track home: counts, how to use it                      |
-| `/<locale>/python/cheatsheet/` | 14 themed cheatsheets, one markdown file each          |
-| `/<locale>/python/qcm/`        | 501 curated questions + value-randomised variants      |
-| `/<locale>/python/drills/`     | 77 short snippets rebuilt with **tap-to-build tokens** |
-| `/<locale>/python/sandbox/`    | a real Python 3 in the page (unkernel / WASM)          |
+| URL                                | Content                                                |
+| ---------------------------------- | ------------------------------------------------------ |
+| `/`                                | redirects to `/fr/`                                    |
+| `/<locale>/`                       | language (track) chooser: `fr` or `en`                 |
+| `/<locale>/python/`                | track home: counts, how to use it                      |
+| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each          |
+| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants      |
+| `/<locale>/python/drills/`         | 77 short snippets rebuilt with **tap-to-build tokens** |
+| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)          |
+| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                  |
+| `/<locale>/sql/qcm/`               | 300 curated questions + variants                       |
+| `/<locale>/sql/drills/`            | 60 queries rebuilt with **tap-to-build tokens**        |
+| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)              |
+| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                  |
+| `/<locale>/bash/qcm/`              | 120 curated questions + variants                       |
+| `/<locale>/bash/drills/`           | 40 functions rebuilt with **tap-to-build tokens**      |
+| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)  |
+| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                  |
+| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                       |
+| `/<locale>/javascript/drills/`     | 40 functions rebuilt with **tap-to-build tokens**      |
+| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -100,6 +112,7 @@ pnpm run preview      # serves build/ locally (no /runtime: use build:full to tr
 pnpm run i18n         # compiles the message catalogue into src/lib/paraglide/
 pnpm run check        # validates the question and drill data, for every track and locale
 pnpm run check:types  # svelte-check: types of every module, component and script
+pnpm run verify:sql   # runs every SQL drill example through the local sqlite3
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
 pnpm run format       # Prettier on the source
@@ -112,8 +125,9 @@ pnpm run prepare:runtime   # fetches the interpreter assets (also run by dev/bui
 (`eslint-plugin-better-tailwindcss`, pointed at `src/app.css` so it compiles the real class list).
 
 `pnpm install` pulls `unkernel` (pinned), `prepare:runtime` copies its SDK and downloads the kernel,
-the Alpine image and Python's `.apk` files into `static/` (25 MB, git-ignored). `dev` and `build` run
-it automatically, so a fresh checkout only needs `pnpm install && ppnpm run dev`.
+the Alpine image and every track's `.apk` files into `static/` (26 MB, git-ignored, ~10 MB per track
+on a first visit). `dev` and `build` run it automatically, so a fresh checkout only needs
+`pnpm install && pnpm run dev`.
 
 ## Add a language
 
@@ -129,18 +143,20 @@ from the track registry. To add a language:
    questions/               one module per theme with questions, exporting `questions`
    drills/                  one module per theme with drills, exporting `drills`
    generators/index.ts      optional: randomised question variants, exporting `generateQuestions`
+   runner/                  the sandbox module: kernel.ts + packages.json (see _Runtimes_)
    ```
 
 2. **Export the same surface from `buildTrack(lang)`** — it is the contract the pages rely on:
 
-   | Key                                                                                           | Used by                                   |
-   | --------------------------------------------------------------------------------------------- | ----------------------------------------- |
-   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox |
-   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter      |
-   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                       |
-   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                            |
-   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                           |
-   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                           |
+   | Key                                                                                           | Used by                                    |
+   | --------------------------------------------------------------------------------------------- | ------------------------------------------ |
+   | `slug`, `label`, `tagline`, `blurb`, `runtime`                                                | header, chooser, home, `<title>`, sandbox  |
+   | `editorLanguage`, `sandboxStarter`                                                            | the sandbox editor: grammar + initial code |
+   | `themes`, `themeMap`, `themeLabel`                                                            | cheatsheet, QCM chips, drills filter       |
+   | `questions`, `byTheme`, `levelRank`                                                           | QCM                                        |
+   | `generateQuestions`, `shuffleOptions`                                                         | QCM (variants)                             |
+   | `drills`, `drillsByTheme`, `runnableDrills`                                                   | drills, sandbox                            |
+   | `drillSolution`, `drillSource`, `drillStarter`, `normalizeCode`, `renderTokens`, `paletteFor` | drills, sandbox                            |
 
    `python/track.ts` builds it, and the `Track` type in `src/lib/types.ts` is the contract
    `svelte-check` enforces.
@@ -150,8 +166,10 @@ from the track registry. To add a language:
 
 4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
    `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
-   and a `load()` that dynamically imports the module. Nothing else changes: the sandbox page, the
-   progress window and the cache are already generic.
+   and a `load()` that dynamically imports the module — and list the `.apk` files it installs in
+   `runner/packages.json` (see _Runtimes_). Two more keys describe its editor: `editorLanguage`, the
+   highlight.js grammar name, and `sandboxStarter`, the code the editor holds before a keystroke.
+   Nothing else changes: the sandbox page, the progress window and the cache are already generic.
 
 Nothing else to touch: no route, no component, no script knows a language by name.
 
@@ -240,7 +258,7 @@ and optionally `stop` — and exposing it from the track:
 export const runtime: TrackRuntime = {
 	id: 'sql',
 	label: 'SQLite 3',
-	bytes: 8_000_000,
+	bytes: 11_000_000,
 	load: async () => (await import('./runner/kernel.ts')).default
 };
 ```
@@ -257,8 +275,20 @@ What you get without writing anything else:
 - **Out of the build**: assets are served from `PUBLIC_RUNTIME_BASE_URL`, deleted from `build/` by
   `scripts/prune-runtime.mjs` unless you ask for `build:full`.
 
-`scripts/fetch-runtime.mjs` is the Python one (pinned version, sha256, `manifest.json` with the file
-sizes the progress bar needs). A second interpreter adds its own download list, in the same shape.
+`scripts/fetch-runtime.mjs` fetches everything the guest may ask for, from two kinds of descriptor, so
+a second interpreter never edits it:
+
+```
+src/lib/runtime/assets.json            the host: the kernel, the Alpine image, the apk index (sha256)
+src/lib/tracks/<track>/runner/packages.json
+                                       the .apk files that track installs (sha256)
+```
+
+The script downloads what is missing or wrong (pinned by version **and** sha256), writes
+`runtime/manifest.json` — the version the browser keys its cache on, and the size of every file the
+progress bar needs — and prints what each track transfers on a first visit. The manifest is shared by
+every track; a runtime reports the sum of its own file list (`totalBytes` in `lib/runtime/base.ts`),
+so entering SQLite first counts ~10 MB, not the union.
 
 ## Sandbox (real Python)
 
@@ -277,7 +307,7 @@ Python level:
    execution (`exec`, with an `AbortSignal` so a runaway loop is killed).
 
 The editor (`lib/components/CodeEditor.svelte`) is a transparent textarea over a highlighted `<pre>`
-(highlight.js, Python only), with a synced line-number gutter; `Tab` indents, and its height follows
+(highlight.js, one grammar per track), with a synced line-number gutter; `Tab` indents, and its height follows
 the number of lines within a fixed range.
 
 The harness gets `{"solution": ..., "examples": ...}` on stdin and prints one JSON line: per example
@@ -297,6 +327,49 @@ Limits to know about:
 - **Standard library only**: the numpy and pandas themes stay token-only on `/python/drills/`.
 - **15 s per run**: a hanging program is killed (SIGKILL) and the sandbox stays usable.
 - The guest runs as root in `/tmp/drills`; changing it would only add friction.
+
+## Sandbox (real SQLite)
+
+`/sql/sandbox/` boots the same Linux guest, installs the `sqlite` package (1.1 MB, its `readline`
+dependency included) and runs the real `sqlite3` command-line tool: the engine production uses, not
+a parser that imitates one.
+
+- **Free run**: the editor's script goes to `sqlite3 -batch :memory:` with `.headers on` and
+  `.mode box` prepended, so `select 1;` prints a table. A script that sets its own `.mode` still
+  wins — dot commands run in order.
+- **Drills**: a drill is a whole script — `signature` declares the tables and their rows, the tokens
+  rebuild the query. Each example is one `sqlite3` run against a **fresh in-memory database**, so a
+  drill that writes never leaks its state into the next case. An example's `setup` is injected at the
+  script's `-- data` marker — after the declared tables, before the query — which is how the edge
+  case changes the data the query sees. `NULL` prints as `NULL` (`.nullvalue`) so it stays
+  distinguishable from an empty string.
+- **Grading happens in the page**, not in the guest: the SQLite CLI emits no JSON. Rows are compared
+  after trimming trailing spaces; `error: <message>` means the script must fail, `-- <note>` means
+  "look, no verdict". The `RuntimeModule` contract is unchanged — `runDrill(source, examples)` still
+  returns the same `DrillReport`.
+- **~10 MB on first use**, 15 s per run, same browser requirement (JSPI) and same cache.
+- `PRAGMA foreign_keys` is per connection and off by default: the sandbox enables nothing, so a
+  drill that relies on it says so.
+
+## Sandbox (real bash)
+
+`/bash/sandbox/` boots the same Linux guest and installs the `bash` package (1.2 MB with `jq`,
+`oniguruma` and `readline`) — a real bash 5.3, not BusyBox's `ash`: the track teaches
+`[[ ]]`, arrays and `${v//a/b}`, which `ash` rejects.
+
+- **Free run**: the editor's script goes to `bash -s`, so it behaves like a dropped snippet. A
+  runaway loop is killed after 15 s like everywhere else.
+- **Drills**: a drill is a function. `signature` is its opening line (`count_lines() {`), the tokens
+  are the body, and the page closes the brace before running it. Each example is a command line
+  calling the function, compared on **stdout** (trailing newlines stripped); an expected value
+  starting with `~` is a note, reported as `manual`.
+- **The harness is a shell script** (`runner/harness.sh`): it sources the candidate solution once,
+  then evaluates each example in a subshell. `jq` is installed in the guest so it reads the same
+  `{solution, examples}` JSON as the Python harness — one protocol, every language.
+- **~10.1 MB on first use** (the kernel and image are shared; the bash packages add ~1.2 MB), then
+  the Cache Storage entry every track uses.
+- **BusyBox applets, not GNU coreutils**: `find -printf`, `grep -P` and `xargs -d` do not exist. The
+  fiches and the drills stay inside what the guest ships.
 
 ## Deploy
 
@@ -362,7 +435,8 @@ is MIT, but the kernel bundle it boots is **GPL-2.0** (Linux 7.3 and BusyBox 1.3
 `static/runtime/` — `pnpm run build:full`, or the same directory on a CDN — means distributing that
 binary, so keep `runtime/vendor/unkernel/THIRD-PARTY.md` next to it: it names the source of every
 component it carries, which is what the GPL asks for. The Alpine packages keep their own licenses
-too.
+too: SQLite is public domain, its `sqlite3` CLI needs `readline` (**GPL-3.0-or-later**), and ncurses is
+X11.
 
 ## Project layout
 
@@ -405,6 +479,12 @@ src/
         runner/kernel.ts        boots unkernel, installs Python, runs code in the guest (RuntimeModule)
         runner/harness.py       the example runner
         runner/fixtures.json    files the drills read (a.txt, data.json, data/...)
+        runner/packages.json    the .apk files this track installs, pinned by sha256
+      sql/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        installs sqlite3, runs free SQL and grades drills in the page
+        runner/marker.ts        the `-- data` line between a drill's tables and its query
+        runner/packages.json    sqlite3, readline, ncurses
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     types.ts                    the data contract: Localized, Question, Drill, Theme, Track
@@ -418,9 +498,10 @@ src/
 src/env.ts                      declared environment variables (PUBLIC_RUNTIME_BASE_URL)
 src/hooks.server.ts             writes <html lang> at prerender time
 scripts/check-data.ts           data validation, message parity, every track and locale
-scripts/fetch-runtime.mjs       downloads the interpreter assets + manifest.json
+scripts/fetch-runtime.mjs       downloads the interpreter assets from the descriptors + manifest.json
 scripts/prune-runtime.mjs       keeps them out of build/
-scripts/fetch-runtime.mjs       sandbox assets, pinned by version and sha256
+scripts/verify-sql-drills.mjs   runs every SQL drill example through the local sqlite3
+scripts/verify-javascript-drills.mjs  runs every JS drill through the sandbox harness
 ```
 
 ## Mobile design notes

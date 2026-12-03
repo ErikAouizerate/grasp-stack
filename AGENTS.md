@@ -9,7 +9,8 @@ comments, docs, commits and this file in English.** Site content is French **and
 ## What this repo is
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, token drills and a real interpreter
-in the page. One **track** per language (`python` today), fully prerendered, no backend, no
+in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript` today), fully
+prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
 The product argument, because it decides most copy and content choices: an LLM writes the syntax,
@@ -27,7 +28,8 @@ pnpm run check:types         # svelte-check, strict
 pnpm run lint                # ESLint, Tailwind class hygiene included
 pnpm run format              # Prettier
 pnpm run build               # lean build: ~2 MB, interpreter assets pruned
-pnpm run build:full          # same + static/runtime/ inside build/ (~29 MB)
+pnpm run build:full          # same + static/runtime/ inside build/ (~52 MB)
+node --experimental-strip-types scripts/verify-javascript-drills.mjs   # every JS drill through its harness
 ```
 
 **Done means:** `pnpm run check`, `pnpm run check:types`, `pnpm run lint` and `pnpm run build` all green,
@@ -89,6 +91,9 @@ Rules that keep the seam honest:
   writes at (`at(level, draw)`), so the level filter keeps working on variants.
 - A drill has two examples, one nominal and one edge case, and its tokens must render the reference
   solution exactly. Decoys are real mistakes, not random strings.
+- A drill is a **function**: python drills a `def`, bash drills a `name() {`, and the tokens are the
+  body — `drillSource` adds the last line (`}`). Examples are calls, so a body that prints nothing
+  fails instead of passing on an empty comparison.
 - Drills assume the harness prelude (`runner/harness.py`), and the page shows that prelude. Anything
   outside it stays token-only — that is why `numpy` and `pandas` drills never reach the sandbox.
 - Tone: direct, dense, `tu`, no marketing, no emoji. Inline code in backticks — the `Inline`
@@ -120,13 +125,27 @@ server, no proxy.
 - The module reports a stage id and a `RuntimeFailure` **code**. Sentences live in `messages/*.json`
   and are looked up through `runtimeFailureLabel`: a French or English string in the runtime is a bug.
 - Assets live outside the build, behind `PUBLIC_RUNTIME_BASE_URL`, and are cached in Cache Storage
-  keyed by `runtime/manifest.json`'s version. Every asset is pinned by version **and** sha256 in
-  `scripts/fetch-runtime.mjs`, which also writes the per-file sizes the progress bar needs.
+  keyed by `runtime/manifest.json`'s version. What the host needs (kernel, image, apk index) is pinned
+  by version **and** sha256 in `src/lib/runtime/assets.json`; what a track installs is pinned in
+  `src/lib/tracks/<slug>/runner/packages.json`. `scripts/fetch-runtime.mjs` reads both and writes the
+  per-file sizes the progress bar needs — adding an interpreter never edits that script.
+- The manifest is shared by every track, so a runtime reports the sum of **its own** files
+  (`totalBytes` in `src/lib/runtime/base.ts`), never `manifest.total`.
 - Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
   (`pass`, `fail`, `manual`). A run is killed after 15 s, never queued.
+- A toolchain that cannot emit JSON (SQLite's CLI) grades **in the page**, inside its own kernel: the
+  `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
+  in that track's `drills/helpers.ts`.
+- A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
+  `CodeEditor.svelte`) and `sandboxStarter` (the code the editor holds before a keystroke).
+- `bash` is not BusyBox `ash`: its `runner/packages.json` installs `bash` and `jq` (~1.2 MB, ~10.1 MB
+  with the shared guest) because the track teaches `[[ ]]`, arrays and `${v//a/b}`, which `ash`
+  rejects. `jq` keeps the Python harness protocol (`{solution, examples}` JSON) for a shell script
+  that sources the solution and compares stdout. The applets stay BusyBox: no `find -printf`, no
+  `grep -P`, no `xargs -d` in any drill or fiche.
 - Modern browsers only (JSPI). The page checks support before downloading anything.
 
 ## Styling
@@ -156,21 +175,18 @@ the **shared** checkout and must stay clean.
 
 ## What comes next (not started)
 
-The plan for the coming tracks lives outside this repo, in `~/workspace/grasp-stack-mission`:
-`PROMPT.md` (the session brief), `TRACKS.md` (the ordered backlog: `sql`, `bash`, `javascript`,
-`typescript`, `node`, frameworks, ORMs…) and its own `AGENTS.md` (older practices — **this file wins
-where they differ**).
+The backlog lives in `TRACKS.md` at the repo root: `sql`, `bash`, `javascript`, `typescript`, `node`,
+frameworks, ORMs… in dependency order. Its procedure is in `~/workspace/grasp-stack-mission`:
+`PROMPT.md` (the session brief) and an older `AGENTS.md` (**this file wins where they differ**).
 
-None of it is implemented here yet: there is no `TRACKS.md` at the repo root, and `python` is still
-the only track. **Do not start a track without the operator asking for it.** When they do, that
-brief is the procedure: claim the line, work in an isolated worktree on `track/<slug>`, verify, hand
-over the merge commands.
+**Do not start a track without the operator asking for it.** When they do: claim the line in
+`TRACKS.md` (one atomic commit, that file only), work in an isolated worktree on `track/<slug>`,
+verify, then hand over the merge commands — or merge when the operator explicitly asked for it.
 
-What a new track needs, for reference: `src/lib/tracks/<slug>/` (`track.ts`, `themes.ts`,
+A track is implemented, not declared: `src/lib/tracks/<slug>/` (`track.ts`, `themes.ts`,
 `localized.ts`, `cheatsheet/{fr,en}/<theme>.md`, `questions/<theme>.ts`, `drills/<theme>.ts`,
-`generators/index.ts`, `runner/` when the sandbox runs it), one line in `builders`, and a
-`TrackRuntime`. Volume per track: 8-10 themes, ~120 curated questions, 3-5 generators, ~40 drills,
-each in both locales.
+`generators/index.ts`, `runner/` when the sandbox runs it), one line in `builders`, one
+`runner/packages.json`, and a `TrackRuntime`. `sql` is the worked example.
 
 ## Delegation (pi-subagents)
 
@@ -183,6 +199,13 @@ Authorised, bounded, and the parent session keeps intent, routing, merges and ac
   outside the list";
 - children start cold: paste the contract and the content model, never "do theme 3";
 - a failed lane stops the wave: report the lane, the command and the failing file. No retry loop.
+- a worktree the harness manages is **deleted when the run ends**, branch included, unless the child
+  committed. Two lanes lost their files that way. So either the brief says "commit before you reply",
+  or the parent creates the worktree itself and passes it as `cwd`. The session transcript still holds
+  every `write`/`edit` call, which is how the lost work was recovered (`/tmp/grasp-sql/replay.py`);
+  the gates, not the recovery, are what accepted it.
+- a reviewer without a shell reports static findings only. Ask for execution tools when the review
+  must run commands, and say in the brief which claims have already been machine-checked.
 
 ## Don'ts
 

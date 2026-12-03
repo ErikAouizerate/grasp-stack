@@ -23,7 +23,11 @@ export type Level = 'facile' | 'moyen' | 'difficile';
  */
 export type Localized = string | Record<Locale, string>;
 
-/** `['is_even(4)', 'True']`: one drill example, input and expected output. */
+/**
+ * One drill example: the case's setup and the output it must produce.
+ * `['is_even(4)', 'True']` in Python (an expression to evaluate);
+ * `['INSERT INTO t VALUES (3);', '1|2']` in SQL (the row that changes the data).
+ */
 export type Example = [string, string];
 
 export type ThemeSeed = {
@@ -123,19 +127,21 @@ export type Track = {
 	/** Language-neutral: a name, not prose. */
 	tagline: string;
 	/**
+	 * The highlight.js grammar the sandbox editor loads for this track (`bash`,
+	 * `python`, …). A track that has no grammar still gets a plain editor.
+	 */
+	editorLanguage: string;
+	/**
+	 * What the sandbox editor holds before the user picks a drill. It is code, so
+	 * it lives with the track, not in the page: `src/routes/` names no language.
+	 */
+	sandboxStarter: string;
+	/**
 	 * The interpreter the sandbox boots: a lazy loader plus the label the UI
 	 * shows. It sits behind `load()` so its code and its assets stay out of the
 	 * initial bundle and out of the build (see `lib/runtime/base.ts`).
 	 */
 	runtime: TrackRuntime;
-	/**
-	 * The highlight.js grammar of the sandbox editor. A track whose grammar is
-	 * not registered yet still gets a plain editor, so this is a hint, not a
-	 * requirement.
-	 */
-	language: string;
-	/** What the sandbox editor holds before the reader types anything. */
-	sample: string;
 	lang: Locale;
 	blurb: string;
 	themes: Theme[];

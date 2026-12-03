@@ -3,7 +3,7 @@
  * the pages lean on. Only `title`, `prompt` and `why` are prose: `answer`,
  * `solution`, `signature`, `decoys` and `examples` are code and are written once.
  */
-import { defaultLocale, getLocale, m } from '../../../i18n/index.ts';
+import { defaultLocale, getLocale } from '../../../i18n/index.ts';
 import type { Drill, DrillCode, DrillSeed, Locale, Rng, Token } from '../../../types.ts';
 import { shuffled } from '../../../random.ts';
 import { localized } from '../localized.ts';
@@ -120,9 +120,14 @@ export function drillSource(drill: DrillCode): string {
 	return `${drill.signature}\n${body}\n}`;
 }
 
+const starterComment = {
+	fr: '// Écris la déclaration complète, puis teste.',
+	en: '// Write the full declaration, then test.'
+};
+
 /** What the sandbox puts in the editor when a drill is opened. */
 export function drillStarter(drill: DrillCode, lang = defaultLocale): string {
-	if (!drill.signature) return `// ${m['drills.starterComment']({}, { locale: lang })}\n`;
+	if (!drill.signature) return `${localized(starterComment, lang)}\n`;
 	return `${drill.signature}\n\n}`;
 }
 

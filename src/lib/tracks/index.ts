@@ -8,12 +8,16 @@
  */
 import { defaultLocale, getLocale, locales } from '../i18n/index.ts';
 import type { Track } from '../types.ts';
+import { buildTrack as buildBashTrack } from './bash/track.ts';
 import { buildTrack as buildJavascriptTrack } from './javascript/track.ts';
 import { buildTrack as buildPythonTrack } from './python/track.ts';
+import { buildTrack as buildSqlTrack } from './sql/track.ts';
 
 const builders: Record<string, (lang?: unknown) => Track> = {
-	javascript: buildJavascriptTrack,
-	python: buildPythonTrack
+	python: buildPythonTrack,
+	sql: buildSqlTrack,
+	bash: buildBashTrack,
+	javascript: buildJavascriptTrack
 };
 
 export const trackSlugs: string[] = Object.keys(builders);

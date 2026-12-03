@@ -39,11 +39,9 @@ export const blurb: Record<Locale, string> = {
 	en: 'Coercion, closures, `this`, prototypes, promises: the rules the engine applies, not the ones you think you read.'
 };
 
-/** The highlight.js grammar of the sandbox editor. */
-export const language = 'javascript';
-
-/** What the sandbox editor holds before the reader types anything. */
-export const sample = 'const xs = [3, 1, 10];\nconsole.log(xs.sort());\n';
+/** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
+export const editorLanguage = 'javascript';
+export const sandboxStarter = 'const xs = [3, 1, 10];\nconsole.log(xs.sort());\n';
 
 const cache = new Map<Locale, Track>();
 
@@ -58,8 +56,8 @@ export function buildTrack(lang: unknown = defaultLocale): Track {
 		label,
 		tagline,
 		runtime,
-		language,
-		sample,
+		editorLanguage,
+		sandboxStarter,
 		lang: locale,
 		blurb: localized(blurb, locale),
 		themes,
