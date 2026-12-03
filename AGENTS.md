@@ -29,7 +29,7 @@ pnpm run check:types         # svelte-check, strict
 pnpm run lint                # ESLint, Tailwind class hygiene included
 pnpm run format              # Prettier
 pnpm run build               # lean build: ~2 MB, interpreter assets pruned
-pnpm run build:full          # same + static/runtime/ inside build/ (~73 MB)
+pnpm run build:full          # same + static/runtime/ inside build/ (~91 MB)
 pnpm run verify:<slug>       # every drill of that track, through a local interpreter
 ```
 

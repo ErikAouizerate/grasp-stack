@@ -350,7 +350,7 @@ more (`import numpy as np`) declares it in its own `setup`.
 
 Limits to know about:
 
-- **~42 MB on first use**, cached in Cache Storage afterwards (`lib/runtime/base.ts`), so a second
+- **~61 MB on first use**, cached in Cache Storage afterwards (`lib/runtime/base.ts`), so a second
   visit boots from disk. The _install_ is repeated at each page load (~3 s) because the guest's disk
   is in memory; there is no persistence.
 - **Downloaded when you enter the track**, not when you reach the sandbox: a small window reports
@@ -440,7 +440,7 @@ first visit. Caching is already wired: `/runtime/*` is `immutable` (asset URLs c
 version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*` is `immutable`.
 
 **Bandwidth.** The Hobby plan includes 100 GB a month, and a first visit to a track downloads between
-10 MB (`sql`, `bash`) and 42 MB (`python`, numpy and pandas included): `build:full` covers roughly
+10 MB (`sql`, `bash`) and 61 MB (`python`, numpy and pandas included): `build:full` covers roughly
 2 500 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
 (Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
 `PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `pnpm run build` for

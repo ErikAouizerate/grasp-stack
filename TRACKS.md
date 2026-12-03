@@ -36,7 +36,7 @@ records whether the guest runs that track's drills for real.
 
 The `python` track (14 themes, 501 questions, 77 drills) predates the tiers and sits above both. The
 guest installs `py3-numpy` and `py3-pandas` from Alpine's `community` repository, so every python
-drill runs for real, numpy and pandas included (42.5 MB on a first visit).
+drill runs for real, numpy and pandas included (60.6 MB on a first visit).
 
 ## Queue
 

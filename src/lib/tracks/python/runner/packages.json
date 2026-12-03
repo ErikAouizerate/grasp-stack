@@ -22,5 +22,13 @@
 	"community/aarch64/py3-numpy-2.4.6-r0.apk": "c6b8e6576c4d06732a78732aa9e73ac2f11123a0d79dc89db3cd0af8e17350c6",
 	"community/aarch64/py3-pandas-3.0.3-r0.apk": "031af0ce0d8f2564f1e627547b81e55764c53994ea246ca5c0599fd972c14ade",
 	"community/aarch64/openblas-0.3.30-r2.apk": "ed19e3c1f0242b21462f551116a87a90bb24e4d440b4938dcf36e24e0b71ade4",
-	"community/aarch64/py3-tzdata-2026.4-r0.apk": "aee97f938c9e55646888541c940412dad3162a0716e7f10f31341e346147dc68"
+	"community/aarch64/py3-tzdata-2026.4-r0.apk": "aee97f938c9e55646888541c940412dad3162a0716e7f10f31341e346147dc68",
+	"community/aarch64/py3-numpy-pyc-2.4.6-r0.apk": "49e6bfdedc061749eaf4f905b284797cdf0d67eb837a175c0cce611c0680f32f",
+	"community/aarch64/py3-pandas-pyc-3.0.3-r0.apk": "ad36dc6b1e4ec5ffb0af9127db21bc069fd5f2cf7121a81de2c48393d1cf2334",
+	"community/aarch64/py3-tzdata-pyc-2026.4-r0.apk": "d98de757d62ff545458f32880895745462cb8458c5c256182852153d969b859d",
+	"main/aarch64/py3-dateutil-pyc-2.9.0-r4.apk": "608301872117d08e55e4302fe7a7ffbfa9196a4b133ab44d5970d41c5083c841",
+	"main/aarch64/py3-tz-pyc-2026.6-r0.apk": "0efe029c3bca72363bb60a100182fa8c5c847e5fdd8df1d7ec659b3ad657ba64",
+	"main/aarch64/py3-attrs-pyc-26.1.0-r0.apk": "44f386d9b29627953717c9c6f22c4e5fc217d381f18b7d62416568c24d62b7a3",
+	"community/aarch64/py3-numpy-tests-2.4.6-r0.apk": "7e84a1ddce2d4edb4f745e31faf11062b1735c4d46615f0003982dbca4d776a1",
+	"community/aarch64/py3-pandas-tests-3.0.3-r0.apk": "f94c6f83008fa0672c76a399cdbe338f9b5171dfe06a9f5c181c30c1a7a01201"
 }

@@ -2,7 +2,7 @@
  * Where the interpreter assets live, and how they are cached.
  *
  * They are *not* part of the build: `npm run build` writes a few megabytes of
- * site, and `runtime/` (42 MB for Python) is deployed separately and served by
+ * site, and `runtime/` (61 MB for Python) is deployed separately and served by
  * `PUBLIC_RUNTIME_BASE_URL` — a `/runtime/` sub-path on the same host, or a
  * CDN. Nothing is fetched until the user enters a track that needs it.
  *
@@ -18,7 +18,7 @@ import { RuntimeFailure } from './types.ts';
 /**
  * Base URL of the runtime assets, always with a trailing slash. It is declared
  * in `src/env.ts` and inlined at build time: the deployment decides where the
- * 42 MB live (`.env`), the code never hard-codes the host.
+ * 61 MB live (`.env`), the code never hard-codes the host.
  */
 export const runtimeBase: string = PUBLIC_RUNTIME_BASE_URL.endsWith('/')
 	? PUBLIC_RUNTIME_BASE_URL
