@@ -56,6 +56,10 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/go/qcm/`                | 120 curated questions + variants                         |
 | `/<locale>/go/drills/`             | 40 functions written from **two progressive hints**      |
 | `/<locale>/go/sandbox/`            | a real Go 1.26 in the page (same guest)                  |
+| `/<locale>/django/cheatsheet/`     | 10 themed cheatsheets                                    |
+| `/<locale>/django/qcm/`            | 122 curated questions + variants                         |
+| `/<locale>/django/drills/`         | 40 functions written from **two progressive hints**      |
+| `/<locale>/django/sandbox/`        | a real Django 5.2 on the Python guest (+5.8 MB)          |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -135,6 +139,7 @@ pnpm run verify:express # same for Express: the harness, from the pinned npm tre
 pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
 pnpm run verify:react   # same for React: the npm tree unpacked, React rendered into jsdom
 pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
+pnpm run verify:django  # same for Django: the host's Django 5.2 + the track's harness.py
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
 pnpm run format       # Prettier on the source
@@ -513,6 +518,32 @@ it itself — the site serves the tree the way it serves the `.apk` files.
 - **0 MB on top of the `javascript` track**: same packages, same cache entry, and `pnpm run
 verify:typescript` typechecks every drill body and runs its examples on the host.
 
+## Sandbox (real Django)
+
+`/django/sandbox/` boots the shared Linux guest, installs `python3` and then `py3-django` from
+Alpine's `community` repository (+5.8 MB of packages, 36.4 MB on a first visit), and runs a real
+Django 5.2 inside it. Nothing is emulated: the ORM, `QuerySet`, transactions and the sqlite3 file
+are the framework's own.
+
+- **The guest receives a tiny project** (`runner/project/`): the `shop` app with four models
+  (`Author`, `Publisher`, `Tag`, `Book`) and six fixture rows. A drill imports `Book` by name instead
+  of declaring a schema, and the cheatsheet shows the same models.
+- **Drills** go through `runner/harness.py`, which configures the settings, builds the schema with
+  `schema_editor` and seeds it once per run, then wraps **each example in a transaction it rolls
+  back**: an example that writes rows never decides the verdict of the next one, and nothing has to
+  be rebuilt between two of them. `--prelude` prints what a drill may import (the models, `Sum`,
+  `Q`, `F`, `transaction`, the HTTP layer), `--free` runs the sandbox editor on the seeded database.
+- **Django REST Framework has no apk**, so it is not in the guest: DRF lives in the QCM and in its
+  cheatsheet, and the drills of the `api` theme work on the Django layer underneath (`JsonResponse`,
+  `request.body`, status codes, payload validation), which is what decides the body when a
+  serializer is wrong. Every drill of that theme runs in the guest.
+- **Measured, then pinned**: `apk add --simulate python3 py3-django` in the guest lists 25 packages,
+  each one fetched, hashed and pinned in `runner/packages.json`; `prepare:runtime` reports 36.4 MB
+  on a first visit, and the `python3` apks are the same URLs the `python` track already caches, so a
+  visitor who practised Python pays 5.8 MB, not 36.
+- **`pnpm run verify:django`** runs every drill example through the same harness on the host, and
+  fails on a `manual` verdict: an expected value that is not a literal grades nothing.
+
 ## Sandbox (real React)
 
 `/react/sandbox/` boots the same guest and installs the same `nodejs` packages as the
@@ -601,7 +632,7 @@ version), `/runtime/vendor/*` and `manifest.json` revalidate, `/_app/immutable/*
 
 **Bandwidth.** The Hobby plan includes 100 GB a month, and a first visit to a track downloads between
 10 MB (`sql`, `bash`) and 136 MB (`go`, toolchain and build cache included; 61 MB for `python`, numpy
-and pandas included): `build:full` covers roughly 730 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
+and pandas included; 36 MB for `django`): `build:full` covers roughly 730 to 10 000 first visits. The Cache Storage means a returning visitor downloads nothing. To remove the ceiling: publish `static/runtime/` to something with free egress
 (Cloudflare R2, Backblaze B2 behind Cloudflare, GitHub releases behind jsDelivr), set
 `PUBLIC_RUNTIME_BASE_URL` in the Vercel project, and switch the build command to `pnpm run build` for
 a ~2 MB deployment. That base must let the browser read the files cross-origin
@@ -693,6 +724,12 @@ src/
         runner/harness.mjs      one ES module per run: Express, request(), the solution, the probes
         runner/npm.json         the pinned tarball of the tree (package-lock.json is committed)
         runner/packages.json    the nodejs pins, as javascript: nothing more from apk
+      django/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        the python guest + py3-django, the project written at /tmp/drills
+        runner/harness.py       configures Django, seeds the schema, one rolled-back transaction per example
+        runner/project/shop/    the fixture app: four models and the six rows every drill starts from
+        runner/packages.json    python3, py3-django, asgiref, sqlparse, tzdata: 25 pins
       react/
         track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
         runner/kernel.ts        the node guest + React, React DOM and jsdom at /tmp/app
