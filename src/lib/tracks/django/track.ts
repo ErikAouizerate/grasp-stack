@@ -20,7 +20,7 @@ import { themesFor } from './themes.ts';
 export const slug = 'django';
 export const label = 'Django';
 /** Language-neutral: these are names, not prose. */
-export const tagline = 'ORM, migrations, vues, DRF';
+export const tagline = 'ORM, migrations, views, DRF';
 
 /**
  * The interpreter the sandbox boots. `load()` is a dynamic import: the runner

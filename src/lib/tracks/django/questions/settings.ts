@@ -33,8 +33,8 @@ export const questions = [
 		],
 		0,
 		{
-			fr: 'Une app déclare ses dépendances dans son `AppConfig` : `admin` exige `contenttypes` et `auth`, et `admin.E406` le dit au démarrage.',
-			en: 'An app declares its dependencies in its `AppConfig`: `admin` requires `contenttypes` and `auth`, and `admin.E406` says so at startup.'
+			fr: 'Une app déclare ses dépendances dans son `AppConfig` : `admin` exige `contenttypes` (`admin.E401`) et `auth` (`admin.E405`), et le contrôle système le dit au démarrage.',
+			en: 'An app declares its dependencies in its `AppConfig`: `admin` requires `contenttypes` (`admin.E401`) and `auth` (`admin.E405`), and the system check says so at startup.'
 		}
 	),
 	q(

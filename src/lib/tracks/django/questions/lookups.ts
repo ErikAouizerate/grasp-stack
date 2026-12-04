@@ -76,19 +76,19 @@ export const questions = [
 	q(
 		'difficile',
 		{
-			fr: '`B.objects.filter(tags__name="sf", tags__name="essai")` : que rend-il ?',
-			en: '`B.objects.filter(tags__name="sf", tags__name="essai")`: what does it return?'
+			fr: 'Un livre porte les tags `sf` et `classique`. Que rend `Book.objects.filter(tags__name="sf", tags__name__startswith="class")` ?',
+			en: 'A book carries the `sf` and `classique` tags. What does `Book.objects.filter(tags__name="sf", tags__name__startswith="class")` return?'
 		},
 		[
-			{ fr: 'Rien : la même jointure ne peut pas valoir deux noms', en: 'Nothing: the same join cannot hold two names' },
-			{ fr: 'Les objets qui portent les deux tags', en: 'The objects carrying both tags' },
-			{ fr: 'Les objets qui portent l’un ou l’autre', en: 'The objects carrying either one' },
-			{ fr: '`ValueError` : clé dupliquée dans `filter`', en: '`ValueError`: duplicate key in `filter`' }
+			{ fr: 'Rien : la même jointure ne peut pas porter les deux valeurs', en: 'Nothing: the same join cannot hold both values' },
+			{ fr: 'Le livre qui porte les deux tags', en: 'The book carrying both tags' },
+			{ fr: 'Les livres qui portent l’un ou l’autre', en: 'The books carrying either one' },
+			{ fr: 'Une erreur : deux conditions sur une même relation', en: 'An error: two conditions on one relation' }
 		],
 		0,
 		{
-			fr: 'Deux conditions sur la même relation dans un `filter` partagent une jointure : pour croiser deux tags, il faut deux `filter` chaînés, chacun avec sa jointure.',
-			en: 'Two conditions on the same relation inside one `filter` share a single join: to intersect two tags you need two chained `filter` calls, each with its own join.'
+			fr: 'Les arguments d’un même `filter` partagent une jointure : chaque ligne de `shop_tag` doit satisfaire les deux conditions. Deux `filter` chaînés font deux jointures, et trouvent le livre.',
+			en: 'The arguments of one `filter` share a join: each `shop_tag` row must satisfy both conditions. Two chained `filter` calls make two joins and find the book.'
 		}
 	),
 	q(

@@ -54,8 +54,8 @@ Deux conditions sur **la même** relation dans un seul `filter` partagent une
 jointure, donc ne peuvent pas être satisfaites par deux lignes différentes :
 
 ```python
-Book.objects.filter(tags__name="sf", tags__name="essai")   # rien
-Book.objects.filter(tags__name="sf").filter(tags__name="essai")  # deux jointures, OK
+Book.objects.filter(tags__name="sf", tags__name__startswith="class")         # []
+Book.objects.filter(tags__name="sf").filter(tags__name__startswith="class")  # 1 livre
 ```
 
 ## `F` pour comparer deux colonnes

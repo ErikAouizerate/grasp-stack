@@ -126,7 +126,7 @@ export const questions = [
 			en: 'Inside `with transaction.atomic():`, an exception leaves the block. What happens to what was written in it?'
 		},
 		[
-			{ fr: 'Tout est annulé : le bloc est un point de reprise', en: 'Everything is rolled back: the block is a savepoint' },
+			{ fr: 'Tout est annulé : le bloc est une transaction', en: 'Everything is rolled back: the block is a transaction' },
 			{ fr: 'Tout est validé, l’exception est indépendante', en: 'Everything is committed, the exception is unrelated' },
 			{ fr: 'Seule la requête en cours est annulée', en: 'Only the current query is rolled back' },
 			{ fr: 'Django valide puis rejoue l’exception', en: 'Django commits then re-raises the exception' }
@@ -146,7 +146,7 @@ export const questions = [
 		[
 			{ fr: '`TransactionManagementError` : la transaction est cassée', en: '`TransactionManagementError`: the transaction is broken' },
 			{ fr: 'La requête passe, l’erreur est ignorée', en: 'The query runs, the error is ignored' },
-			{ fr: 'La requête passe sur un point de reprise implicite', en: 'The query runs on an implicit savepoint' },
+			{ fr: 'La requête passe sur un point de sauvegarde implicite', en: 'The query runs on an implicit savepoint' },
 			{ fr: 'Django relance l’exception d’origine', en: 'Django raises the original exception again' }
 		],
 		0,

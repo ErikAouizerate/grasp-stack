@@ -184,11 +184,13 @@ server, no proxy.
   `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
   in that track's `drills/helpers.ts`.
 - An expected value that is not a literal grades nothing: the harness answers `manual` and the page
-  shows it without a verdict. `verify:<slug>` therefore fails on a `manual` whose expected value is
-  not a note — a drill is rewritten so it returns a literal, never left ungraded.
-- When part of a framework has no apk (DRF for `django`), that part lives in the QCM and the fiche and
-  the drills stay on the layer the guest really runs (`JsonResponse`, status codes, payload
-  validation). A theme is never left without drills, and no interpreter is emulated to get them.
+  shows it without a verdict. `verify:django` fails on a `manual` whose expected value is not a note
+  (`-- …`); the other `verify:*` scripts still filter on `fail` only, so a drill is still rewritten to
+  return a literal rather than left ungraded.
+- When part of a framework has no apk (DRF for `django`), that part lives in the QCM and the
+  cheatsheet, and the drills stay on the layer the guest really runs (`JsonResponse`, status codes,
+  payload validation). A theme is never left without drills, and no interpreter is emulated to get
+  them.
 - A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
   `src/lib/highlight.ts`) and `sandboxStarter` (the code the editor holds before a keystroke).
 - `django` runs the ORM in the same python guest: `py3-django` from `community` (+5.8 MB of

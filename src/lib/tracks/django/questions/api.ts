@@ -7,11 +7,11 @@ export const questions = [
 			fr: 'Un `ModelSerializer` déclare `class Meta: model = Book` sans `fields`. Que fait DRF ?',
 			en: 'A `ModelSerializer` declares `class Meta: model = Book` without `fields`. What does DRF do?'
 		},
-		['`ImproperlyConfigured` : `fields` est obligatoire', 'Il expose tous les champs', 'Il n’expose que `id`', 'Il lève à la sérialisation seulement'],
+		['`AssertionError` : `fields` (ou `exclude`) est obligatoire', 'Il expose tous les champs', 'Il n’expose que `id`', 'Il lève au premier `save()` seulement'],
 		0,
 		{
-			fr: 'Depuis DRF 3.3, `fields` (ou `exclude`) est obligatoire : exposer tout un modèle par accident est une fuite, donc ce n’est pas un défaut.',
-			en: 'Since DRF 3.3, `fields` (or `exclude`) is mandatory: accidentally exposing a whole model is a leak, so it is not a default.'
+			fr: 'Depuis DRF 3.3, `fields` (ou `exclude`) est obligatoire, refusé par un `assert` : exposer tout un modèle par accident est une fuite, donc ce n’est pas un défaut.',
+			en: 'Since DRF 3.3, `fields` (or `exclude`) is mandatory, refused by an `assert`: accidentally exposing a whole model is a leak, so it is not a default.'
 		},
 		{ mono: true }
 	),
@@ -158,19 +158,19 @@ export const questions = [
 	q(
 		'difficile',
 		{
-			fr: 'Un sérialiseur imbrique un autre sérialiseur (`author = AuthorSerializer()`) et le champ est envoyé par le client. Que fait `save()` par défaut ?',
-			en: 'A serializer nests another (`author = AuthorSerializer()`) and the client sends that field. What does `save()` do by default?'
+			fr: 'Un `ModelSerializer` imbrique un `AuthorSerializer()` et le client envoie ce champ. Que fait `create()` par défaut ?',
+			en: 'A `ModelSerializer` nests an `AuthorSerializer()` and the client sends that field. What does `create()` do by default?'
 		},
 		[
-			{ fr: 'Rien pour l’imbriqué : l’écriture imbriquée n’est pas automatique', en: 'Nothing for the nested part: nested writes are not automatic' },
+			{ fr: 'Il lève une erreur explicite : l’imbriqué doit être géré à la main', en: 'It raises an explicit error: the nested part has to be handled by hand' },
 			{ fr: 'Il crée l’auteur imbriqué', en: 'It creates the nested author' },
-			{ fr: 'Il lève `NotImplementedError`', en: 'It raises `NotImplementedError`' },
+			{ fr: 'Il ignore le champ, sans erreur', en: 'It ignores the field, without an error' },
 			{ fr: 'Il remplace l’auteur par son `id`', en: 'It replaces the author with its `id`' }
 		],
 		0,
 		{
-			fr: 'Un sérialiseur imbriqué est en lecture seule sauf si `create()`/`update()` du parent écrivent explicitement les objets imbriqués : DRF ne devine pas la transaction.',
-			en: 'A nested serializer is read-only unless the parent’s `create()`/`update()` explicitly writes the nested objects: DRF does not guess the transaction.'
+			fr: '`raise_errors_on_nested_writes` refuse l’écriture imbriquée par défaut : il faut `read_only=True` sur le champ, ou un `create()`/`update()` qui écrit les objets imbriqués lui-même.',
+			en: '`raise_errors_on_nested_writes` refuses nested writes by default: either `read_only=True` on the field, or a `create()`/`update()` that writes the nested objects itself.'
 		}
 	),
 	q(

@@ -14,6 +14,8 @@ the model's `Meta.ordering`.
               4 Anonyme (FR, no birth_year)
     publishers 1 Gallimard (Paris)  2 Le Livre de Poche (Paris)  3 Ace Books (no city)
     tags      sf, classique, essai
+              'La Main gauche de la nuit' carries two tags (sf and classique), which
+              is what makes the twice-joined-filter trap visible in a drill.
 """
 
 from datetime import date
@@ -50,7 +52,7 @@ def load():
         return row
 
     book('Les Villes invisibles', 224, '9.50', date(1972, 11, 1), calvino, gallimard, True, [classique])
-    book('La Main gauche de la nuit', 372, '8.90', date(1969, 1, 1), le_guin, poche, True, [sf])
+    book('La Main gauche de la nuit', 372, '8.90', date(1969, 1, 1), le_guin, poche, True, [sf, classique])
     book('Les Dépossédés', 384, '8.50', date(1974, 5, 1), le_guin, poche, True, [sf])
     book(
         'Si par une nuit d’hiver un voyageur',

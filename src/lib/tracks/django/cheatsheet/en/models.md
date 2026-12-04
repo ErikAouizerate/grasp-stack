@@ -69,8 +69,9 @@ tags = models.JSONField(default=list)     # correct
 tags = models.JSONField(default=[])       # one list for everybody
 ```
 
-`auto_now=True` and `auto_now_add=True` are set by `save()`, never by
-`QuerySet.update()` nor by `bulk_create()`: the column keeps its old value,
+`auto_now=True` and `auto_now_add=True` are set by `pre_save`, hence by
+`save()` **and** by `bulk_create()`. It is `QuerySet.update()` and
+`bulk_update()` that write the SQL themselves: the column keeps its old value,
 without an error.
 
 ```python

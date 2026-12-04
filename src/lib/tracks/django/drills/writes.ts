@@ -49,8 +49,8 @@ export const drills = [
 				en: 'The manager carries a bulk write: it returns the row count and instantiates no object.'
 			},
 			{
-				fr: "`update(price=F('price') * factor)` calcule la nouvelle valeur en base, colonne contre valeur, et rend le nombre de lignes.",
-				en: "`update(price=F('price') * factor)` computes the new value in the database, column against value."
+				fr: "`F('price')` désigne la colonne dans le SQL de l’`update`, et rend le nombre de lignes touchées.",
+				en: "`F('price')` names the column inside the `update`’s SQL, and returns the number of touched rows."
 			}
 		],
 		why: {
@@ -106,12 +106,12 @@ export const drills = [
 				en: 'It is not the Python exception that breaks the transaction, it is the database error: you need a real constraint violation.'
 			},
 			{
-				fr: 'Un `atomic()` imbriqué crée un point de reprise : la violation n’annule que le bloc intérieur, `type(exc).__name__` donne le nom cherché dans l’autre cas.',
+				fr: 'Un `atomic()` imbriqué crée un point de sauvegarde : la violation n’annule que le bloc intérieur, `type(exc).__name__` donne le nom cherché dans l’autre cas.',
 				en: 'A nested `atomic()` creates a savepoint: the violation only rolls back the inner block; `type(exc).__name__` gives the name you want in the other case.'
 			}
 		],
 		why: {
-			fr: 'Une erreur SQL dans un bloc `atomic` marque la connexion comme à annuler : la requête suivante lève `TransactionManagementError` tant qu’on n’est pas sorti du bloc — le `atomic()` imbriqué est le point de reprise qui évite ça.',
+			fr: 'Une erreur SQL dans un bloc `atomic` marque la connexion comme à annuler : la requête suivante lève `TransactionManagementError` tant qu’on n’est pas sorti du bloc — le `atomic()` imbriqué est le point de sauvegarde qui évite ça.',
 			en: 'A SQL error inside an `atomic` block marks the connection as to-roll-back: the next query raises `TransactionManagementError` until the block is left — the nested `atomic()` is the savepoint that avoids it.'
 		}
 	})

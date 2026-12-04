@@ -11,7 +11,7 @@ même code, donc n'appellent ni les mêmes signaux ni les mêmes champs.
 | `obj.save()` | oui | oui | oui | 1 `UPDATE` de toutes les colonnes |
 | `Model.objects.create(...)` | oui | oui | oui | 1 `INSERT` |
 | `qs.update(...)` | non | non | non | 1 `UPDATE` |
-| `bulk_create([...])` | non | non | partiel | 1 `INSERT` par lot |
+| `bulk_create([...])` | non | non | oui | 1 `INSERT` par lot |
 | `get_or_create` | oui | oui | oui | 1 `SELECT` + 0 ou 1 `INSERT` |
 | `update_or_create` | oui | oui | oui | 1 `SELECT` + 1 `UPDATE` |
 
@@ -59,7 +59,7 @@ with transaction.atomic():
     Book.objects.count()                  # TransactionManagementError
 ```
 
-La sortie propre est un `atomic()` imbriqué, qui crée un point de reprise :
+La sortie propre est un `atomic()` imbriqué, qui crée un point de sauvegarde :
 
 ```python
 with transaction.atomic():

@@ -28,8 +28,9 @@ urlpatterns = [
 ]
 ```
 
-Une vue rend **toujours** une réponse : un dict, une liste ou `None` finissent en
-`ValueError`, pas en JSON.
+Une vue rend **toujours** une réponse : `None` est refusé (`ValueError`, « it
+returned None instead »), et un dict ne va pas plus loin — le handler casse sur un
+objet qui n’a pas les attributs d’une réponse.
 
 ## Requête
 

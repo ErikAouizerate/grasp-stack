@@ -28,8 +28,9 @@ urlpatterns = [
 ]
 ```
 
-A view **always** returns a response: a dict, a list or `None` ends in
-`ValueError`, not in JSON.
+A view **always** returns a response: `None` is refused (`ValueError`, “it
+returned None instead”), and a dict goes no further — the handler breaks on an
+object missing a response’s attributes.
 
 ## Request
 

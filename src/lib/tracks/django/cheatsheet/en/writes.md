@@ -11,7 +11,7 @@ same code, so they do not call the same signals nor the same fields.
 | `obj.save()` | yes | yes | yes | 1 `UPDATE` of every column |
 | `Model.objects.create(...)` | yes | yes | yes | 1 `INSERT` |
 | `qs.update(...)` | no | no | no | 1 `UPDATE` |
-| `bulk_create([...])` | no | no | partial | 1 `INSERT` per batch |
+| `bulk_create([...])` | no | no | yes | 1 `INSERT` per batch |
 | `get_or_create` | yes | yes | yes | 1 `SELECT` + 0 or 1 `INSERT` |
 | `update_or_create` | yes | yes | yes | 1 `SELECT` + 1 `UPDATE` |
 

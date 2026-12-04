@@ -54,8 +54,8 @@ Two conditions on **the same** relation inside one `filter` share a single join,
 so two different rows cannot satisfy them:
 
 ```python
-Book.objects.filter(tags__name="sf", tags__name="essai")   # nothing
-Book.objects.filter(tags__name="sf").filter(tags__name="essai")  # two joins, OK
+Book.objects.filter(tags__name="sf", tags__name__startswith="class")         # []
+Book.objects.filter(tags__name="sf").filter(tags__name__startswith="class")  # 1 book
 ```
 
 ## `F` to compare two columns

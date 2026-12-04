@@ -44,7 +44,7 @@ class BookSerializer(serializers.ModelSerializer):
 
 | Écriture | Effet |
 |---|---|
-| `fields = [...]` | obligatoire (sinon `ImproperlyConfigured`) |
+| `fields = [...]` | obligatoire (sinon `AssertionError`) |
 | `read_only=True` | ignoré en entrée, présent en sortie |
 | `write_only=True` | accepté en entrée, absent en sortie |
 | `source="author.name"` | lit un autre attribut |
@@ -60,8 +60,9 @@ serializer.save(author=request.user)        # kwargs fusionnés dans validated_d
 
 `validated_data` n'existe qu'après validation ; `data` est la représentation de
 sortie. Un `PATCH` partiel exige `partial=True`, sinon les champs requis manquants
-sont en erreur. Un sérialiseur imbriqué est en lecture seule tant que
-`create()`/`update()` du parent n'écrivent pas les objets imbriqués.
+sont en erreur. Une écriture imbriquée est refusée par défaut
+(`raise_errors_on_nested_writes`) : le champ se marque `read_only=True`, ou
+`create()`/`update()` écrit lui-même les objets imbriqués.
 
 ## Vues
 

@@ -514,16 +514,16 @@ are the framework's own.
 
 - **The guest receives a tiny project** (`runner/project/`): the `shop` app with four models
   (`Author`, `Publisher`, `Tag`, `Book`) and six fixture rows. A drill imports `Book` by name instead
-  of declaring a schema, and the fiche shows the same models.
+  of declaring a schema, and the cheatsheet shows the same models.
 - **Drills** go through `runner/harness.py`, which configures the settings, builds the schema with
   `schema_editor` and seeds it once per run, then wraps **each example in a transaction it rolls
   back**: an example that writes rows never decides the verdict of the next one, and nothing has to
   be rebuilt between two of them. `--prelude` prints what a drill may import (the models, `Sum`,
   `Q`, `F`, `transaction`, the HTTP layer), `--free` runs the sandbox editor on the seeded database.
 - **Django REST Framework has no apk**, so it is not in the guest: DRF lives in the QCM and in its
-  fiche, and the drills of the `api` theme work on the Django layer underneath (`JsonResponse`,
+  cheatsheet, and the drills of the `api` theme work on the Django layer underneath (`JsonResponse`,
   `request.body`, status codes, payload validation), which is what decides the body when a
-  serializer is wrong. `SELECT`-style grading needs no fake: every drill runs.
+  serializer is wrong. Every drill of that theme runs in the guest.
 - **Measured, then pinned**: `apk add --simulate python3 py3-django` in the guest lists 25 packages,
   each one fetched, hashed and pinned in `runner/packages.json`; `prepare:runtime` reports 36.4 MB
   on a first visit, and the `python3` apks are the same URLs the `python` track already caches, so a

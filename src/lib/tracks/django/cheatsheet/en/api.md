@@ -44,7 +44,7 @@ class BookSerializer(serializers.ModelSerializer):
 
 | Spelling | Effect |
 |---|---|
-| `fields = [...]` | mandatory (otherwise `ImproperlyConfigured`) |
+| `fields = [...]` | mandatory (otherwise `AssertionError`) |
 | `read_only=True` | ignored on input, present in the output |
 | `write_only=True` | accepted on input, absent from the output |
 | `source="author.name"` | reads another attribute |
@@ -60,8 +60,9 @@ serializer.save(author=request.user)        # kwargs merged into validated_data
 
 `validated_data` only exists after validation; `data` is the output
 representation. A partial `PATCH` requires `partial=True`, otherwise the missing
-required fields are in error. A nested serializer is read-only as long as the
-parent’s `create()`/`update()` do not write the nested objects.
+required fields are in error. A nested write is refused by default
+(`raise_errors_on_nested_writes`): the field is marked `read_only=True`, or
+`create()`/`update()` writes the nested objects itself.
 
 ## Views
 

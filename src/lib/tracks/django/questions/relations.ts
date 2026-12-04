@@ -74,8 +74,8 @@ export const questions = [
 		],
 		0,
 		{
-			fr: '`SET_NULL` écrit `NULL` : sans `null=True` la colonne est `NOT NULL` et la suppression de l’éditeur violerait la contrainte — Django le refuse à la déclaration.',
-			en: '`SET_NULL` writes `NULL`: without `null=True` the column is `NOT NULL` and deleting the publisher would break the constraint — Django refuses at declaration.'
+			fr: '`SET_NULL` écrit `NULL` : sans `null=True` la colonne est `NOT NULL` et la suppression de l’éditeur violerait la contrainte. Rien ne lève à la déclaration : c’est le contrôle système `fields.E320` qui le signale.',
+			en: '`SET_NULL` writes `NULL`: without `null=True` the column is `NOT NULL` and deleting the publisher would break the constraint. Nothing raises at declaration: the `fields.E320` system check reports it.'
 		}
 	),
 	q(

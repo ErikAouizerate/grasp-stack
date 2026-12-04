@@ -15,8 +15,8 @@ export const questions = [
 		],
 		0,
 		{
-			fr: 'Une vue rend toujours un objet de réponse : c’est le passage par un template et `render(request, nom, contexte)` qui transforme un contexte en `HttpResponse`.',
-			en: 'A view always returns a response object: going through a template and `render(request, name, context)` is what turns a context into an `HttpResponse`.'
+			fr: 'Une vue rend toujours un objet de réponse : `render(request, nom, contexte)` est ce qui transforme un contexte en `HttpResponse`. Un `None` est refusé (`ValueError`), un dict casse plus loin sur l’objet qui n’a pas les attributs d’une réponse.',
+			en: 'A view always returns a response object: `render(request, name, context)` is what turns a context into `HttpResponse`. A `None` is refused (`ValueError`); a dict fails later, on an object missing a response’s attributes.'
 		}
 	),
 	q(
@@ -93,7 +93,7 @@ export const questions = [
 			{ fr: 'Construire une URL depuis le nom de route, sans l’écrire', en: 'Building a URL from the route name, without writing it' },
 			{ fr: 'Résoudre une URL entrante vers une vue', en: 'Resolving an incoming URL to a view' },
 			{ fr: 'Recharger la page courante', en: 'Reloading the current page' },
-			{ fr: 'Inverser l’ordre des paramètres d’URL', en: 'Reversing the order of URL parameters' }
+			{ fr: 'Rediriger vers l’URL courante', en: 'Redirecting to the current URL' }
 		],
 		0,
 		{

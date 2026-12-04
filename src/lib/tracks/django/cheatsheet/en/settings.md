@@ -18,8 +18,9 @@ INSTALLED_APPS = [
 ```
 
 An app declares its dependencies in its `AppConfig`: `admin` requires
-`contenttypes` and `auth`, and an `admin.E406` error says so at startup. The
-models of an app missing from this list do not exist for the ORM.
+`contenttypes` and `auth`, and the system checks say so at startup (`admin.E401`,
+`admin.E405`). The models of an app missing from this list do not exist for the
+ORM.
 
 ```python
 class ShopConfig(AppConfig):

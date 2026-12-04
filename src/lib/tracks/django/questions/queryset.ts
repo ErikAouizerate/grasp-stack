@@ -18,8 +18,8 @@ export const questions = [
 	q(
 		'facile',
 		{
-			fr: '`Book.objects.all()` est assigné à une variable, sans être évalué. Que fait PostgreSQL à ce moment-là ?',
-			en: '`Book.objects.all()` is assigned to a variable without being evaluated. What does PostgreSQL do at that moment?'
+			fr: '`Book.objects.all()` est assigné à une variable, sans être évalué. Que fait le moteur à ce moment-là ?',
+			en: '`Book.objects.all()` is assigned to a variable without being evaluated. What does the engine do at that moment?'
 		},
 		[
 			{ fr: 'Rien : le queryset est paresseux tant qu’il n’est pas évalué', en: 'Nothing: the queryset stays lazy until it is evaluated' },

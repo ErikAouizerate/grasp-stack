@@ -189,7 +189,7 @@ export const questions = [
 			fr: 'Quelle balise de gabarit est obligatoire dans un formulaire `POST` ?',
 			en: 'Which template tag is mandatory inside a `POST` form?'
 		},
-		['{% csrf_token %}', '{% form %}', '{% method %}', '{% action %}'],
+		['{% csrf_token %}', '{% csrf %}', '{{ csrf_token }}', '{% token %}'],
 		0,
 		{
 			fr: 'Le jeton CSRF est le seul des quatre qui existe : il est vérifié par le middleware, et son absence donne un 403 — pas un formulaire invalide.',
