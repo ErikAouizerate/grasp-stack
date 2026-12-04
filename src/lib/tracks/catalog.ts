@@ -24,7 +24,8 @@ const shipped: Record<string, TrackKind> = {
 	go: 'language',
 	node: 'platform',
 	express: 'framework',
-	react: 'framework'
+	react: 'framework',
+	django: 'framework'
 };
 
 /**
