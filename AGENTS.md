@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`node`, `express`, `typescript`, `go`, `django` today), fully
+`node`, `express`, `typescript`, `go`, `react`, `django` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -159,6 +159,14 @@ server, no proxy.
   by version **and** sha256 in `src/lib/runtime/assets.json`; what a track installs is pinned in
   `src/lib/tracks/<slug>/runner/packages.json`. `scripts/fetch-runtime.mjs` reads both and writes the
   per-file sizes the progress bar needs — adding an interpreter never edits that script.
+- The apk indexes are **committed snapshots**, in `src/lib/runtime/apk-index/<repo>/<arch>/`: Alpine
+  rewrites them whenever any package of the branch is rebuilt, so a build that fetched them would
+  break for a package no track uses. `prepare:runtime` verifies a snapshot against its pin and copies
+  it where the guest's mirror serves it. To bump one, check the delta first (unpack the old and the
+  new `APKINDEX`, confirm that no package named in a `runner/packages.json` changed version), then
+  replace the snapshot and its sha256 in `src/lib/runtime/assets.json`. If a package did change, bump
+  that package's file name and hash in the track that pins it too, or `apk add` would resolve a
+  version the site does not serve.
 - The manifest is shared by every track, so a runtime reports the sum of **its own** files
   (`totalBytes` in `src/lib/runtime/base.ts`), never `manifest.total`.
 - Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it. `go` is the
@@ -206,8 +214,8 @@ server, no proxy.
   raising `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), and `runner/harness.mjs` erases the solution and
   every example with `stripTypeScriptTypes(..., { mode: 'transform' })` before V8 sees them. No
   compiler is vendored and no build step is added: the eraser is the engine's own. No gate compares
-  the package pins, and the same `nodejs` list is now written in four files (`javascript`,
-  `typescript`, `node`, `express`), so a node bump touches all four together.
+  the package pins, and the same `nodejs` list is now written in five files (`javascript`,
+  `typescript`, `node`, `express`, `react`), so a node bump touches all five together.
 - **npm is not an apk**: a framework track commits `runner/package.json` +
   `runner/package-lock.json`, declares the archive in `runner/npm.json` (`file`, `sha256`), and
   `scripts/fetch-npm.mjs` builds it once at `prepare:runtime` with `npm ci`: entries sorted, owner and

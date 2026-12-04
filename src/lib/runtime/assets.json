@@ -1,12 +1,13 @@
 {
 	"apkRepo": "https://dl-cdn.alpinelinux.org/alpine/v3.24/",
 	"apkDir": "alpine/v3.24",
+	"apkIndexDir": "src/lib/runtime/apk-index",
 	"release": {
 		"unkernel.wasm.gz": "0864431dc89872d5b80c0ed7b11600374cd763ea3338da75dbd662f726a4675e",
 		"alpine.erofs": "2826402c876e22d1ac0fa07d9324eb66273234aaaf8e81b8b8521db517e3c395"
 	},
 	"alpine": {
-		"main/aarch64/APKINDEX.tar.gz.bin": "41d48d8cd051822d8a2f634f37681534c4095a6bed6fae5880d03b6d7967c520",
-		"community/aarch64/APKINDEX.tar.gz.bin": "3636c00e9b94e8e8c47d0989a50784e9a58ae84d4a596834dfb0f9b116d2b1c3"
+		"main/aarch64/APKINDEX.tar.gz.bin": "520049a8ec4c73e938c69b7472db2482d00682829c68a8a28b78907a813910e8",
+		"community/aarch64/APKINDEX.tar.gz.bin": "5179673e16065f1eeb02379f147bdd249f79a2fc59e19848dcb368254499d8ee"
 	}
 }

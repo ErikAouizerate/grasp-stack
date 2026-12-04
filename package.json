@@ -30,6 +30,7 @@
 		"verify:express": "node --experimental-strip-types scripts/verify-express-drills.mjs",
 		"verify:django": "node scripts/verify-django-drills.mjs",
 		"verify:go": "node --experimental-strip-types scripts/verify-go-drills.mjs",
+		"verify:react": "node --experimental-strip-types scripts/verify-react-drills.mjs",
 		"verify:node": "node --experimental-strip-types scripts/verify-node-drills.mjs",
 		"verify:typescript": "node --experimental-strip-types scripts/verify-typescript-drills.mjs",
 		"precheck": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --silent",
