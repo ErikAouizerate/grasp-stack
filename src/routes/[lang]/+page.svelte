@@ -3,7 +3,9 @@
 	import { page } from '$app/state';
 	import Button from '#lib/components/Button.svelte';
 	import Inline from '#lib/components/Inline.svelte';
+	import TrackCard from '#lib/components/TrackCard.svelte';
 	import { getLocale, m } from '#lib/i18n/index.ts';
+	import { kindOf, plannedTracks, trackKinds, type TrackKind } from '#lib/tracks/catalog.ts';
 	import { tracksFor } from '#lib/tracks/index.ts';
 
 	const lang = $derived(getLocale(page.params.lang));
@@ -27,6 +29,29 @@
 		{ value: totals.themes, label: m['stat.themes']({}, { locale: lang }) },
 		{ value: tracks.length, label: m['stat.tracks']({}, { locale: lang }) }
 	]);
+
+	const kindLabels = $derived<Record<TrackKind, string>>({
+		language: m['home.tracks.kind.language']({}, { locale: lang }),
+		platform: m['home.tracks.kind.platform']({}, { locale: lang }),
+		framework: m['home.tracks.kind.framework']({}, { locale: lang }),
+		orm: m['home.tracks.kind.orm']({}, { locale: lang })
+	});
+
+	/** The shipped tracks, then the announced ones, group by group. */
+	const groups = $derived(
+		trackKinds
+			.map((kind) => ({
+				kind,
+				label: kindLabels[kind],
+				tracks: tracks.filter((track) => kindOf(track.slug) === kind),
+				planned: plannedTracks
+					.filter((planned) => planned.kind === kind)
+					.map((planned) => ({ ...planned, blurb: planned.blurb[lang] }))
+			}))
+			.filter((group) => group.tracks.length > 0 || group.planned.length > 0)
+	);
+
+	const soon = $derived(m['home.tracks.soon']({}, { locale: lang }));
 
 	const steps = $derived([
 		{
@@ -190,42 +215,41 @@
 			{m['home.tracks.lede']({}, { locale: lang })}
 		</p>
 	</div>
-	<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-		{#each tracks as track (track.slug)}
-			<a
-				class="group relative flex flex-col gap-2 rounded-(--radius) border border-line bg-bg-soft p-5 text-inherit no-underline transition-colors hover:border-accent focus-visible:border-accent focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-accent"
-				href={resolve('/[lang]/[track]', { lang, track: track.slug })}
-			>
-				<span
-					aria-hidden="true"
-					class="absolute inset-x-4 -top-px h-px bg-linear-to-r from-transparent via-accent to-transparent opacity-0 transition-opacity group-hover:opacity-100"
-				></span>
-				<div class="flex items-center gap-2.5">
-					<h3 class="m-0 text-[1.05rem] font-bold">{track.label}</h3>
-					<span
-						class="rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-[0.68rem] font-bold text-accent"
-					>
-						{track.runtime.label}
+	<div class="flex flex-col gap-7">
+		{#each groups as group (group.kind)}
+			<div>
+				<h3
+					class="mb-3 flex items-center gap-3 font-mono text-[0.72rem] font-bold tracking-[0.14em] text-fg-muted uppercase"
+				>
+					{group.label}
+					<span aria-hidden="true" class="h-px flex-1 bg-line"></span>
+					<span class="font-mono text-[0.7rem] tabular-nums">
+						{group.tracks.length + group.planned.length}
 					</span>
-					<span
-						aria-hidden="true"
-						class="ml-auto text-fg-muted transition-transform group-hover:translate-x-0.5"
-					>
-						→
-					</span>
+				</h3>
+				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+					{#each group.tracks as track (track.slug)}
+						<TrackCard
+							slug={track.slug}
+							label={track.label}
+							blurb={track.blurb}
+							href={resolve('/[lang]/[track]', { lang, track: track.slug })}
+							runtime={track.runtime.label}
+							counts={m['home.counts'](
+								{
+									questions: track.questions.length,
+									drills: track.drills.length,
+									themes: track.themes.length
+								},
+								{ locale: lang }
+							)}
+						/>
+					{/each}
+					{#each group.planned as track (track.slug)}
+						<TrackCard slug={track.slug} label={track.label} blurb={track.blurb} {soon} />
+					{/each}
 				</div>
-				<p class="m-0 text-[0.85rem] text-fg-muted">{track.blurb}</p>
-				<p class="m-0 font-mono text-[0.76rem] text-fg-muted">
-					{m['home.counts'](
-						{
-							questions: track.questions.length,
-							drills: track.drills.length,
-							themes: track.themes.length
-						},
-						{ locale: lang }
-					)}
-				</p>
-			</a>
+			</div>
 		{/each}
 	</div>
 </section>

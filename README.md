@@ -190,7 +190,10 @@ from the track registry. To add a language:
    `svelte-check` enforces.
 
 3. **Register it** in `src/lib/tracks/index.ts`: add it to `builders`. That single map drives
-   the chooser, the header, the 404 guards, `entries` and `pnpm run check`.
+   the chooser, the header, the 404 guards, `entries` and `pnpm run check`. Then classify it and give
+   it an icon in `src/lib/tracks/catalog.ts` and `src/lib/tracks/icons.ts`: the home page groups the
+   grid by `language` / `platform` / `framework` / `orm`, and `pnpm run check` fails on a track that
+   is neither classified nor drawn.
 
 4. **Give it a runtime** if the sandbox should execute that language: export a `runtime` of type
    `TrackRuntime` (`src/lib/runtime/types.ts`) — an `id`, a `label`, the bytes of its first download,
