@@ -149,7 +149,13 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	guest = vm;
 	// Spawned once, here: node, jsdom and the React packages are what a run used
 	// to pay over and over.
-	session = new DrillSession(vm, { file: `${APP}/harness.mjs`, args: ['--serve'], cwd: APP }, RUN_TIMEOUT_MS);
+	session = new DrillSession(
+		vm,
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: 'node', args: [`${APP}/harness.mjs`, '--serve'], cwd: APP },
+		RUN_TIMEOUT_MS
+	);
 	await session.open();
 
 	report({ stage: 'install', file: undefined, loaded: progress.total });
