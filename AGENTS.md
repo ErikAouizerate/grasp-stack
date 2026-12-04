@@ -159,12 +159,14 @@ server, no proxy.
   by version **and** sha256 in `src/lib/runtime/assets.json`; what a track installs is pinned in
   `src/lib/tracks/<slug>/runner/packages.json`. `scripts/fetch-runtime.mjs` reads both and writes the
   per-file sizes the progress bar needs — adding an interpreter never edits that script.
-- The apk indexes are **mutable upstream**: `prepare:runtime` stops with the new sha256 whenever
-  Alpine republishes `main` or `community`. Re-pin only after checking the delta: unpack the old copy
-  still in `static/runtime/` and the new one, and confirm that no package named in a
-  `runner/packages.json` changed version. If one did, bump that package's file name and hash in the
-  track that pins it; pinning the index alone would make `apk add` resolve a version the site does
-  not serve.
+- The apk indexes are **committed snapshots**, in `src/lib/runtime/apk-index/<repo>/<arch>/`: Alpine
+  rewrites them whenever any package of the branch is rebuilt, so a build that fetched them would
+  break for a package no track uses. `prepare:runtime` verifies a snapshot against its pin and copies
+  it where the guest's mirror serves it. To bump one, check the delta first (unpack the old and the
+  new `APKINDEX`, confirm that no package named in a `runner/packages.json` changed version), then
+  replace the snapshot and its sha256 in `src/lib/runtime/assets.json`. If a package did change, bump
+  that package's file name and hash in the track that pins it too, or `apk add` would resolve a
+  version the site does not serve.
 - The manifest is shared by every track, so a runtime reports the sum of **its own** files
   (`totalBytes` in `src/lib/runtime/base.ts`), never `manifest.total`.
 - Budget: ≤ 80 MB on the first visit; above that, ask the operator before adding it. `go` is the

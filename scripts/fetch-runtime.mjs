@@ -12,6 +12,8 @@
  * What is fetched comes from two descriptors, so a track never edits this file:
  *
  *   src/lib/runtime/assets.json          the host: kernel, image, apk indexes
+ *   src/lib/runtime/apk-index/           the two indexes themselves, committed
+ *                                        (Alpine rewrites them constantly: see HOST.alpine)
  *   src/lib/tracks/<slug>/runner/packages.json
  *                                        the .apk files that track installs,
  *                                        keyed `<repo>/<arch>/<file>`
@@ -161,6 +163,30 @@ async function download(url, dest, expected) {
 	return bytes.length;
 }
 
+/**
+ * Copy a committed snapshot where the guest's mirror serves it, checking it
+ * against the pin. Nothing is fetched: the index is repository data, not a
+ * host asset (see the HOST.alpine loop).
+ */
+async function place(source, dest, expected) {
+	if (await verified(dest, expected)) return;
+	process.stdout.write(`  ${relative(STATIC, dest)} ... `);
+	let bytes;
+	try {
+		bytes = await readFile(source);
+	} catch (error) {
+		if (error.code !== 'ENOENT') throw error;
+		throw new Error(`${relative(ROOT, source)}: committed snapshot missing`, { cause: error });
+	}
+	const got = sha256(bytes);
+	if (got !== expected) {
+		throw new Error(`${relative(ROOT, source)}: sha256 ${got}, expected ${expected}`);
+	}
+	await mkdir(dirname(dest), { recursive: true });
+	await writeFile(dest, bytes);
+	console.log(`committed snapshot, ${(bytes.length / 1e6).toFixed(1)} MB`);
+}
+
 async function vendorSdk() {
 	let version;
 	try {
@@ -194,7 +220,7 @@ async function main() {
 	await vendorSdk();
 
 	const packages = await trackPackages();
-	const pinned = { ...HOST.alpine };
+	const pinned = {};
 	for (const [slug, list] of Object.entries(packages)) {
 		for (const [name, hash] of Object.entries(list)) {
 			if (pinned[name] && pinned[name] !== hash) {
@@ -207,6 +233,12 @@ async function main() {
 	let bytes = 0;
 	for (const [name, hash] of Object.entries(HOST.release)) {
 		bytes += await download(RELEASE + name, join(RUNTIME, name), hash);
+	}
+	// The indexes are committed snapshots, not downloads: Alpine rewrites them
+	// whenever any package of the branch is rebuilt, so a build that fetched
+	// them would break for a package no track uses (see AGENTS.md).
+	for (const [name, hash] of Object.entries(HOST.alpine)) {
+		await place(join(ROOT, HOST.apkIndexDir, name), join(RUNTIME, HOST.apkDir, name), hash);
 	}
 	for (const [name, hash] of Object.entries(pinned)) {
 		// The .bin suffix is local: apk still asks for the archive's real name.
