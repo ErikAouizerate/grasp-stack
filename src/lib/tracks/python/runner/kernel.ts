@@ -20,6 +20,7 @@ import {
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
+import { DrillSession } from '../../../runtime/session.ts';
 import {
 	RuntimeFailure,
 	type DrillReport,
@@ -46,13 +47,17 @@ const DRILLS = '/tmp/drills';
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
 /**
- * A run is killed after this long. Longer than every other track's 15 s because
- * importing pandas in the guest takes about 10 s on its own: the numpy and
- * pandas themes pay that import on each run, and a phone is slower still.
+ * A run is killed after this long, and the same deadline covers the session's
+ * opening handshake. Longer than every other track's 15 s because that
+ * handshake imports numpy and pandas — about 10 s in the guest, once — and
+ * because the session's first run of a theme still pays whatever else its
+ * `setup` imports for the first time. After that, a run only pays its own work.
  */
 const RUN_TIMEOUT_MS = 40_000;
 
 let guest: Guest | null = null;
+/** The harness process kept warm in the guest: one request per line. */
+let session: DrillSession | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
 
 let progress: RuntimeProgress = { stage: 'support', loaded: 0, total: 0 };
@@ -141,6 +146,18 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	});
 
 	guest = vm;
+	// The harness is spawned once, here: the interpreter's start-up, the module
+	// cache and the heavy imports `--serve` warms are what every run used to pay
+	// again, and from now on only the session's first run pays them.
+	session = new DrillSession(
+		vm,
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: 'python3', args: [`${DRILLS}/harness.py`, '--serve'], cwd: DRILLS },
+		RUN_TIMEOUT_MS
+	);
+	await session.open();
+
 	report({ stage: 'install', file: undefined, loaded: progress.total });
 	return {
 		version: install.stdout.trim().split('\n').pop() ?? '',
@@ -208,7 +225,12 @@ function installScript(): string {
 		const target = `${DRILLS}/${path}`;
 		lines.push(content === null ? `mkdir -p ${quote(target)}` : writeFile(target, content));
 	}
-	lines.push(writeFile(`${DRILLS}/harness.py`, harnessSource), 'python3 -V');
+	lines.push(
+		writeFile(`${DRILLS}/harness.py`, harnessSource),
+		// The session spawns the harness itself, where every other run handed the
+		// file to `python3` as an argument: its shebang needs the executable bit.
+		'python3 -V'
+	);
 	return lines.join('\n');
 }
 
@@ -254,30 +276,24 @@ export async function runFree(source: string, timeout = RUN_TIMEOUT_MS): Promise
 }
 
 /**
- * Run a drill's examples against a candidate source, with the shared harness.
+ * Run a drill's examples against a candidate source, through the warm harness.
  */
-export async function runDrill(
-	solution: string,
-	examples: Example[],
-	timeout = RUN_TIMEOUT_MS
-): Promise<DrillReport> {
-	const { stdout, stderr, exitCode, ms } = await exec(
-		[`${DRILLS}/harness.py`],
-		JSON.stringify({ solution, examples }),
-		timeout
-	);
-	const line = stdout.trim().split('\n').pop() ?? '';
-	let report: Omit<DrillReport, 'ms' | 'exitCode' | 'stderr'>;
-	try {
-		report = JSON.parse(line);
-	} catch (error) {
-		throw new RuntimeFailure('protocol', stdout || stderr, { cause: error });
-	}
-	return { ...report, ms, exitCode, stderr };
+export async function runDrill(solution: string, examples: Example[]): Promise<DrillReport> {
+	await ready();
+	if (!session) throw new RuntimeFailure('unknown', 'harness missing after boot');
+	const started = performance.now();
+	const report = (await session.run({ solution, examples })) as Omit<
+		DrillReport,
+		'ms' | 'exitCode' | 'stderr'
+	>;
+	// A session has no exit status to report: its process outlives the run.
+	return { ...report, ms: Math.round(performance.now() - started), exitCode: null, stderr: '' };
 }
 
 /** Release the 1 GiB guest when the user switches to another track's runtime. */
 export function stop(): void {
+	session?.kill();
+	session = null;
 	guest?.stop({ code: 0, reason: 'track switched' });
 	guest = null;
 	booted = null;

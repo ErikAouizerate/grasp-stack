@@ -17,6 +17,12 @@ An example is an expression to evaluate, or a statement to run when it is not
 a valid expression (`Point(1, 2).x = 3`, which must raise). "manual" means the
 expected value is a note rather than a Python value ("fichier écrit"), so the
 actual result is shown and left to the reader.
+
+Three modes: no argument grades one drill (one request on stdin, one answer
+line), which is what `pnpm run verify:python` runs; `--prelude` prints what a
+drill may assume (the page shows it); `--serve` keeps the process alive as a
+session, one request per line and one answer per line, so a run pays neither
+the interpreter's start-up nor the heavy imports.
 """
 from __future__ import annotations
 
@@ -134,12 +140,14 @@ def emit(result: dict) -> int:
     return 0
 
 
-def main() -> int:
-    if "--prelude" in sys.argv[1:]:
-        STDOUT.write(PRELUDE)
-        return 0
+def run_drill(payload: dict) -> dict:
+    """One run: the candidate's source, then one verdict per example.
 
-    payload = json.load(sys.stdin)
+    The namespace and the prelude are built per run, never shared between two:
+    a drill must not inherit another drill's names. Under `--serve` the imports
+    the prelude makes are already in `sys.modules`, so they cost a dict lookup
+    where a fresh process would pay the import again.
+    """
     out = io.StringIO()
     namespace: dict = {"__name__": "__main__"}
 
@@ -148,27 +156,67 @@ def main() -> int:
         try:
             code = compile(payload["solution"], "<solution>", "exec")
         except (SyntaxError, ValueError):
-            return emit(
-                {
-                    "stage": "exec_error",
-                    "error": traceback.format_exc(limit=0),
-                    "output": out.getvalue(),
-                }
-            )
+            return {
+                "stage": "exec_error",
+                "error": traceback.format_exc(limit=0),
+                "output": out.getvalue(),
+            }
         try:
             exec(code, namespace)  # noqa: S102 - the candidate's own source
         except BaseException:  # noqa: BLE001 - sys.exit() in a solution is a failure too
-            return emit(
-                {
-                    "stage": "exec_error",
-                    "error": traceback.format_exc(),
-                    "output": out.getvalue(),
-                }
-            )
+            return {
+                "stage": "exec_error",
+                "error": traceback.format_exc(),
+                "output": out.getvalue(),
+            }
 
         results = [run_example(expr, expected, namespace) for expr, expected in payload["examples"]]
 
-    return emit({"stage": "ok", "output": out.getvalue(), "results": results})
+    return {"stage": "ok", "output": out.getvalue(), "results": results}
+
+
+def warm() -> None:
+    """Put the two heavy packages in the module cache before the first run.
+
+    The guest installs them for the `numpy` and `pandas` themes, and every one
+    of those drills carries its import in its own `setup`, which still runs per
+    run — as a no-op once the module is here. Paying a cold pandas import once
+    per session instead of once per run is the whole reason this exists: it
+    costs about ten seconds in the guest. A guest without them is not a
+    failure, since no other theme mentions them.
+    """
+    for name in ("numpy", "pandas"):
+        try:
+            __import__(name)
+        except ImportError:
+            pass
+
+
+def serve() -> int:
+    """One request per line, one answer per line: the interpreter stays warm.
+
+    The process outlives the run, so its start-up and its module cache are
+    paid once instead of once per run. The namespace is what does not survive:
+    `run_drill` builds a fresh one, so a drill still cannot see another drill's
+    names.
+    """
+    warm()
+    emit({"ready": True})
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        emit(run_drill(json.loads(line)))
+    return 0
+
+
+def main() -> int:
+    if "--prelude" in sys.argv[1:]:
+        STDOUT.write(PRELUDE)
+        return 0
+    if "--serve" in sys.argv[1:]:
+        return serve()
+    return emit(run_drill(json.load(sys.stdin)))
 
 
 if __name__ == "__main__":
