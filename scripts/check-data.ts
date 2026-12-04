@@ -16,6 +16,8 @@ import { readFileSync } from 'node:fs';
 import { defaultLocale, locales } from '../src/lib/i18n/index.ts';
 import { makeRng } from '../src/lib/random.ts';
 import { getTrack, trackSlugs } from '../src/lib/tracks/index.ts';
+import { kindOf, plannedTracks, trackKinds } from '../src/lib/tracks/catalog.ts';
+import { iconPaths } from '../src/lib/tracks/icons.ts';
 import type { Track } from '../src/lib/types.ts';
 
 const strict = process.env.STRICT === '1';
@@ -206,6 +208,26 @@ for (const slug of trackSlugs) {
 		if (!source) continue;
 		checkFiches(source, lang);
 		checkTranslations(source, lang);
+	}
+}
+
+// The home page groups every technology and announces the unshipped ones, so
+// the catalogue has to stay in step with the registry instead of drifting.
+for (const slug of trackSlugs) {
+	if (!kindOf(slug)) fail(`[catalogue] piste non classée : ${slug}`);
+	if (!iconPaths[slug]) fail(`[catalogue] piste sans icône : ${slug}`);
+}
+const plannedSlugs = new Set<string>();
+for (const planned of plannedTracks) {
+	const id = `[catalogue] ${planned.slug}`;
+	if (trackSlugs.includes(planned.slug)) fail(`${id} : déjà livrée`);
+	if (plannedSlugs.has(planned.slug)) fail(`${id} : annoncée deux fois`);
+	plannedSlugs.add(planned.slug);
+	if (!trackKinds.includes(planned.kind)) fail(`${id} : groupe inconnu : ${planned.kind}`);
+	if (!iconPaths[planned.slug]) fail(`${id} : sans icône`);
+	if (!planned.label.trim()) fail(`${id} : libellé vide`);
+	for (const lang of locales) {
+		if (!planned.blurb[lang]?.trim()) fail(`${id} : description ${lang} vide`);
 	}
 }
 
