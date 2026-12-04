@@ -13,7 +13,7 @@ export const drills = [
 			['author_name(1)', "'Calvino'"],
 			['author_name(5)', "'Maalouf'"]
 		],
-		solution: "return Book.objects.get(pk=pk).author.name",
+		solution: 'return Book.objects.get(pk=pk).author.name',
 		hints: [
 			{
 				fr: 'Le nom est sur l’auteur, pas sur le livre : il faut traverser la clé étrangère une fois le livre obtenu.',
@@ -41,8 +41,7 @@ export const drills = [
 			['titles_of_tag("sf")', "['La Main gauche de la nuit', 'Les Dépossédés']"],
 			['titles_of_tag("inconnu")', '[]']
 		],
-		solution:
-			"return list(Book.objects.filter(tags__name=name).values_list('title', flat=True))",
+		solution: "return list(Book.objects.filter(tags__name=name).values_list('title', flat=True))",
 		hints: [
 			{
 				fr: 'Un many-to-many se filtre depuis le livre, en traversant le nom de la relation.',
@@ -78,8 +77,8 @@ export const drills = [
 				en: 'A grouping is asked from the database: `values()` picks the key, `annotate()` counts the rows of each group.'
 			},
 			{
-				fr: '`Count(\'id\')` plutôt que `Count(\'*\')`, et `or \'\'` donne un nom triable au groupe `NULL`.',
-				en: '`Count(\'id\')` rather than `Count(\'*\')`, and `or \'\'` gives the `NULL` group a sortable name.'
+				fr: "`Count('id')` plutôt que `Count('*')`, et `or ''` donne un nom triable au groupe `NULL`.",
+				en: "`Count('id')` rather than `Count('*')`, and `or ''` gives the `NULL` group a sortable name."
 			}
 		],
 		why: {
@@ -108,8 +107,8 @@ export const drills = [
 				en: 'The counter has to wrap both the queryset construction and the loop reading the relation.'
 			},
 			{
-				fr: '`select_related(\'author\')` remplace le N+1 par une jointure ; `CaptureQueriesContext` donne le nombre de requêtes.',
-				en: '`select_related(\'author\')` replaces N+1 with a join; `CaptureQueriesContext` gives the query count.'
+				fr: "`select_related('author')` remplace le N+1 par une jointure ; `CaptureQueriesContext` donne le nombre de requêtes.",
+				en: "`select_related('author')` replaces N+1 with a join; `CaptureQueriesContext` gives the query count."
 			}
 		],
 		why: {

@@ -61,7 +61,7 @@ export const questions = [
 			{ fr: "`{'q': 'nuit', 'pages': 12}` : espaces retirés, entier converti", en: "`{'q': 'nuit', 'pages': 12}`: spaces stripped, integer converted" },
 			{ fr: "`{'q': '  nuit ', 'pages': '12'}` : les valeurs brutes", en: "`{'q': '  nuit ', 'pages': '12'}`: the raw values" },
 			{ fr: "`{'q': 'nuit'}` : `pages` est écarté", en: "`{'q': 'nuit'}`: `pages` is dropped" },
-			{ fr: 'Une erreur : `\"12\"` n’est pas un entier', en: 'An error: `"12"` is not an integer' }
+			{ fr: "Une erreur : `\"12\"` n’est pas un entier", en: 'An error: `"12"` is not an integer' }
 		],
 		0,
 		{
@@ -152,7 +152,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Un `POST` arrive sans jeton CSRF sur une vue de formulaire. Quelle réponse ?',
 			en: 'A `POST` arrives without a CSRF token on a form view. Which response?'

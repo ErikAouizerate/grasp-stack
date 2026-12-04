@@ -41,7 +41,8 @@ export const blurb: Record<Locale, string> = {
 
 /** The grammar the sandbox editor highlights, and what it holds before a keystroke. */
 export const editorLanguage = 'python';
-export const sandboxStarter = 'from shop.models import Book\n\nprint(Book.objects.filter(in_print=True).count())\n';
+export const sandboxStarter =
+	'from shop.models import Book\n\nprint(Book.objects.filter(in_print=True).count())\n';
 
 const cache = new Map<Locale, Track>();
 

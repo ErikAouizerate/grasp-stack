@@ -78,10 +78,7 @@ export const drills = [
 			en: 'Return the dict `{"count": <total>, "results": [<titles of the page>]}` for page `number` (starting at 1) of `size` books, in the model’s default order.'
 		},
 		examples: [
-			[
-				'page(1, 2)',
-				"{'count': 6, 'results': ['La Main gauche de la nuit', 'Les Dépossédés']}"
-			],
+			['page(1, 2)', "{'count': 6, 'results': ['La Main gauche de la nuit', 'Les Dépossédés']}"],
 			['page(4, 2)', "{'count': 6, 'results': []}"]
 		],
 		solution:
@@ -111,10 +108,7 @@ export const drills = [
 			en: 'Answer 405 with `{"error": "method"}` to any verb other than `POST`, 400 with `{"error": "json"}` to a body that is not JSON, and 201 with `{"ok": true}` otherwise.'
 		},
 		examples: [
-			[
-				'handle(RequestFactory().get("/")).content',
-				'b\'{"error": "method"}\''
-			],
+			['handle(RequestFactory().get("/")).content', 'b\'{"error": "method"}\''],
 			[
 				'handle(RequestFactory().post("/", data="{pas du json", content_type="application/json")).status_code',
 				'400'

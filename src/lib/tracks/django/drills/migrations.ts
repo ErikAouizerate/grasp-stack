@@ -76,7 +76,7 @@ export const drills = [
 			['column_type("price")', "'decimal'"],
 			['column_type("title")', "'varchar(120)'"]
 		],
-		solution: "return Book._meta.get_field(field_name).db_type(connection)",
+		solution: 'return Book._meta.get_field(field_name).db_type(connection)',
 		hints: [
 			{
 				fr: 'Le type ne dépend pas seulement du champ : il dépend du moteur, donc de la connexion.',

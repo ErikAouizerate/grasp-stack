@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`node`, `express`, `typescript`, `go` today), fully
+`node`, `express`, `typescript`, `go`, `django` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -183,8 +183,19 @@ server, no proxy.
 - A toolchain that cannot emit JSON (SQLite's CLI) grades **in the page**, inside its own kernel: the
   `RuntimeModule` interface is unchanged, the guest runs raw commands. The convention is documented
   in that track's `drills/helpers.ts`.
+- An expected value that is not a literal grades nothing: the harness answers `manual` and the page
+  shows it without a verdict. `verify:<slug>` therefore fails on a `manual` whose expected value is
+  not a note — a drill is rewritten so it returns a literal, never left ungraded.
+- When part of a framework has no apk (DRF for `django`), that part lives in the QCM and the fiche and
+  the drills stay on the layer the guest really runs (`JsonResponse`, status codes, payload
+  validation). A theme is never left without drills, and no interpreter is emulated to get them.
 - A track also declares its editor: `editorLanguage` (a highlight.js grammar name, registered in
   `src/lib/highlight.ts`) and `sandboxStarter` (the code the editor holds before a keystroke).
+- `django` runs the ORM in the same python guest: `py3-django` from `community` (+5.8 MB of
+  packages, 36.4 MB on a first visit alone, 5.8 MB for a visitor who already cached the `python3`
+  apks). The guest also receives a fixture project (`runner/project/shop/`), and the harness builds
+  the schema once then wraps **each example in a rolled-back transaction**: recreating four tables per
+  example would cost more than the drill, a savepoint costs nothing.
 - `typescript` reuses the `javascript` guest rather than a new one: same Alpine image, and a
   `runner/packages.json` that pins the same `nodejs` files, so a first visit downloads **0 MB** more
   (same URLs, same Cache Storage entry). It is still a second `TrackRuntime` with its own

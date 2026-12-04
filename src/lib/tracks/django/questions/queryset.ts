@@ -34,7 +34,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un même queryset est passé deux fois à `len()`. Combien de requêtes au total ?',
 			en: 'The same queryset is passed to `len()` twice. How many queries in total?'
@@ -48,7 +48,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`Book.objects.all().count()` sur 6 livres. Que fait `count()` par rapport à `len()` ?',
 			en: '`Book.objects.all().count()` on 6 books. What does `count()` do compared to `len()`?'
@@ -84,7 +84,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`Book.objects.all()[0]` puis `Book.objects.all()[5]` : quel SQL part ?',
 			en: '`Book.objects.all()[0]` then `Book.objects.all()[5]`: which SQL leaves?'
@@ -138,7 +138,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Quelle différence entre `values_list(\'title\', flat=True)` et `values(\'title\')` ?',
 			en: 'What differs between `values_list(\'title\', flat=True)` and `values(\'title\')`?'
@@ -174,7 +174,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`Book.objects.all()[:3].filter(in_print=True)` : que se passe-t-il ?',
 			en: '`Book.objects.all()[:3].filter(in_print=True)`: what happens?'

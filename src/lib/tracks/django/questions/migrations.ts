@@ -28,7 +28,8 @@ export const questions = [
 		[
 			{ fr: 'Rien : une migration appliquée n’est jamais rejouée', en: 'Nothing: an applied migration is never replayed' },
 			{ fr: 'Le `RunPython` corrigé tourne à nouveau', en: 'The fixed `RunPython` runs again' },
-			{ fr: 'Django compare les fichiers et rejoue la différence', en: 'Django compares the files and replays the difference' }
+			{ fr: 'Django compare les fichiers et rejoue la différence', en: 'Django compares the files and replays the difference' },
+			{ fr: '`migrate` échoue : le fichier ne correspond plus', en: '`migrate` fails: the file no longer matches' }
 		],
 		0,
 		{
@@ -37,7 +38,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`migrate app 0002` alors que `0003` est appliquée : que fait la commande ?',
 			en: '`migrate app 0002` while `0003` is applied: what does the command do?'
@@ -91,7 +92,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Quelle commande affiche le SQL qu’une migration va exécuter, sans rien appliquer ?',
 			en: 'Which command prints the SQL a migration will run, without applying anything?'

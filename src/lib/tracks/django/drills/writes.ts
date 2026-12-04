@@ -21,13 +21,13 @@ export const drills = [
 				en: 'The sum is computed in SQL: a Python loop gives neither the same type nor the same cost.'
 			},
 			{
-				fr: '`aggregate(total=Sum(\'price\'))` rend un dict dont la clé est le nom choisi.',
-				en: '`aggregate(total=Sum(\'price\'))` returns a dict keyed by the name you chose.'
+				fr: "`aggregate(total=Sum('price'))` rend un dict dont la clé est le nom choisi.",
+				en: "`aggregate(total=Sum('price'))` returns a dict keyed by the name you chose."
 			}
 		],
 		why: {
-			fr: 'Sur sqlite, la somme d’un `DecimalField` repasse par un `float` et rend `Decimal(\'58.4000000000000\')` : `quantize` remet le nombre à l’échelle du champ, sans quoi l’affichage traîne des chiffres faux.',
-			en: 'On sqlite a `DecimalField` sum goes through a `float` and returns `Decimal(\'58.4000000000000\')`: `quantize` brings it back to the field’s scale, without which the output drags false digits along.'
+			fr: "Sur sqlite, la somme d’un `DecimalField` repasse par un `float` et rend `Decimal('58.4000000000000')` : `quantize` remet le nombre à l’échelle du champ, sans quoi l’affichage traîne des chiffres faux.",
+			en: "On sqlite a `DecimalField` sum goes through a `float` and returns `Decimal('58.4000000000000')`: `quantize` brings it back to the field’s scale, without which the output drags false digits along."
 		}
 	}),
 	d({
@@ -40,10 +40,7 @@ export const drills = [
 		},
 		examples: [
 			['raise_prices(Decimal("1.10"))', '6'],
-			[
-				'(raise_prices(Decimal("2")), str(Book.objects.get(pk=1).price))',
-				"(6, '19.00')"
-			]
+			['(raise_prices(Decimal("2")), str(Book.objects.get(pk=1).price))', "(6, '19.00')"]
 		],
 		solution: "return Book.objects.update(price=F('price') * factor)",
 		hints: [
@@ -52,8 +49,8 @@ export const drills = [
 				en: 'The manager carries a bulk write: it returns the row count and instantiates no object.'
 			},
 			{
-				fr: '`update(price=F(\'price\') * factor)` calcule la nouvelle valeur en base, colonne contre valeur, et rend le nombre de lignes.',
-				en: '`update(price=F(\'price\') * factor)` computes the new value in the database, column against value.'
+				fr: "`update(price=F('price') * factor)` calcule la nouvelle valeur en base, colonne contre valeur, et rend le nombre de lignes.",
+				en: "`update(price=F('price') * factor)` computes the new value in the database, column against value."
 			}
 		],
 		why: {
@@ -73,7 +70,7 @@ export const drills = [
 			['tag_state("sf")', "('sf', False)"],
 			['tag_state("poesie")', "('poesie', True)"]
 		],
-		solution: "tag, created = Tag.objects.get_or_create(name=name)\nreturn tag.name, created",
+		solution: 'tag, created = Tag.objects.get_or_create(name=name)\nreturn tag.name, created',
 		hints: [
 			{
 				fr: 'Le manager a une méthode qui fait le `SELECT` et l’`INSERT` en un appel, et qui dit lequel des deux a servi.',

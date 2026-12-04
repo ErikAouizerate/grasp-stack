@@ -48,7 +48,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`JsonResponse({"ok": True})` : que contient le corps envoyé ?',
 			en: '`JsonResponse({"ok": True})`: what does the sent body hold?'
@@ -84,7 +84,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`reverse("book-detail", kwargs={"pk": 2})` : à quoi sert cette fonction dans une vue ?',
 			en: '`reverse("book-detail", kwargs={"pk": 2})`: what is this function for in a view?'
@@ -120,7 +120,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`@require_POST` sur une vue appelée en `GET` : quelle réponse ?',
 			en: '`@require_POST` on a view called with `GET`: which response?'
@@ -134,7 +134,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`GET /livres/?page=2&page=3` : que rend `request.GET.getlist("page")` ?',
 			en: '`GET /livres/?page=2&page=3`: what does `request.GET.getlist("page")` return?'
@@ -184,7 +184,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Deux vues déclarent le même `name` dans `urls.py` : que se passe-t-il ?',
 			en: 'Two views declare the same `name` in `urls.py`: what happens?'

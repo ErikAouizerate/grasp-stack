@@ -29,7 +29,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Pour charger d’avance un many-to-many, quelle méthode ?',
 			en: 'To load a many-to-many ahead of time, which method?'
@@ -79,7 +79,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`author = ForeignKey(Author, related_name="books")`. Quelle écriture donne les livres d’un auteur ?',
 			en: '`author = ForeignKey(Author, related_name="books")`. Which spelling gives an author’s books?'
@@ -111,7 +111,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`Book.objects.prefetch_related("tags")` puis `[book.tags.filter(name="sf") for book in books]`. Combien de requêtes ?',
 			en: '`Book.objects.prefetch_related("tags")` then `[book.tags.filter(name="sf") for book in books]`. How many queries?'
@@ -161,7 +161,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Quelle `on_delete` empêche la suppression d’un auteur qui a encore des livres ?',
 			en: 'Which `on_delete` prevents deleting an author who still has books?'
@@ -175,7 +175,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`book.tags.count()` sur un livre qui porte deux fois le même tag ajouté deux fois : que rend-il ?',
 			en: '`book.tags.count()` on a book carrying the same tag added twice: what does it return?'

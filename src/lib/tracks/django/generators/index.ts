@@ -54,7 +54,11 @@ const at = (level: Level, draw: Generator): LeveledGenerator => ({ level, draw }
  * type on the left of the value, not the value: `Decimal('8.90')`, not `8.9`.
  */
 const VALUES: { source: string; repr: string; wrongs: string[] }[] = [
-	{ source: 'Book.objects.get(pk=1).pages', repr: '224', wrongs: ['224.0', "'224'", 'Decimal(224)'] },
+	{
+		source: 'Book.objects.get(pk=1).pages',
+		repr: '224',
+		wrongs: ['224.0', "'224'", 'Decimal(224)']
+	},
 	{
 		source: 'Book.objects.get(pk=1).price',
 		repr: "Decimal('9.50')",
@@ -73,7 +77,7 @@ const VALUES: { source: string; repr: string; wrongs: string[] }[] = [
 	{
 		source: 'Book.objects.count()',
 		repr: '6',
-		wrongs: ["6 items", "'6'", 'QuerySet'],
+		wrongs: ['6 items', "'6'", 'QuerySet']
 	}
 ];
 
@@ -95,12 +99,18 @@ function genRepr(rng: Rng, l: Localizer): DrawnQuestion {
 /** What a `filter` needs to express each intent: the lookup, and three decoys. */
 const LOOKUPS: { intent: { fr: string; en: string }; lookup: string; wrongs: string[] }[] = [
 	{
-		intent: { fr: 'un titre qui contient « nuit », casse comprise', en: 'a title containing “nuit”, case included' },
+		intent: {
+			fr: 'un titre qui contient « nuit », casse comprise',
+			en: 'a title containing “nuit”, case included'
+		},
 		lookup: 'title__contains="nuit"',
 		wrongs: ['title__exact="nuit"', 'title__startswith="nuit"', 'title="nuit"']
 	},
 	{
-		intent: { fr: 'un auteur dont `birth_year` est vide', en: 'an author whose `birth_year` is empty' },
+		intent: {
+			fr: 'un auteur dont `birth_year` est vide',
+			en: 'an author whose `birth_year` is empty'
+		},
 		lookup: 'birth_year__isnull=True',
 		wrongs: ['birth_year=None', 'birth_year=""', 'birth_year__exact=None']
 	},

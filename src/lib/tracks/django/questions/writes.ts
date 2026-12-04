@@ -16,7 +16,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`book.save()` sur un objet inchangé : que fait Django ?',
 			en: '`book.save()` on an unchanged object: what does Django do?'
@@ -52,7 +52,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`Book.objects.filter(pk=1).update(pages=10)` : que contourne cette écriture ?',
 			en: '`Book.objects.filter(pk=1).update(pages=10)`: what does this write bypass?'
@@ -88,7 +88,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`Tag.objects.get_or_create(name="sf")` sur un tag qui existe déjà : que rend-il ?',
 			en: '`Tag.objects.get_or_create(name="sf")` on a tag that already exists: what does it return?'
@@ -102,7 +102,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`Tag.objects.update_or_create(name="sf", defaults={"label": "SF"})` : comment travaille-t-il ?',
 			en: '`Tag.objects.update_or_create(name="sf", defaults={"label": "SF"})`: how does it work?'

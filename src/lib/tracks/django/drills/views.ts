@@ -14,7 +14,7 @@ export const drills = [
 			['hello(RequestFactory().get("/?name=Ada")).content', "b'bonjour Ada'"],
 			['hello(RequestFactory().get("/")).content', "b'bonjour toi'"]
 		],
-		solution: 'return HttpResponse(f"bonjour {request.GET.get(\'name\', \'toi\')}")',
+		solution: "return HttpResponse(f\"bonjour {request.GET.get('name', 'toi')}\")",
 		hints: [
 			{
 				fr: 'Le paramètre manque souvent : c’est le défaut de `get()` qui évite l’exception, pas un `try`.',
@@ -40,10 +40,11 @@ export const drills = [
 			en: 'Return a `JsonResponse` shaped `{"books": <number of books>, "authors": <number of authors>}`, with that key order.'
 		},
 		examples: [
-			['counts(RequestFactory().get("/")).content', "b'{\"books\": 6, \"authors\": 4}'"],
+			['counts(RequestFactory().get("/")).content', 'b\'{"books": 6, "authors": 4}\''],
 			['counts(RequestFactory().get("/")).status_code', '200']
 		],
-		solution: 'return JsonResponse({"books": Book.objects.count(), "authors": Author.objects.count()})',
+		solution:
+			'return JsonResponse({"books": Book.objects.count(), "authors": Author.objects.count()})',
 		hints: [
 			{
 				fr: 'Deux comptes, un seul corps : chaque `count()` est une requête, et le dict garde l’ordre d’écriture.',

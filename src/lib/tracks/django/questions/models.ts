@@ -34,7 +34,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`Book.objects.create(title="", pages=-3)` sur un modèle dont `title` est `blank=False` : que se passe-t-il ?',
 			en: '`Book.objects.create(title="", pages=-3)` on a model whose `title` is `blank=False`: what happens?'
@@ -84,7 +84,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Le modèle déclare `class Meta: ordering = [\'title\']`. Que renvoie `Book.objects.all()` ?',
 			en: 'The model declares `class Meta: ordering = [\'title\']`. What does `Book.objects.all()` return?'
@@ -153,7 +153,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`Tag.name` est `unique=True`. Un second `Tag.objects.create(name="sf")` déclenche quoi ?',
 			en: '`Tag.name` is `unique=True`. What does a second `Tag.objects.create(name="sf")` raise?'
@@ -189,7 +189,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un modèle n’a ni `Meta.ordering` ni `order_by()` dans la requête. Dans quel ordre `Book.objects.all()` rend-il les lignes ?',
 			en: 'A model has neither `Meta.ordering` nor an `order_by()` in the query. In what order does `Book.objects.all()` return the rows?'

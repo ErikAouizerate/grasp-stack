@@ -42,16 +42,15 @@ export const drills = [
 			['titles_by_author("Le Guin")', "['La Main gauche de la nuit', 'Les Dépossédés']"],
 			['titles_by_author("Personne")', '[]']
 		],
-		solution:
-			"return list(Book.objects.filter(author__name=name).values_list('title', flat=True))",
+		solution: "return list(Book.objects.filter(author__name=name).values_list('title', flat=True))",
 		hints: [
 			{
 				fr: 'On filtre à travers la clé étrangère avec un lookup, et on ne remonte que les titres.',
 				en: 'Filter across the foreign key with a lookup, and bring back nothing but the titles.'
 			},
 			{
-				fr: '`values_list(\'title\', flat=True)` rend des tuples à un élément, `flat=True` les aplatit — et il faut évaluer le queryset pour obtenir une liste.',
-				en: '`values_list(\'title\', flat=True)` collapses the rows to single values — and the queryset has to be evaluated to become a list.'
+				fr: "`values_list('title', flat=True)` rend des tuples à un élément, `flat=True` les aplatit — et il faut évaluer le queryset pour obtenir une liste.",
+				en: "`values_list('title', flat=True)` collapses the rows to single values — and the queryset has to be evaluated to become a list."
 			}
 		],
 		why: {

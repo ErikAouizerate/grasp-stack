@@ -38,7 +38,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Sur un `IntegerField(null=True)`, quelle différence entre `filter(birth_year=None)` et `filter(birth_year__isnull=True)` ?',
 			en: 'On an `IntegerField(null=True)`, what differs between `filter(birth_year=None)` and `filter(birth_year__isnull=True)`?'
@@ -124,7 +124,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`filter(published_on__range=(date(1972, 1, 1), date(1986, 12, 31)))` : les bornes sont-elles incluses ?',
 			en: '`filter(published_on__range=(date(1972, 1, 1), date(1986, 12, 31)))`: are the bounds included?'
@@ -196,7 +196,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Un `filter(tags__name="sf").count()` sur un livre qui porte trois tags dont `sf`. Que rend le compte total sur la table ?',
 			en: 'A `filter(tags__name="sf").count()` over a book that carries three tags including `sf`. What does the count return across the table?'

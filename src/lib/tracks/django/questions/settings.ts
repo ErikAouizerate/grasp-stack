@@ -38,7 +38,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Une équipe veut remplacer le modèle utilisateur par le sien. Quand doit se décider `AUTH_USER_MODEL` ?',
 			en: 'A team wants to replace the user model with its own. When must `AUTH_USER_MODEL` be decided?'
@@ -64,7 +64,8 @@ export const questions = [
 		[
 			{ fr: 'Stockée en UTC, affichée en heure de Paris au rendu d’un template', en: 'Stored in UTC, shown in Paris time when a template renders it' },
 			{ fr: 'Stockée en heure de Paris', en: 'Stored in Paris time' },
-			{ fr: 'Stockée en heure locale du serveur', en: 'Stored in the server’s local time' }
+			{ fr: 'Stockée en heure locale du serveur', en: 'Stored in the server’s local time' },
+			{ fr: 'Stockée en UTC, affichée en UTC quoi qu’il arrive', en: 'Stored in UTC, shown in UTC whatever happens' }
 		],
 		0,
 		{
@@ -87,7 +88,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`STATIC_URL` et `STATIC_ROOT` : lequel sert au développement et lequel à la collecte ?',
 			en: '`STATIC_URL` and `STATIC_ROOT`: which one serves development and which one the collection?'
@@ -141,7 +142,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Un test utilise `@override_settings(LANGUAGE_CODE="en")`. Que se passe-t-il à la fin du test ?',
 			en: 'A test uses `@override_settings(LANGUAGE_CODE="en")`. What happens at the end of the test?'
@@ -149,7 +150,8 @@ export const questions = [
 		[
 			{ fr: 'Le réglage d’origine revient : le décorateur restaure l’état', en: 'The original setting comes back: the decorator restores the state' },
 			{ fr: 'Le réglage reste à `en` pour la suite', en: 'The setting stays `en` afterwards' },
-			{ fr: 'Une nouvelle connexion est créée', en: 'A new connection is created' }
+			{ fr: 'Une nouvelle connexion est créée', en: 'A new connection is created' },
+			{ fr: 'Le réglage est refusé hors d’un test', en: 'The setting is refused outside a test' }
 		],
 		0,
 		{
@@ -176,7 +178,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un projet commité expose `SECRET_KEY = "django-insecure-…"` en clair. Quel est le risque principal ?',
 			en: 'A committed project exposes `SECRET_KEY = "django-insecure-…"` in plain text. What is the main risk?'

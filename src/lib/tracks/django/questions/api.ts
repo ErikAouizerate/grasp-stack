@@ -16,7 +16,7 @@ export const questions = [
 		{ mono: true }
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: '`serializer.is_valid(raise_exception=True)` sur des données invalides : que rend la vue ?',
 			en: '`serializer.is_valid(raise_exception=True)` on invalid data: what does the view return?'
@@ -42,7 +42,8 @@ export const questions = [
 		[
 			{ fr: 'Les données nettoyées en entrée contre la représentation en sortie', en: 'The cleaned input data versus the output representation' },
 			{ fr: 'Les données brutes contre les données typées', en: 'The raw data versus the typed data' },
-			{ fr: 'Rien : les deux sont le même dict', en: 'Nothing: both are the same dict' }
+			{ fr: 'Rien : les deux sont le même dict', en: 'Nothing: both are the same dict' },
+			{ fr: 'Les données validées contre les données brutes', en: 'The validated data versus the raw data' }
 		],
 		0,
 		{
@@ -69,7 +70,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Un champ est déclaré `read_only=True` : que devient une valeur envoyée par le client ?',
 			en: 'A field is declared `read_only=True`: what happens to a value sent by the client?'
@@ -87,7 +88,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: '`SerializerMethodField` : que faut-il écrire pour qu’il fonctionne ?',
 			en: '`SerializerMethodField`: what must be written for it to work?'
@@ -123,7 +124,7 @@ export const questions = [
 		}
 	),
 	q(
-		'moyen',
+		'facile',
 		{
 			fr: 'Aucune `permission_classes` déclarée, et rien dans `REST_FRAMEWORK` : qui peut appeler la vue ?',
 			en: 'No `permission_classes` declared, nothing in `REST_FRAMEWORK`: who may call the view?'
@@ -191,7 +192,7 @@ export const questions = [
 		}
 	),
 	q(
-		'difficile',
+		'moyen',
 		{
 			fr: 'Une vue DRF répond `Response({"ok": True})`. Qui produit le corps final ?',
 			en: 'A DRF view answers `Response({"ok": True})`. Who produces the final body?'

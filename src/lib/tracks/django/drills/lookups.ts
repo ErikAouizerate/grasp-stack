@@ -10,10 +10,7 @@ export const drills = [
 			en: 'Return the list of titles whose author has that country (two-letter `code`), in the model’s default order.'
 		},
 		examples: [
-			[
-				'titles_of_country("US")',
-				"['La Main gauche de la nuit', 'Les Dépossédés']"
-			],
+			['titles_of_country("US")', "['La Main gauche de la nuit', 'Les Dépossédés']"],
 			['titles_of_country("XX")', '[]']
 		],
 		solution:
@@ -81,8 +78,8 @@ export const drills = [
 				en: 'A book without a publisher is a `NULL` in the database, not an empty string: you need the absence lookup.'
 			},
 			{
-				fr: '`publisher__isnull=True`, puis `values_list(\'author__name\', flat=True)` ; un auteur peut avoir plusieurs livres sans éditeur, donc dédoublonne.',
-				en: '`publisher__isnull=True`, then `values_list(\'author__name\', flat=True)`; an author may have several books without a publisher, so deduplicate.'
+				fr: "`publisher__isnull=True`, puis `values_list('author__name', flat=True)` ; un auteur peut avoir plusieurs livres sans éditeur, donc dédoublonne.",
+				en: "`publisher__isnull=True`, then `values_list('author__name', flat=True)`; an author may have several books without a publisher, so deduplicate."
 			}
 		],
 		why: {

@@ -38,10 +38,7 @@ export const drills = [
 			en: 'Return the list of titles for the `[start:stop]` slice, in the model’s default order — without loading more rows than asked.'
 		},
 		examples: [
-			[
-				'titles_page(0, 2)',
-				"['La Main gauche de la nuit', 'Les Dépossédés']"
-			],
+			['titles_page(0, 2)', "['La Main gauche de la nuit', 'Les Dépossédés']"],
 			['titles_page(6, 8)', '[]']
 		],
 		solution: "return list(Book.objects.values_list('title', flat=True)[start:stop])",
@@ -51,8 +48,8 @@ export const drills = [
 				en: 'Slicing a queryset becomes `LIMIT/OFFSET`: it has to stay a queryset, so `list()` comes after.'
 			},
 			{
-				fr: '`values_list(\'title\', flat=True)` remonte une seule colonne, et le slice `[start:stop]` la borne.',
-				en: '`values_list(\'title\', flat=True)` brings back a single column, and the `[start:stop]` slice bounds it.'
+				fr: "`values_list('title', flat=True)` remonte une seule colonne, et le slice `[start:stop]` la borne.",
+				en: "`values_list('title', flat=True)` brings back a single column, and the `[start:stop]` slice bounds it."
 			}
 		],
 		why: {
