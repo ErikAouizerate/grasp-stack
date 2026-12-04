@@ -32,6 +32,7 @@ import {
 	type RuntimeModule,
 	type RuntimeProgress
 } from '../../../runtime/types.ts';
+import { DrillSession } from '../../../runtime/session.ts';
 import type { Example } from '../../../types.ts';
 import harnessSource from './harness.mjs?raw';
 import npm from './npm.json';
@@ -50,10 +51,16 @@ type Guest = Awaited<ReturnType<Sdk['createKernel']>>;
 const APP = '/tmp/app';
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
-/** A drill may wait on a timer or a stream: the wall clock separates slow from hung. */
+/**
+ * A drill may wait on a timer or a stream: the wall clock separates slow from
+ * hung. It now covers the drill's own work only — the warm session has already
+ * paid for node and Express.
+ */
 const RUN_TIMEOUT_MS = 20_000;
 
 let guest: Guest | null = null;
+/** The harness process kept warm in the guest: one request per line. */
+let session: DrillSession | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
 
 let progress: RuntimeProgress = { stage: 'support', loaded: 0, total: 0 };
@@ -144,6 +151,17 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	});
 
 	guest = vm;
+	// Spawned once, here: node and the Express tree it imports are what a run used
+	// to pay over and over.
+	session = new DrillSession(
+		vm,
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: 'node', args: [`${APP}/harness.mjs`, '--serve'], cwd: APP },
+		RUN_TIMEOUT_MS
+	);
+	await session.open();
+
 	report({ stage: 'install', file: undefined, loaded: progress.total });
 	return {
 		version: install.stdout.trim().split('\n').pop() ?? '',
@@ -294,29 +312,23 @@ export async function runFree(source: string, timeout = RUN_TIMEOUT_MS): Promise
 	return exec([path], '', timeout);
 }
 
-/** Run a drill's examples against a candidate source, with the shared harness. */
-export async function runDrill(
-	solution: string,
-	examples: Example[],
-	timeout = RUN_TIMEOUT_MS
-): Promise<DrillReport> {
-	const { stdout, stderr, exitCode, ms } = await exec(
-		[`${APP}/harness.mjs`],
-		JSON.stringify({ solution, examples }),
-		timeout
-	);
-	const line = stdout.trim().split('\n').pop() ?? '';
-	let report: Omit<DrillReport, 'ms' | 'exitCode' | 'stderr'>;
-	try {
-		report = JSON.parse(line);
-	} catch (error) {
-		throw new RuntimeFailure('protocol', stdout || stderr, { cause: error });
-	}
-	return { ...report, ms, exitCode, stderr };
+/** Run a drill's examples against a candidate source, through the warm harness. */
+export async function runDrill(solution: string, examples: Example[]): Promise<DrillReport> {
+	await ready();
+	if (!session) throw new RuntimeFailure('unknown', 'harness missing after boot');
+	const started = performance.now();
+	const report = (await session.run({ solution, examples })) as Omit<
+		DrillReport,
+		'ms' | 'exitCode' | 'stderr'
+	>;
+	// A session has no exit status to report: its process outlives the run.
+	return { ...report, ms: Math.round(performance.now() - started), exitCode: null, stderr: '' };
 }
 
 /** Release the 1 GiB guest when the user switches to another track's runtime. */
 export function stop(): void {
+	session?.kill();
+	session = null;
 	guest?.stop({ code: 0, reason: 'track switched' });
 	guest = null;
 	booted = null;
