@@ -182,8 +182,27 @@ server, no proxy.
 - `unkernel`'s SDK is MIT but the kernel bundle is **GPL-2.0** (Linux, BusyBox): keep
   `THIRD-PARTY.md` next to it, it names the source of every component.
 - The harness contract is stable across languages: `{solution, examples}` on stdin, one JSON line out
-  (`pass`, `fail`, `manual`). A run is killed after 15 s (20 s in node, where a drill may wait on a
-  timer or a stream; 40 s in python, where importing pandas costs about 10 s), never queued.
+  (`pass`, `fail`, `manual`). A run is killed after 15 s (20 s in react and node, where a drill may
+  wait on a timer or a stream; 40 s in python, where the drill's own `setup` may import pandas),
+  never queued.
+- **A drill runs on a harness kept warm in the guest.** Starting the framework, not the drill, is what
+  a run used to cost: natively one Django run is 18 ms of interpreter, 109 ms of `django.setup()` and
+  81 ms of schema for 1 ms of drill, and the guest multiplies all of it. So the harness takes
+  `--serve`: it spawns once per boot through `DrillSession` (runtime/session.ts, `vm.spawn({ pty:
+false })`), reads one request per line and answers one line, and every run is isolated inside it —
+  a fresh namespace (python, bash subshell), a fresh `vm` context (javascript, typescript), a fresh
+  document and program module (react), a fresh database copied from the seeded template (django).
+  `--free` never goes through the session: the sandbox writes rows and must not meet a drill's state.
+  A run that misses its deadline kills the session instead of reusing it; a session that ends between
+  two runs (a drill that calls `exit()`, a heap over its ceiling) is respawned once.
+  The **one-shot mode stays the harness contract** (`pnpm run verify:<slug>` runs it, so the same file
+  proves both modes agree); `--prelude` and `--free` are untouched by the session. A track warms what
+  its runs would otherwise pay: python imports numpy and pandas before the handshake, so the first
+  pandas drill no longer costs the ~10 s import either.
+  Two tracks are outside it, by nature rather than by omission: a `sql` drill runs one `sqlite3`
+  process per example (the guest cannot emit JSON, the page grades, and a fresh `:memory:` database
+  per example is what isolates it), and `go` compiles its program per run — the warm `GOCACHE` is
+  what pays there, not a session.
 - **The drills page executes answers**: it wraps the typed body with the track's `drillSource` and
   calls the same `runDrill` as the sandbox. The verdict is the output the interpreter printed, so a
   drill waits for the interpreter and says so; `pnpm run verify:<slug>` proves the drills run before
