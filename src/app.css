@@ -136,6 +136,8 @@
 		border: 1px solid var(--line);
 		border-radius: 5px;
 		padding: 0.05em 0.32em;
+		/* A prompt carries ``` blocks: the line breaks are part of the code. */
+		white-space: pre-wrap;
 	}
 
 	pre {
