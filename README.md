@@ -133,6 +133,7 @@ pnpm run verify:javascript  # same for JavaScript: node + the track's harness.mj
 pnpm run verify:node    # same for Node.js: the same harness, run on the host
 pnpm run verify:express # same for Express: the harness, from the pinned npm tree, on the host
 pnpm run verify:typescript  # same for TypeScript: node erases the types, the same harness grades
+pnpm run verify:react   # same for React: the npm tree unpacked, React rendered into jsdom
 pnpm run verify:go      # same for Go: the host's go toolchain + the track's harness.go
 pnpm run lint         # ESLint: correctness, a11y, and Tailwind class hygiene
 pnpm run lint:fix     # same, fixing what can be fixed
@@ -500,6 +501,32 @@ it itself — the site serves the tree the way it serves the `.apk` files.
 - **0 MB on top of the `javascript` track**: same packages, same cache entry, and `pnpm run
 verify:typescript` typechecks every drill body and runs its examples on the host.
 
+## Sandbox (real React)
+
+`/react/sandbox/` boots the same guest and installs the same `nodejs` packages as the
+`javascript` track, then unpacks one more asset: React 19, React DOM and jsdom, **5.5 MB**, as one
+pinned npm tarball built from the track's committed lockfile (see _Sandbox (real Express)_ for the
+mechanism). The guest and the `nodejs` pins are shared, so a reader who visited `javascript`
+downloads only the React tree.
+
+- **The DOM is jsdom, not a mock.** React DOM is the browser renderer, and a drill about effects,
+  events or reconciliation needs a document to render into. The harness installs jsdom's document as
+  the globals React DOM reads, flushes updates with React's own `act`, and gives each probe a clean
+  page.
+- **A drill is a component** — `export function Counter() {` — and an example mounts it into a view:
+  `mount(h(Counter))` returns `container`, `text()`, `html()`, `find(css)`, `findAll(css)`,
+  `click(css)`, `type(css, value)`, `submit(css)`, `key(css, key)`, `rerender(element)`,
+  `flush(ms)` and `unmount()`. Everything that touches the page is async and already wrapped in
+  `act()`, so `await v.click('button')` reads the DOM after React has finished with it.
+- **No JSX, no compiler.** There is no build step in the guest: drills call `h` (`createElement`),
+  which is exactly what JSX compiles to, and the fiche says so. Hooks, `Suspense`, `lazy`,
+  `createPortal`, `memo`, `useImperativeHandle`, `renderToString` and `hydrateRoot` are all the real
+  packages, in scope.
+- **Free run** goes through the same harness (`--free`): the editor's module gets `h`, the hooks,
+  `mount` and a real DOM, and prints what the page printed.
+- **`pnpm run verify:react`** unpacks the same tarball on the host and runs every drill through the
+  same harness: 60 drills, no npm, no network.
+
 ## Sandbox (real Go)
 
 `/go/sandbox/` boots the same Linux guest and installs the `go` package from Alpine's `community`
@@ -654,6 +681,12 @@ src/
         runner/harness.mjs      one ES module per run: Express, request(), the solution, the probes
         runner/npm.json         the pinned tarball of the tree (package-lock.json is committed)
         runner/packages.json    the nodejs pins, as javascript: nothing more from apk
+      react/
+        track.ts, themes.ts, localized.ts, questions/, drills/, generators/   the same shape
+        runner/kernel.ts        the node guest + React, React DOM and jsdom at /tmp/app
+        runner/harness.mjs      jsdom globals, act(), mount(), one probe per example; --free for the editor
+        runner/npm.json         the pinned React 19 tarball (package-lock.json is committed)
+        runner/packages.json    the nodejs pins, as javascript: only the 5.5 MB of React to download
     random.ts                   seeded RNG, shared
     inline.ts                   inline code segments in a prompt, shared
     highlight.ts                one highlight.js instance, its grammars and their theme
@@ -677,6 +710,7 @@ scripts/verify-node-drills.mjs  the Node one: the ESM harness, every drill throu
 scripts/verify-express-drills.mjs  the Express one: the pinned npm tree unpacked, the same harness
 scripts/fetch-npm.mjs           builds and verifies a track's npm tree, byte-reproducibly
 scripts/verify-typescript-drills.mjs  the TS one: tsc --strict on every drill body, then the harness
+scripts/verify-react-drills.mjs  the React one: the npm tree unpacked, React DOM rendered into jsdom
 scripts/verify-go-drills.mjs   the Go one: harness.go built with the host's toolchain
 scripts/warm-runtime.mjs       downloads the published Go build cache, or rebuilds it by hand
 ```

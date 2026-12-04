@@ -10,7 +10,7 @@ comments, docs, commits and this file in English.** Site content is French **and
 
 A static, mobile-first practice ground: themed cheatsheets, a quiz, hinted drills and a real
 interpreter in the page. One **track** per language or tool (`python`, `sql`, `bash`, `javascript`,
-`node`, `express`, `typescript`, `go` today), fully
+`node`, `express`, `typescript`, `go`, `react` today), fully
 prerendered, no backend, no
 persistence. `pnpm run build` writes plain files to `build/`.
 
@@ -193,8 +193,8 @@ server, no proxy.
   raising `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`), and `runner/harness.mjs` erases the solution and
   every example with `stripTypeScriptTypes(..., { mode: 'transform' })` before V8 sees them. No
   compiler is vendored and no build step is added: the eraser is the engine's own. No gate compares
-  the package pins, and the same `nodejs` list is now written in four files (`javascript`,
-  `typescript`, `node`, `express`), so a node bump touches all four together.
+  the package pins, and the same `nodejs` list is now written in five files (`javascript`,
+  `typescript`, `node`, `express`, `react`), so a node bump touches all five together.
 - **npm is not an apk**: a framework track commits `runner/package.json` +
   `runner/package-lock.json`, declares the archive in `runner/npm.json` (`file`, `sha256`), and
   `scripts/fetch-npm.mjs` builds it once at `prepare:runtime` with `npm ci`: entries sorted, owner and
