@@ -162,7 +162,9 @@ async function start(): Promise<{ version: string; prelude: string }> {
 	// a run used to pay, and from now on the first drill pays them too.
 	session = new DrillSession(
 		vm,
-		{ file: `${DRILLS}/harness.py`, args: ['--serve'], cwd: PROJECT },
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: 'python3', args: [`${DRILLS}/harness.py`, '--serve'], cwd: PROJECT },
 		RUN_TIMEOUT_MS
 	);
 	await session.open();
