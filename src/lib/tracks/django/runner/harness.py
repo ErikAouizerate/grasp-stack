@@ -33,6 +33,7 @@ import ast
 import io
 import json
 import os
+import shutil
 import sys
 import traceback
 from contextlib import redirect_stdout
@@ -54,7 +55,12 @@ NO_VALUE = object()
 STDOUT = sys.stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Three files, three lives: the drill session's database, the template every run
+# restores it from, and the sandbox's own — a free run writes rows, and it must
+# never meet a drill's database.
 DATABASE = os.path.join(HERE, "db.sqlite3")
+TEMPLATE = os.path.join(HERE, "db.template.sqlite3")
+FREE_DATABASE = os.path.join(HERE, "db.free.sqlite3")
 # The `shop` package sits next to the harness; Python only puts the script's own
 # directory on the path, so the project is added here rather than by the caller.
 PROJECT = os.path.join(HERE, "project")
@@ -81,7 +87,7 @@ from shop.models import Author, Book, Publisher, Tag
 """
 
 
-def configure() -> None:
+def configure(database: str = DATABASE) -> None:
     """Settings, once per process: sqlite on disk, UTC, the `shop` app."""
     import django
     from django.conf import settings
@@ -93,7 +99,7 @@ def configure() -> None:
             DATABASES={
                 "default": {
                     "ENGINE": "django.db.backends.sqlite3",
-                    "NAME": DATABASE,
+                    "NAME": database,
                 }
             },
             INSTALLED_APPS=["shop"],
@@ -104,8 +110,8 @@ def configure() -> None:
     django.setup()
 
 
-def build() -> None:
-    """Create the schema and load the fixtures, once per process.
+def build(database: str = DATABASE) -> None:
+    """Create the schema and load the fixtures.
 
     `schema_editor` rather than `migrate`: the fixture app has no migrations and
     the management command costs more than the four tables it would create.
@@ -118,13 +124,32 @@ def build() -> None:
     connection.close()
     for suffix in ("", "-wal", "-shm"):
         try:
-            os.remove(DATABASE + suffix)
+            os.remove(database + suffix)
         except FileNotFoundError:
             pass
     with connection.schema_editor() as editor:
         for model in (Author, Publisher, Tag, Book):
             editor.create_model(model)
     seed.load()
+
+
+def reset() -> None:
+    """Put the session's database back to the template, in 0.1 ms.
+
+    Every example already runs inside a transaction that is rolled back; this
+    covers the rest (a solution that turns autocommit on, closes the connection
+    or writes outside the atomic block) for the price of a 52 KB copy, where
+    recreating four tables costs 41 ms natively and far more in the guest.
+    """
+    from django.db import connection
+
+    connection.close()
+    shutil.copyfile(TEMPLATE, DATABASE)
+    for suffix in ("-wal", "-shm"):
+        try:
+            os.remove(DATABASE + suffix)
+        except FileNotFoundError:
+            pass
 
 
 def is_exception_name(text: str) -> bool:
@@ -227,8 +252,9 @@ def run_free() -> int:
     """
     source = sys.stdin.read()
     namespace: dict = {"__name__": "__main__"}
-    configure()
-    build()
+    # Its own database: a free run writes rows, and it must never meet a drill's.
+    configure(FREE_DATABASE)
+    build(FREE_DATABASE)
     exec(compile(PRELUDE, "<prelude>", "exec"), namespace)  # noqa: S102
     try:
         exec(compile(source, "<sandbox>", "exec"), namespace)  # noqa: S102
@@ -240,43 +266,65 @@ def run_free() -> int:
     return 0
 
 
-def main() -> int:
-    if "--prelude" in sys.argv[1:]:
-        STDOUT.write(PRELUDE)
-        return 0
-    if "--free" in sys.argv[1:]:
-        return run_free()
-
-    payload = json.load(sys.stdin)
+def run_drill(payload: dict) -> dict:
+    """One drill run: the candidate's source, then one verdict per example."""
     out = io.StringIO()
 
     with redirect_stdout(out):
-        configure()
-        build()
         try:
             code = compile(payload["solution"], "<solution>", "exec")
         except (SyntaxError, ValueError):
-            return emit(
-                {
-                    "stage": "exec_error",
-                    "error": traceback.format_exc(limit=0),
-                    "output": out.getvalue(),
-                }
-            )
+            return {
+                "stage": "exec_error",
+                "error": traceback.format_exc(limit=0),
+                "output": out.getvalue(),
+            }
         try:
             results = [
                 run_example(expr, expected, code) for expr, expected in payload["examples"]
             ]
         except BaseException:  # noqa: BLE001 - a broken solution is a failure too
-            return emit(
-                {
-                    "stage": "exec_error",
-                    "error": traceback.format_exc(),
-                    "output": out.getvalue(),
-                }
-            )
+            return {
+                "stage": "exec_error",
+                "error": traceback.format_exc(),
+                "output": out.getvalue(),
+            }
 
-    return emit({"stage": "ok", "output": out.getvalue(), "results": results})
+    return {"stage": "ok", "output": out.getvalue(), "results": results}
+
+
+def serve() -> int:
+    """One request per line, one answer per line: the framework stays warm.
+
+    `django.setup()` and the schema are paid once per process instead of once
+    per run; every run then starts from the template, so a drill never inherits
+    another one's rows.
+    """
+    configure()
+    build()
+    shutil.copyfile(DATABASE, TEMPLATE)
+    emit({"ready": True})
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        reset()
+        emit(run_drill(json.loads(line)))
+    return 0
+
+
+def main() -> int:
+    if "--prelude" in sys.argv[1:]:
+        STDOUT.write(PRELUDE)
+        return 0
+    if "--serve" in sys.argv[1:]:
+        return serve()
+    if "--free" in sys.argv[1:]:
+        return run_free()
+
+    configure()
+    build()
+    return emit(run_drill(json.load(sys.stdin)))
 
 
 if __name__ == "__main__":
