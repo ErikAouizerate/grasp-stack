@@ -56,8 +56,8 @@ export const drills = [
 			}
 		],
 		why: {
-			fr: '`JsonResponse` pose `Content-Type: application/json` et un statut 200 : le corps est compact (`json.dumps` sans espaces inutiles) et l’ordre des clés suit le dict.',
-			en: '`JsonResponse` sets `Content-Type: application/json` and status 200: the body is compact (`json.dumps` with no extra spaces) and key order follows the dict.'
+			fr: '`JsonResponse` pose `Content-Type: application/json`, un statut 200 et l’espacement par défaut de `json.dumps` (`{"books": 6}`) : l’ordre des clés suit le dict, rien n’est trié.',
+			en: '`JsonResponse` sets `Content-Type: application/json`, a 200 status and `json.dumps`’ default spacing (`{"books": 6}`): key order follows the dict, nothing is sorted.'
 		}
 	}),
 	d({

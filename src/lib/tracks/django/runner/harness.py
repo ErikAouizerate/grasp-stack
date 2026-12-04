@@ -63,7 +63,7 @@ if PROJECT not in sys.path:
 
 # The drills are about the query, not the import: their answers never import.
 # The sandbox loads this, so `Book.objects.filter(...)` works as written and the
-# fiche can show the same line. Every model of the `shop` app is here.
+# cheatsheet can show the same line. Every model of the `shop` app is here.
 PRELUDE = """\
 import json
 from datetime import date, datetime, timedelta

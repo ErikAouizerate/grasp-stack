@@ -9,7 +9,7 @@
  *
  * The guest also receives a tiny project (`runner/project/`): the `shop` app
  * with its four models and its fixture rows. A drill imports `Book` by name
- * instead of declaring a schema, which is what the fiche teaches and what the
+ * instead of declaring a schema, which is what the cheatsheet teaches and what the
  * harness reseeds before every example.
  *
  * Nothing is downloaded until `boot()` is called; the assets are cached by

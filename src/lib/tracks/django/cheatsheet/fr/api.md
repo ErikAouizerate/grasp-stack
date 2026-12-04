@@ -1,7 +1,7 @@
 # API JSON et DRF
 
 Django REST Framework n'est pas dans la sandbox : le bac à sable exécute Django,
-et cette fiche comme le QCM traitent DRF. Les drills portent sur la couche que
+et cette cheatsheet comme le QCM traitent DRF. Les drills portent sur la couche que
 DRF enveloppe — `JsonResponse`, lecture de `request.body`, codes de statut — parce
 que c'est elle qui décide du corps et du code quand un sérialiseur est faux.
 

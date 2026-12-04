@@ -1,7 +1,7 @@
 # JSON API and DRF
 
 Django REST Framework is not in the sandbox: the practice ground runs Django, and
-this fiche as well as the quiz cover DRF. The drills work on the layer DRF wraps
+this cheatsheet as well as the quiz cover DRF. The drills work on the layer DRF wraps
 — `JsonResponse`, reading `request.body`, status codes — because that layer
 decides the body and the code when a serializer is wrong.
 
