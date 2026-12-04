@@ -4,10 +4,10 @@ export const questions = [
 	q(
 		'facile',
 		{
-			fr: '`book = Book.objects.get(pk=1)`. Laquelle de ces deux expressions ne déclenche aucune requête ?',
-			en: '`book = Book.objects.get(pk=1)`. Which of these two expressions triggers no query?'
+			fr: '`book = Book.objects.get(pk=1)`. Laquelle de ces trois expressions ne déclenche aucune requête ?',
+			en: '`book = Book.objects.get(pk=1)`. Which of these three expressions triggers no query?'
 		},
-		['book.author_id', 'book.author', 'book.author.name', 'Aucune des deux'],
+		['book.author_id', 'book.author', 'book.author.name', 'Aucune des trois'],
 		0,
 		{
 			fr: '`author_id` est la colonne, chargée avec la ligne ; `author` est un objet à construire, donc une requête de plus au premier accès.',

@@ -173,8 +173,8 @@ export const questions = [
 	q(
 		'moyen',
 		{
-			fr: '`created_at` est déclaré `AutoField`-style : `auto_now_add=True`. Peut-on créer un objet avec une date passée ?',
-			en: '`created_at` is declared with `auto_now_add=True`. Can you create an object with a past date?'
+			fr: '`created_at = models.DateTimeField(auto_now_add=True)`. Peut-on créer un objet avec une date passée ?',
+			en: '`created_at = models.DateTimeField(auto_now_add=True)`. Can you create an object with a past date?'
 		},
 		[
 			{ fr: 'Non : `auto_now_add` écrase la valeur fournie', en: 'No: `auto_now_add` overwrites the value you pass' },

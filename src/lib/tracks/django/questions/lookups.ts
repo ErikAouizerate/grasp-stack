@@ -198,14 +198,14 @@ export const questions = [
 	q(
 		'moyen',
 		{
-			fr: 'Un `filter(tags__name="sf").count()` sur un livre qui porte trois tags dont `sf`. Que rend le compte total sur la table ?',
-			en: 'A `filter(tags__name="sf").count()` over a book that carries three tags including `sf`. What does the count return across the table?'
+			fr: 'Un livre porte trois tags, dont `sf`. Que vaut `Book.objects.filter(tags__name="sf").count()` pour ce livre ?',
+			en: 'A book carries three tags, including `sf`. What is `Book.objects.filter(tags__name="sf").count()` for that book?'
 		},
 		[
-			{ fr: 'Une ligne par livre correspondant : pas de doublon ici', en: 'One row per matching book: no duplicate here' },
-			{ fr: 'Une ligne par tag : le livre compte trois fois', en: 'One row per tag: the book counts three times' },
-			{ fr: 'Zéro : `tags` est une relation', en: 'Zero: `tags` is a relation' },
-			{ fr: '`FieldError` : un `count()` ne traverse pas une relation', en: '`FieldError`: `count()` does not cross a relation' }
+			{ fr: '1 : la jointure ne rend que le tag qui correspond', en: '1: the join only returns the matching tag' },
+			{ fr: '3 : le livre compte une fois par tag', en: '3: the book counts once per tag' },
+			{ fr: '0 : un `count()` ne traverse pas une relation', en: '0: `count()` does not cross a relation' },
+			{ fr: '`FieldError` : `count()` refuse un many-to-many', en: '`FieldError`: `count()` refuses a many-to-many' }
 		],
 		0,
 		{
