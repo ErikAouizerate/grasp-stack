@@ -1,0 +1,10 @@
+{
+	"name": "grasp-react-runtime",
+	"private": true,
+	"description": "The packages the react track installs in the guest; the built tree is pinned in npm.json",
+	"dependencies": {
+		"jsdom": "27.4.0",
+		"react": "19.2.3",
+		"react-dom": "19.2.3"
+	}
+}
