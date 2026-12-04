@@ -303,6 +303,7 @@ lib/runtime/
   types.ts        TrackRuntime, RuntimeModule, RuntimeProgress, RuntimeFailure
   base.ts         where the assets live ($app/env/public), Cache Storage, byte-counted fetch
   state.svelte.ts the one booted interpreter, shared reactive state, retry
+  apk-index/      the two Alpine index snapshots, committed (see below)
 lib/tracks/python/runner/kernel.ts   the Python implementation
 ```
 
@@ -334,7 +335,11 @@ What you get without writing anything else:
 a second interpreter never edits it:
 
 ```
-src/lib/runtime/assets.json            the host: the kernel, the Alpine image, the apk index (sha256)
+src/lib/runtime/assets.json            the host: the kernel, the Alpine image, and the pins of the
+                                       two index snapshots
+src/lib/runtime/apk-index/<repo>/<arch>/APKINDEX.tar.gz.bin
+                                       the indexes themselves, committed: Alpine rewrites them
+                                       whenever any package of the branch is rebuilt
 src/lib/tracks/<track>/runner/packages.json
                                        the .apk files that track installs (sha256)
 src/lib/tracks/<track>/runner/npm.json
@@ -344,7 +349,11 @@ src/lib/tracks/<track>/runner/warm.json
                                        sha256, plus the recipe that regenerated it (Go's cache)
 ```
 
-The script downloads what is missing or wrong (pinned by version **and** sha256), writes
+The indexes are copied from the repository, not fetched: they are mutable upstream — a rebuild of
+any package in `main` or `community` changes them — so a build that downloaded them would break for a
+package no track uses. `prepare:runtime` verifies the committed copy against its pin and places it
+where the guest's own mirror serves it. Everything else is downloaded (pinned by version **and**
+sha256), and the script writes
 `runtime/manifest.json` — the version the browser keys its cache on, and the size of every file the
 progress bar needs — and prints what each track transfers on a first visit. The manifest is shared by
 every track; a runtime reports the sum of its own file list (`totalBytes` in `lib/runtime/base.ts`),
