@@ -112,6 +112,16 @@ try {
 				continue;
 			}
 			for (const [index, result] of (report.results ?? []).entries()) {
+				// `manual` means the expected value is not a literal: the page shows
+				// the actual result and gives no verdict, so the drill grades nothing.
+				// A note (an expected value starting with `--`) is the one exception.
+				if (result.status === 'manual' && !result.expected.startsWith('--')) {
+					fail(
+						drill,
+						`example [${JSON.stringify(drill.examples[index][0])}] has no verdict: expected ${JSON.stringify(result.expected)} is not a literal, got ${JSON.stringify(result.got)}`
+					);
+					continue;
+				}
 				if (result.status === 'fail') {
 					fail(
 						drill,

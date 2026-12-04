@@ -37,9 +37,9 @@ import sys
 import traceback
 from contextlib import redirect_stdout
 
-# Django names two of its own exceptions without the usual suffix: an example
-# expecting `DoesNotExist` or `MultipleObjectsReturned` must raise it, not
-# return a value.
+# Django names some of its own exceptions without the usual suffix: an example
+# expecting `DoesNotExist`, `MultipleObjectsReturned` or `Http404` must raise it,
+# not return a value.
 EXCEPTION_SUFFIXES = (
     "Error",
     "Exception",
@@ -48,6 +48,7 @@ EXCEPTION_SUFFIXES = (
     "Exit",
     "DoesNotExist",
     "MultipleObjectsReturned",
+    "Http404",
 )
 NO_VALUE = object()
 STDOUT = sys.stdout
@@ -64,12 +65,16 @@ if PROJECT not in sys.path:
 # The sandbox loads this, so `Book.objects.filter(...)` works as written and the
 # fiche can show the same line. Every model of the `shop` app is here.
 PRELUDE = """\
+import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import IntegrityError, connection, transaction
 from django.db.models import Avg, Count, F, Max, Min, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Length, Lower, Upper
+from django.http import Http404, HttpResponse, JsonResponse, QueryDict
+from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.utils import timezone
 
 from shop.models import Author, Book, Publisher, Tag
