@@ -9,6 +9,7 @@
 import { defaultLocale, getLocale, locales } from '../i18n/index.ts';
 import type { Track } from '../types.ts';
 import { buildTrack as buildBashTrack } from './bash/track.ts';
+import { buildTrack as buildDjangoTrack } from './django/track.ts';
 import { buildTrack as buildExpressTrack } from './express/track.ts';
 import { buildTrack as buildGoTrack } from './go/track.ts';
 import { buildTrack as buildJavascriptTrack } from './javascript/track.ts';
@@ -25,7 +26,8 @@ const builders: Record<string, (lang?: unknown) => Track> = {
 	node: buildNodeTrack,
 	go: buildGoTrack,
 	express: buildExpressTrack,
-	typescript: buildTypescriptTrack
+	typescript: buildTypescriptTrack,
+	django: buildDjangoTrack
 };
 
 export const trackSlugs: string[] = Object.keys(builders);
