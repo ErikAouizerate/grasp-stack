@@ -418,8 +418,20 @@ async function runOnce(payload) {
  */
 const HEAP_LIMIT = 384 * 1024 * 1024;
 
+/**
+ * Load what every run imports, once, before the handshake.
+ *
+ * A generated program starts with `import express from 'express'`, and a cold
+ * import of the tree costs what the reader would feel on the first drill. Here
+ * it is paid inside the boot, and every later run reads the module cache.
+ */
+async function warm() {
+	await import('express');
+}
+
 /** One request per line, one answer per line: see `runtime/session.ts`. */
 async function serve() {
+	await warm();
 	writeFileSync(1, `${JSON.stringify({ ready: true })}\n`);
 	const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
 	for await (const line of lines) {

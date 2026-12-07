@@ -522,8 +522,23 @@ async function runOnce(payload) {
  */
 const HEAP_LIMIT = 384 * 1024 * 1024;
 
+/**
+ * Load what every run imports, once, before the handshake.
+ *
+ * jsdom and React are the framework a drill renders into, and a cold import of
+ * them costs a third of a second natively — seconds in the guest. The first
+ * drill of a session used to pay it while the reader waited; every later run
+ * gets them from the ESM cache, so warming here makes the first run as short as
+ * the others. It happens inside the boot, where the progress window already
+ * says the sandbox is installing.
+ */
+async function warm() {
+	for (const name of ['jsdom', 'react', 'react-dom', 'react-dom/client']) await import(name);
+}
+
 /** One request per line, one answer per line: see `runtime/session.ts`. */
 async function serve() {
+	await warm();
 	writeFileSync(1, `${JSON.stringify({ ready: true })}\n`);
 	const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
 	for await (const line of lines) {
