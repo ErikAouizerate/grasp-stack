@@ -24,6 +24,13 @@
  * line, and it is flushed after every printed line and every probe, so a
  * solution that throws still reports what it produced.
  *
+ * `--serve` is how the sandbox runs it: one request per line on stdin, one
+ * answer per line on stdout, so node, jsdom and the React packages are paid
+ * once per page instead of once per drill. Every run still gets its own
+ * document and its own program module, and the window is closed when the run
+ * ends. Without it, the same file grades one drill and exits — the mode
+ * `pnpm run verify:react` uses on the host.
+ *
  * The DOM is jsdom, not a mock: React DOM is the browser renderer, and a drill
  * about effects, events or reconciliation needs a document to render into.
  * `mount()` wraps `createRoot` and React's own `act`, so served examples flush
@@ -33,6 +40,7 @@
  * names the key"), so the actual result is shown and left to the reader.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -154,6 +162,15 @@ function __flush(done = false) {
 		);
 	} catch {}
 }
+
+/*
+ * The report is flushed when the process goes away, so a solution that calls
+ * process.exit() still answers. Registered per run and removed when the run
+ * ends: a served session runs the program once per drill, and a listener left
+ * behind would flush a run that is over.
+ */
+const __flushOnExit = () => __flush();
+process.on('exit', __flushOnExit);
 
 /** A document, installed as the globals React DOM reads at render time. */
 const __dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -347,9 +364,14 @@ function program(solution, tail, resultPath) {
 		`import { format as __format } from 'node:util';`,
 		`const __RESULT_PATH = ${JSON.stringify(resultPath)};`,
 		HELPERS,
-		`process.on('exit', () => __flush());`,
 		solution,
 		tail,
+		// The module stays in the ESM cache for the whole session: closing the
+		// window here releases the document tree a served run would otherwise
+		// keep alive, and the exit hook of a run that is over goes with it. The
+		// globals stay bound to the window, so a scheduler task that is still
+		// pending when the run ends finds a closed window, not a null one.
+		`try { __dom.window.close(); process.removeListener('exit', __flushOnExit); } catch {}`,
 		''
 	].join('\n');
 }
@@ -418,26 +440,51 @@ async function main() {
 		writeFileSync(1, PRELUDE);
 		return 0;
 	}
+	if (process.argv.includes('--serve')) return serve();
+	if (process.argv.includes('--free')) return runFree();
 
-	const free = process.argv.includes('--free');
+	return runOnce(JSON.parse(readFileSync(0, 'utf8')));
+}
 
+/**
+ * The editor's whole script: `mount`, `h` and the hooks are already in scope, so
+ * it prints what the page ended up showing. Never served: it is not a drill.
+ */
+async function runFree() {
+	const home = process.env.REACT_HOME ?? '/tmp/app';
+	workdir = mkdtempSync(join(home, 'run-'));
+	resultPath = join(workdir, 'result.json');
+	const programPath = join(workdir, 'program.mjs');
+	writeFileSync(programPath, program(readFileSync(0, 'utf8'), '__flush(true);', resultPath));
+
+	let failed = false;
+	try {
+		await import(pathToFileURL(programPath).href);
+	} catch (error) {
+		writeFileSync(2, error?.stack ?? String(error));
+		failed = true;
+	}
+
+	writeFileSync(1, readReport(resultPath).output ?? '');
+	rmSync(workdir, { recursive: true, force: true });
+	workdir = null;
+	return failed ? 1 : 0;
+}
+
+/**
+ * One drill, in this process: a fresh document, a fresh program module.
+ * `--serve` calls it per line, so node and the React packages are paid once.
+ */
+async function runOnce(payload) {
 	// Inside the tree that holds node_modules, or `import 'react'` finds nothing.
 	const home = process.env.REACT_HOME ?? '/tmp/app';
 	workdir = mkdtempSync(join(home, 'run-'));
 	resultPath = join(workdir, 'result.json');
 	const programPath = join(workdir, 'program.mjs');
-	if (free) {
-		// The editor holds a whole script; `mount`, `h` and the hooks are already
-		// in scope, so it prints what the page ended up showing.
-		const source = readFileSync(0, 'utf8');
-		writeFileSync(programPath, program(source, '__flush(true);', resultPath));
-	} else {
-		const payload = JSON.parse(readFileSync(0, 'utf8'));
-		writeFileSync(
-			programPath,
-			program(payload.solution, probes(payload.examples) + '\n__flush(true);', resultPath)
-		);
-	}
+	writeFileSync(
+		programPath,
+		program(payload.solution, probes(payload.examples) + '\n__flush(true);', resultPath)
+	);
 
 	let failed = false;
 	try {
@@ -445,26 +492,13 @@ async function main() {
 	} catch (error) {
 		// The module threw: what it flushed before the throw is still reported.
 		const flushed = readReport(resultPath);
-		if (free) {
-			writeFileSync(1, flushed.output ?? '');
-			writeFileSync(2, error?.stack ?? String(error));
-		} else {
-			emit({
-				stage: 'exec_error',
-				error: error?.stack ?? String(error),
-				output: flushed.output ?? '',
-				results: flushed.results ?? []
-			});
-		}
+		emit({
+			stage: 'exec_error',
+			error: error?.stack ?? String(error),
+			output: flushed.output ?? '',
+			results: flushed.results ?? []
+		});
 		failed = true;
-	}
-
-	if (free) {
-		// A free run prints what the page printed; the stack, if any, is on stderr.
-		writeFileSync(1, readReport(resultPath).output ?? '');
-		rmSync(workdir, { recursive: true, force: true });
-		workdir = null;
-		return failed ? 1 : 0;
 	}
 
 	if (!failed) {
@@ -478,6 +512,41 @@ async function main() {
 
 	rmSync(workdir, { recursive: true, force: true });
 	workdir = null;
+	return 0;
+}
+
+/**
+ * The run's own heap, after which the session steps aside: the kernel respawns
+ * it on the next request, and a probe that leaked its document costs one
+ * re-warm instead of a page that slows down run after run.
+ */
+const HEAP_LIMIT = 384 * 1024 * 1024;
+
+/**
+ * Load what every run imports, once, before the handshake.
+ *
+ * jsdom and React are the framework a drill renders into, and a cold import of
+ * them costs a third of a second natively — seconds in the guest. The first
+ * drill of a session used to pay it while the reader waited; every later run
+ * gets them from the ESM cache, so warming here makes the first run as short as
+ * the others. It happens inside the boot, where the progress window already
+ * says the sandbox is installing.
+ */
+async function warm() {
+	for (const name of ['jsdom', 'react', 'react-dom', 'react-dom/client']) await import(name);
+}
+
+/** One request per line, one answer per line: see `runtime/session.ts`. */
+async function serve() {
+	await warm();
+	writeFileSync(1, `${JSON.stringify({ ready: true })}\n`);
+	const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+	for await (const line of lines) {
+		const text = line.trim();
+		if (!text) continue;
+		await runOnce(JSON.parse(text));
+		if (process.memoryUsage().heapUsed > HEAP_LIMIT) break;
+	}
 	return 0;
 }
 

@@ -24,6 +24,7 @@ import {
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
+import { DrillSession } from '../../../runtime/session.ts';
 import {
 	RuntimeFailure,
 	type DrillReport,
@@ -51,11 +52,11 @@ const PROJECT = `${DRILLS}/project`;
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
 /**
- * A run is killed after this long. Django's own import costs about a second and
- * each example opens a savepoint, so a phone needs room; the guest itself is
+ * A run is killed after this long. Django's own import is paid once per
+ * session, so this only has to cover the drill's own work; the guest itself is
  * slower than the machine this was measured on.
  */
-const RUN_TIMEOUT_MS = 40_000;
+const RUN_TIMEOUT_MS = 20_000;
 
 /**
  * The fixture project, written into the guest at boot: the `shop` package, its
@@ -69,6 +70,8 @@ const projectFiles: Record<string, string> = import.meta.glob('./project/**/*.py
 });
 
 let guest: Guest | null = null;
+/** The harness process kept warm in the guest: one request per line. */
+let session: DrillSession | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
 
 let progress: RuntimeProgress = { stage: 'support', loaded: 0, total: 0 };
@@ -155,6 +158,17 @@ async function start(): Promise<{ version: string; prelude: string }> {
 	});
 
 	guest = vm;
+	// The harness is spawned once, here: `django.setup()` and the schema are what
+	// a run used to pay, and from now on the first drill pays them too.
+	session = new DrillSession(
+		vm,
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: 'python3', args: [`${DRILLS}/harness.py`, '--serve'], cwd: PROJECT },
+		RUN_TIMEOUT_MS
+	);
+	await session.open();
+
 	report({ stage: 'install', file: undefined, loaded: progress.total });
 	return {
 		version: install.stdout.trim().split('\n').pop() ?? '',
@@ -275,30 +289,24 @@ export async function runFree(source: string, timeout = RUN_TIMEOUT_MS): Promise
 }
 
 /**
- * Run a drill's examples against a candidate source, with the shared harness.
+ * Run a drill's examples against a candidate source, through the warm harness.
  */
-export async function runDrill(
-	solution: string,
-	examples: Example[],
-	timeout = RUN_TIMEOUT_MS
-): Promise<DrillReport> {
-	const { stdout, stderr, exitCode, ms } = await exec(
-		[`${DRILLS}/harness.py`],
-		JSON.stringify({ solution, examples }),
-		timeout
-	);
-	const line = stdout.trim().split('\n').pop() ?? '';
-	let report: Omit<DrillReport, 'ms' | 'exitCode' | 'stderr'>;
-	try {
-		report = JSON.parse(line);
-	} catch (error) {
-		throw new RuntimeFailure('protocol', stdout || stderr, { cause: error });
-	}
-	return { ...report, ms, exitCode, stderr };
+export async function runDrill(solution: string, examples: Example[]): Promise<DrillReport> {
+	await ready();
+	if (!session) throw new RuntimeFailure('unknown', 'harness missing after boot');
+	const started = performance.now();
+	const report = (await session.run({ solution, examples })) as Omit<
+		DrillReport,
+		'ms' | 'exitCode' | 'stderr'
+	>;
+	// A session has no exit status to report: its process outlives the run.
+	return { ...report, ms: Math.round(performance.now() - started), exitCode: null, stderr: '' };
 }
 
 /** Release the 1 GiB guest when the user switches to another track's runtime. */
 export function stop(): void {
+	session?.kill();
+	session = null;
 	guest?.stop({ code: 0, reason: 'track switched' });
 	guest = null;
 	booted = null;

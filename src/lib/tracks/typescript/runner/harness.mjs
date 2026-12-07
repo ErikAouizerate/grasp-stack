@@ -25,8 +25,17 @@
  * "manual" means the expected value is a note rather than a JavaScript value
  * ("throws on a missing key"), so the actual result is shown and left to the
  * reader.
+ *
+ * `--serve` is how the sandbox runs it: one request per line on stdin, one
+ * answer per line on stdout, so node and the type eraser are paid once per page
+ * instead of once per drill. The eraser is Node's own, so a served harness keeps
+ * it loaded and each run pays only its own source. Every run still erases into
+ * its own context, so a solution never sees the previous one. Without `--serve`,
+ * the same file grades one drill and exits — the mode `pnpm run verify:typescript`
+ * uses.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import vm from 'node:vm';
 import { stripTypeScriptTypes } from 'node:module';
 
@@ -127,14 +136,11 @@ function emit(result) {
 	return 0;
 }
 
-function main() {
-	if (process.argv.includes('--prelude')) {
-		writeFileSync(1, PRELUDE);
-		return 0;
-	}
-
-	const payload = JSON.parse(readFileSync(0, 'utf8'));
-
+/**
+ * One drill, in this process: a fresh context per run, so neither the
+ * solution's globals nor its console are seen by the next drill.
+ */
+function runOnce(payload) {
 	const lines = [];
 	/** The solution's stdout, captured instead of polluting the protocol line. */
 	const capture = (...args) => {
@@ -168,4 +174,34 @@ function main() {
 	return emit({ stage: 'ok', output: output(), results });
 }
 
-process.exit(main());
+/**
+ * The run's own heap, after which the session steps aside: the kernel respawns
+ * it on the next request, and a context that grew costs one re-warm instead of a
+ * page that slows down run after run.
+ */
+const HEAP_LIMIT = 384 * 1024 * 1024;
+
+/** One request per line, one answer per line: see `runtime/session.ts`. */
+async function serve() {
+	writeFileSync(1, `${JSON.stringify({ ready: true })}\n`);
+	const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+	for await (const line of lines) {
+		const text = line.trim();
+		if (!text) continue;
+		runOnce(JSON.parse(text));
+		if (process.memoryUsage().heapUsed > HEAP_LIMIT) break;
+	}
+	return 0;
+}
+
+async function main() {
+	if (process.argv.includes('--prelude')) {
+		writeFileSync(1, PRELUDE);
+		return 0;
+	}
+	if (process.argv.includes('--serve')) return serve();
+
+	return runOnce(JSON.parse(readFileSync(0, 'utf8')));
+}
+
+process.exit(await main());

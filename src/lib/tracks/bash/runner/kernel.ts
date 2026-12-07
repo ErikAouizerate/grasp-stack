@@ -21,6 +21,7 @@ import {
 	versionedUrl,
 	type RuntimeManifest
 } from '../../../runtime/base.ts';
+import { DrillSession } from '../../../runtime/session.ts';
 import {
 	RuntimeFailure,
 	type DrillReport,
@@ -45,9 +46,16 @@ type Guest = Awaited<ReturnType<Sdk['createKernel']>>;
 const DRILLS = '/tmp/drills';
 /** The one host the guest may reach, answered from the site's static files. */
 const REPO_HOST = 'dl-cdn.alpinelinux.org';
+/**
+ * A run is killed after this long. The harness is now a session (`--serve`), so
+ * the deadline only has to cover a run's own work — source the solution, eval
+ * its examples — where starting `bash` and `jq` used to be on that clock too.
+ */
 const RUN_TIMEOUT_MS = 15_000;
 
 let guest: Guest | null = null;
+/** The harness process kept warm in the guest: one request per line. */
+let session: DrillSession | null = null;
 let booted: Promise<{ version: string; prelude: string }> | null = null;
 
 let progress: RuntimeProgress = { stage: 'support', loaded: 0, total: 0 };
@@ -136,6 +144,17 @@ async function run(): Promise<{ version: string; prelude: string }> {
 	});
 
 	guest = vm;
+	// The harness is spawned once, here: `bash` and `jq` start-ups are what a run
+	// used to pay, and from now on the session pays them once.
+	session = new DrillSession(
+		vm,
+		// The interpreter, then the file: a served run starts the same command
+		// the one-shot mode does, so both modes see the same harness.
+		{ file: '/bin/bash', args: [`${DRILLS}/harness.sh`, '--serve'], cwd: DRILLS },
+		RUN_TIMEOUT_MS
+	);
+	await session.open();
+
 	report({ stage: 'install', file: undefined, loaded: progress.total });
 	return {
 		version: install.stdout.trim().split('\n').pop() ?? '',
@@ -199,6 +218,8 @@ function installScript(): string {
 		'apk add -q --no-progress bash jq',
 		`mkdir -p ${quote(DRILLS)}`,
 		writeFile(`${DRILLS}/harness.sh`, harnessSource),
+		// The session spawns the harness itself, where every other run handed the
+		// file to `/bin/bash` as an argument: its shebang needs the executable bit.
 		'bash --version | head -n 1'
 	].join('\n');
 }
@@ -245,30 +266,24 @@ export async function runFree(source: string, timeout = RUN_TIMEOUT_MS): Promise
 }
 
 /**
- * Run a drill's examples against a candidate source, with the shared harness.
+ * Run a drill's examples against a candidate source, through the warm harness.
  */
-export async function runDrill(
-	solution: string,
-	examples: Example[],
-	timeout = RUN_TIMEOUT_MS
-): Promise<DrillReport> {
-	const { stdout, stderr, exitCode, ms } = await exec(
-		[`${DRILLS}/harness.sh`],
-		JSON.stringify({ solution, examples }),
-		timeout
-	);
-	const line = stdout.trim().split('\n').pop() ?? '';
-	let report: Omit<DrillReport, 'ms' | 'exitCode' | 'stderr'>;
-	try {
-		report = JSON.parse(line);
-	} catch (error) {
-		throw new RuntimeFailure('protocol', stdout || stderr, { cause: error });
-	}
-	return { ...report, ms, exitCode, stderr };
+export async function runDrill(solution: string, examples: Example[]): Promise<DrillReport> {
+	await ready();
+	if (!session) throw new RuntimeFailure('unknown', 'harness missing after boot');
+	const started = performance.now();
+	const report = (await session.run({ solution, examples })) as Omit<
+		DrillReport,
+		'ms' | 'exitCode' | 'stderr'
+	>;
+	// A session has no exit status to report: its process outlives the run.
+	return { ...report, ms: Math.round(performance.now() - started), exitCode: null, stderr: '' };
 }
 
 /** Release the 1 GiB guest when the user switches to another track's runtime. */
 export function stop(): void {
+	session?.kill();
+	session = null;
 	guest?.stop({ code: 0, reason: 'track switched' });
 	guest = null;
 	booted = null;

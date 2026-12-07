@@ -31,9 +31,19 @@
  *
  * "manual" means the expected value is a note rather than a value ("the header
  * is sent"), so the actual result is shown and left to the reader.
+ *
+ * `--serve` is how the sandbox runs it: one request per line on stdin, one
+ * answer per line on stdout, so node and Express are paid once per page instead
+ * of once per drill. Express is the part that stays warm: every program imports
+ * it from the tree the guest unpacked, and the module cache hands back the same
+ * instance. Each run still generates and imports its own program module, and that
+ * module drops its report when it ends, because the ESM cache holds it for the
+ * life of the session. Without `--serve`, the same file grades one drill and
+ * exits — the mode `pnpm run verify:express` uses.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 /**
@@ -143,6 +153,15 @@ function __flush(done = false) {
 		);
 	} catch {}
 }
+
+/*
+ * The report is flushed when the process goes away, so a solution that calls
+ * process.exit() still answers. Registered here, then removed by the program's
+ * last line: a served session runs the program once per drill, and a listener
+ * left behind would flush a run that is over.
+ */
+const __flushOnExit = () => __flush();
+process.on('exit', __flushOnExit);
 
 /** The write end of a response: Node's ServerResponse needs a socket to talk to. */
 function __sink(chunks) {
@@ -293,10 +312,14 @@ function program(solution, examples, resultPath) {
 		`import { format as __format } from 'node:util';`,
 		`const __RESULT_PATH = ${JSON.stringify(resultPath)};`,
 		HELPERS,
-		`process.on('exit', () => __flush());`,
 		solution,
 		probes,
 		`__flush(true);`,
+		// The module stays in the ESM cache for the whole session: emptying the
+		// report here releases the output a served run would otherwise keep alive,
+		// and the exit hook of a run that is over goes with it. The Express import
+		// stays, which is the point: it is the module cache that keeps it warm.
+		`try { __RESULTS.length = 0; __LINES.length = 0; process.removeListener('exit', __flushOnExit); } catch {}`,
 		''
 	].join('\n');
 }
@@ -347,13 +370,11 @@ process.on('exit', () => {
 	workdir = null;
 });
 
-async function main() {
-	if (process.argv.includes('--prelude')) {
-		writeFileSync(1, PRELUDE);
-		return 0;
-	}
-
-	const payload = JSON.parse(readFileSync(0, 'utf8'));
+/**
+ * One drill, in this process: a fresh workdir and a fresh program module, so
+ * neither the report nor the globals of a run are seen by the next drill.
+ */
+async function runOnce(payload) {
 	// Inside the tree that holds node_modules, or `import 'express'` finds nothing.
 	const home = process.env.EXPRESS_HOME ?? '/tmp/app';
 	workdir = mkdtempSync(join(home, 'run-'));
@@ -388,6 +409,48 @@ async function main() {
 	rmSync(workdir, { recursive: true, force: true });
 	workdir = null;
 	return 0;
+}
+
+/**
+ * The run's own heap, after which the session steps aside: the kernel respawns
+ * it on the next request, and imported programs that cannot leave the ESM cache
+ * cost one re-warm instead of a page that slows down run after run.
+ */
+const HEAP_LIMIT = 384 * 1024 * 1024;
+
+/**
+ * Load what every run imports, once, before the handshake.
+ *
+ * A generated program starts with `import express from 'express'`, and a cold
+ * import of the tree costs what the reader would feel on the first drill. Here
+ * it is paid inside the boot, and every later run reads the module cache.
+ */
+async function warm() {
+	await import('express');
+}
+
+/** One request per line, one answer per line: see `runtime/session.ts`. */
+async function serve() {
+	await warm();
+	writeFileSync(1, `${JSON.stringify({ ready: true })}\n`);
+	const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+	for await (const line of lines) {
+		const text = line.trim();
+		if (!text) continue;
+		await runOnce(JSON.parse(text));
+		if (process.memoryUsage().heapUsed > HEAP_LIMIT) break;
+	}
+	return 0;
+}
+
+async function main() {
+	if (process.argv.includes('--prelude')) {
+		writeFileSync(1, PRELUDE);
+		return 0;
+	}
+	if (process.argv.includes('--serve')) return serve();
+
+	return runOnce(JSON.parse(readFileSync(0, 'utf8')));
 }
 
 process.exitCode = await main();
