@@ -26,6 +26,8 @@
 	/** How many hints have been asked for: 0 to `drill.hints.length`. */
 	let revealed = $state(0);
 	let result = $state<'correct' | 'wrong' | 'revealed' | null>(null);
+	/** Which button is running: only `check` grades, explains and reveals. */
+	let mode = $state<'check' | 'run' | null>(null);
 	let busy = $state(false);
 	let report = $state<DrillRun | null>(null);
 	let error = $state<string | null>(null);
@@ -72,6 +74,7 @@
 		typed = '';
 		revealed = 0;
 		result = null;
+		mode = null;
 		report = null;
 		error = null;
 	}
@@ -98,20 +101,26 @@
 	}
 
 	/**
-	 * Grade an answer by running it, not by comparing it with the reference.
+	 * Execute the answer, and grade it only when the reader asked for a verdict.
 	 *
 	 * The typed body becomes a script: the drill's `setup` and `signature` declare
 	 * the imports and the function, `drillSource` wraps the answer in them, and the
 	 * interpreter decides. A second spelling of the same answer passes because it
 	 * returns the same values, and a wrong one fails with what it actually
 	 * returned.
+	 *
+	 * `run` is the same execution without the verdict: it shows what each example
+	 * returned and nothing else, so a reader can iterate without the reference
+	 * appearing under their code. `check` is what decides, explains the trap and
+	 * reveals the solution.
 	 */
-	async function check() {
+	async function execute(asked: 'check' | 'run') {
 		if (!drill || busy) return;
 		result = null;
 		report = null;
 		error = null;
 		busy = true;
+		mode = asked;
 		try {
 			const module = runtimeModule();
 			if (!module) {
@@ -123,9 +132,11 @@
 			}
 			const run = await module.runDrill(drillSource({ ...drill, solution: typed }), drill.examples);
 			report = run;
-			const failed =
-				run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
-			result = failed ? 'wrong' : 'correct';
+			if (asked === 'check') {
+				const failed =
+					run.stage !== 'ok' || (run.results ?? []).some((item) => item.status === 'fail');
+				result = failed ? 'wrong' : 'correct';
+			}
 		} catch (problem) {
 			const failure = asFailure(problem);
 			error = failure.detail
@@ -284,10 +295,19 @@
 				placeholder={m['drills.typedPlaceholder']({}, { locale: lang })}></textarea>
 
 			<div class="flex flex-wrap items-center gap-2.5">
-				<Button variant="primary" disabled={busy || !ready || typed.trim() === ''} onclick={check}>
-					{busy
+				<Button
+					variant="primary"
+					disabled={busy || !ready || typed.trim() === ''}
+					onclick={() => execute('check')}
+				>
+					{mode === 'check' && busy
 						? m['drills.checking']({}, { locale: lang })
 						: m['drills.validate']({}, { locale: lang })}
+				</Button>
+				<Button disabled={busy || !ready || typed.trim() === ''} onclick={() => execute('run')}>
+					{mode === 'run' && busy
+						? m['drills.checking']({}, { locale: lang })
+						: m['drills.run']({}, { locale: lang })}
 				</Button>
 				<Button onclick={reset}>{m['drills.clear']({}, { locale: lang })}</Button>
 				{#if revealed < drill.hints.length}
@@ -324,7 +344,7 @@
 
 			<!-- The verdict is what the interpreter printed, one line per example. -->
 			{#if report}
-				<DrillReport {report} examples={drill.examples} />
+				<DrillReport {report} examples={drill.examples} graded={mode !== 'run'} />
 			{/if}
 
 			{#if result === 'correct'}

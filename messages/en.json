@@ -83,6 +83,7 @@
 	"drills.declaration": "Write the full declaration (decorator included).",
 	"drills.typedPlaceholder": "Write the function body…",
 	"drills.validate": "Check",
+	"drills.run": "Run",
 	"drills.checking": "Running…",
 	"drills.notReady": "Drills run your answer: the interpreter is loading.",
 	"drills.notReadyFailed": "Interpreter unavailable: the answer cannot be run.",

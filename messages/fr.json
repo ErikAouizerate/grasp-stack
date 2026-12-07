@@ -83,6 +83,7 @@
 	"drills.declaration": "Écris la déclaration complète (décorateur compris).",
 	"drills.typedPlaceholder": "Écris le corps de la fonction…",
 	"drills.validate": "Valider",
+	"drills.run": "Exécuter",
 	"drills.checking": "Exécution…",
 	"drills.notReady": "Les drills exécutent ta réponse : l’interpréteur se charge.",
 	"drills.notReadyFailed": "Interpréteur indisponible : la réponse ne peut pas être exécutée.",

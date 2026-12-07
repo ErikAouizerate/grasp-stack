@@ -8,8 +8,17 @@
 	 * What a real run of a drill produced: one line per example, or the error that
 	 * stopped it. The sandbox and the drills page both execute code, so both show
 	 * the same rows in the same order.
+	 *
+	 * `graded` is what separates the two buttons of the drills page: a graded run
+	 * says pass or fail against the expected value, a plain run only shows what
+	 * each example returned, because the reader asked to see their own code work
+	 * rather than to be judged on it.
 	 */
-	let { report, examples }: { report: DrillReport; examples: Example[] } = $props();
+	let {
+		report,
+		examples,
+		graded = true
+	}: { report: DrillReport; examples: Example[]; graded?: boolean } = $props();
 
 	const lang = getLocale(page.params.lang);
 	const mono = 'min-w-0 font-mono text-[0.82rem] break-words';
@@ -31,17 +40,21 @@
 		<ul class="m-0 grid list-none gap-1.5 p-0">
 			{#each report.results ?? [] as result, index (index)}
 				<li
-					class="flex flex-wrap items-baseline gap-2.5 rounded-lg border-l-[3px] px-2.5 py-2 {tone[
-						result.status
-					] ?? 'border-line bg-bg-sunk'}"
+					class="flex flex-wrap items-baseline gap-2.5 rounded-lg border-l-[3px] px-2.5 py-2 {graded
+						? (tone[result.status] ?? 'border-line bg-bg-sunk')
+						: 'border-line bg-bg-sunk'}"
 				>
-					<span class="text-[0.72rem] font-bold tracking-[0.04em] uppercase">
-						{result.status}
-					</span>
+					{#if graded}
+						<span class="text-[0.72rem] font-bold tracking-[0.04em] uppercase">
+							{result.status}
+						</span>
+					{/if}
 					<span class="{mono} min-w-48 flex-1">
 						{examples[index]?.[0] || m['drills.baseState']({}, { locale: lang })}
 					</span>
-					{#if result.status === 'pass'}
+					{#if !graded}
+						<span class={mono}>{result.got}</span>
+					{:else if result.status === 'pass'}
 						<span class="{mono} text-fg-muted">{result.got}</span>
 					{:else}
 						<span class={mono}>
@@ -54,13 +67,15 @@
 				</li>
 			{/each}
 		</ul>
-		<p class="m-0 text-[0.85rem] text-fg-muted">
-			{(allPassed ? m['runtime.allPassed'] : m['runtime.someFailed'])(
-				{ passed, total: report.results?.length ?? 0 },
-				{ locale: lang }
-			)}
-			· {report.ms} ms
-		</p>
+		{#if graded}
+			<p class="m-0 text-[0.85rem] text-fg-muted">
+				{(allPassed ? m['runtime.allPassed'] : m['runtime.someFailed'])(
+					{ passed, total: report.results?.length ?? 0 },
+					{ locale: lang }
+				)}
+				· {report.ms} ms
+			</p>
+		{/if}
 	{/if}
 	{#if report.output}
 		<div>
