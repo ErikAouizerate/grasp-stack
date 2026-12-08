@@ -175,11 +175,11 @@ export const drills = [
 			fr: 'Renvoie les couples (x, y) des deux séquences, en complétant la plus courte par None.',
 			en: 'Return the (x, y) pairs of both sequences, padding the shorter one with None.'
 		},
-		setup: ['from itertools import zip_longest'],
 		examples: [
 			['pairs([1, 2], [3])', '[(1, 3), (2, None)]'],
 			['pairs([], [])', '[]']
 		],
+		setup: ['from itertools import zip_longest'],
 		solution: 'return list(zip_longest(a, b))',
 		hints: [
 			{

@@ -238,11 +238,11 @@ export const drills = [
 			fr: 'Déclare un TypedDict Station avec une clé nom de type str et une clé temp de type float.',
 			en: 'Declare a TypedDict Station with a str key nom and a float key temp.'
 		},
-		setup: ['from typing import TypedDict'],
 		examples: [
 			['Station(nom="lyon", temp=1.5)', "{'nom': 'lyon', 'temp': 1.5}"],
 			['Station(nom="lyon")', "{'nom': 'lyon'}"]
 		],
+		setup: ['from typing import TypedDict'],
 		solution: 'class Station(TypedDict):\n    nom: str\n    temp: float',
 		hints: [
 			{
