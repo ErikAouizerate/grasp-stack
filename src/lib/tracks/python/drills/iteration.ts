@@ -165,5 +165,94 @@ export const drills = [
 			fr: '`islice` ne consomme que ce qui est nécessaire : indispensable sur un générateur infini.',
 			en: '`islice` consumes only what is needed: essential on an infinite generator.'
 		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Paires de longueurs inégales', en: 'Pairs of unequal length' },
+		signature: 'def pairs(a, b):',
+		prompt: {
+			fr: 'Renvoie les couples (x, y) des deux séquences, en complétant la plus courte par None.',
+			en: 'Return the (x, y) pairs of both sequences, padding the shorter one with None.'
+		},
+		setup: ['from itertools import zip_longest'],
+		examples: [
+			['pairs([1, 2], [3])', '[(1, 3), (2, None)]'],
+			['pairs([], [])', '[]']
+		],
+		solution: 'return list(zip_longest(a, b))',
+		hints: [
+			{
+				fr: 'Le couple doit exister même quand une seule séquence a une valeur à cette position.',
+				en: 'The pair must exist even when only one sequence has a value at that position.'
+			},
+			{
+				fr: '`zip` s’arrête à la plus courte : `itertools.zip_longest` complète les trous avec `fillvalue`.',
+				en: '`zip` stops at the shortest: `itertools.zip_longest` fills the gaps with `fillvalue`.'
+			}
+		],
+		why: {
+			fr: '`zip` tronque à la séquence la plus courte ; `zip_longest` comble les manques avec `None` par défaut.',
+			en: '`zip` truncates at the shortest sequence; `zip_longest` fills the gaps with `None` by default.'
+		}
+	}),
+	d({
+		level: 'difficile',
+		tags: ['new'],
+		title: { fr: 'Groupes consécutifs', en: 'Consecutive groups' },
+		signature: 'def runs(xs):',
+		prompt: {
+			fr: 'Renvoie les couples (valeur, longueur) des groupes de valeurs identiques qui se suivent.',
+			en: 'Return the (value, length) pairs of the runs of identical neighbouring values.'
+		},
+		examples: [
+			['runs([1, 1, 2])', '[(1, 2), (2, 1)]'],
+			['runs([1, 2, 1])', '[(1, 1), (2, 1), (1, 1)]']
+		],
+		solution: 'return [(value, len(list(group))) for value, group in groupby(xs)]',
+		hints: [
+			{
+				fr: 'Un groupe n’est pas une valeur distincte : la même valeur qui revient plus loin ouvre un nouveau groupe.',
+				en: 'A group is not a distinct value: the same value coming back later opens a new group.'
+			},
+			{
+				fr: '`itertools.groupby` regroupe les voisins égaux, et `len(list(...))` mesure chaque groupe.',
+				en: '`itertools.groupby` groups equal neighbours, and `len(list(...))` measures each group.'
+			}
+		],
+		why: {
+			fr: '`groupby` ne trie rien : il ne compare qu’aux voisins, d’où trois groupes sur `1, 2, 1` et non deux.',
+			en: '`groupby` sorts nothing: it only compares neighbours, hence three groups on `1, 2, 1` and not two.'
+		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Premier et reste', en: 'First and rest' },
+		signature: 'def split_first(xs):',
+		prompt: {
+			fr: 'Renvoie le premier élément et la liste des suivants, en un tuple.',
+			en: 'Return the first item and the list of the rest, as one tuple.'
+		},
+		examples: [
+			['split_first([1, 2, 3])', '(1, [2, 3])'],
+			['split_first([9])', '(9, [])'],
+			['split_first([])', 'ValueError']
+		],
+		solution: 'first, *rest = xs\nreturn first, rest',
+		hints: [
+			{
+				fr: 'La sortie garde le premier à part : les autres forment une liste, même quand il n’y en a aucun.',
+				en: 'The output keeps the first one apart: the others form a list, even when there are none.'
+			},
+			{
+				fr: 'Une étoile devant une cible ramasse le reste dans une liste, en une seule affectation.',
+				en: 'A star before a target collects the rest into a list, in one assignment.'
+			}
+		],
+		why: {
+			fr: '`first, *rest = xs` est le dépaquetage étoilé : `rest` est toujours une liste, vide comprise, et une liste vide lève.',
+			en: '`first, *rest = xs` is starred unpacking: `rest` is always a list, empty included, and an empty list raises.'
+		}
 	})
 ];

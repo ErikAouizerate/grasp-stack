@@ -190,5 +190,94 @@ export const drills = [
 			fr: 'La clause `if x` filtre toutes les valeurs falsy en une passe.',
 			en: 'The `if x` clause filters every falsy value in one pass.'
 		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Attraper juste ce qu’il faut', en: 'Catch just enough' },
+		signature: 'def parse(raw):',
+		prompt: {
+			fr: 'Renvoie l’entier contenu dans raw, ou None quand la conversion est impossible. Un raw qui n’est pas du texte doit lever.',
+			en: 'Return the integer inside raw, or None when the conversion is impossible. A raw that is not text must raise.'
+		},
+		examples: [
+			['parse("42")', '42'],
+			['parse("4x")', 'None'],
+			['parse(None)', 'TypeError']
+		],
+		solution: 'try:\n    return int(raw)\nexcept ValueError:\n    return None',
+		hints: [
+			{
+				fr: 'Un texte invalide et une valeur du mauvais type ne sont pas la même erreur : une seule des deux doit être absorbée.',
+				en: 'An invalid text and a wrong-typed value are not the same error: only one of them should be swallowed.'
+			},
+			{
+				fr: '`int` lève `ValueError` sur un texte mal formé et `TypeError` sur `None` : nomme seulement la première.',
+				en: '`int` raises `ValueError` on a malformed text and `TypeError` on `None`: name only the first.'
+			}
+		],
+		why: {
+			fr: '`except Exception` rendrait `None` sur une entrée `None` et cacherait le bug : une exception attrapée est une exception nommée.',
+			en: '`except Exception` would return `None` for a `None` input and hide the bug: an exception you catch is one you name.'
+		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Exception maison', en: 'Home-made exception' },
+		signature: 'class AgeInvalide(ValueError):',
+		prompt: {
+			fr: 'Fais que `str(AgeInvalide("4x"))` rende `age invalide: 4x`.',
+			en: 'Make `str(AgeInvalide("4x"))` return `age invalide: 4x`.'
+		},
+		examples: [
+			['str(AgeInvalide("4x"))', "'age invalide: 4x'"],
+			['isinstance(AgeInvalide("1"), ValueError)', 'True']
+		],
+		solution: 'def __init__(self, raw):\n    super().__init__(f"age invalide: {raw}")',
+		hints: [
+			{
+				fr: 'Le message se construit à la création : il dépend de la valeur refusée.',
+				en: 'The message is built at creation: it depends on the rejected value.'
+			},
+			{
+				fr: 'Surcharge `__init__` et passe le texte à `super().__init__`, que `str` relira.',
+				en: 'Override `__init__` and hand the text to `super().__init__`, which `str` reads back.'
+			}
+		],
+		why: {
+			fr: '`str` d’une exception vient de ses `args` : `super().__init__(message)` est ce qui rend le message lisible.',
+			en: 'An exception’s `str` comes from its `args`: `super().__init__(message)` is what makes the message readable.'
+		}
+	}),
+	d({
+		level: 'difficile',
+		tags: ['new'],
+		title: { fr: 'Groupe d’exceptions', en: 'Exception group' },
+		signature: 'def count_errors(group):',
+		prompt: {
+			fr: 'Renvoie le nombre de ValueError contenues dans un ExceptionGroup reçu en argument.',
+			en: 'Return how many ValueErrors an ExceptionGroup argument contains.'
+		},
+		examples: [
+			['count_errors(ExceptionGroup("g", [ValueError(1), ValueError(2), TypeError(3)]))', '2'],
+			['count_errors(ExceptionGroup("g", [TypeError(1)]))', '0']
+		],
+		solution:
+			'found = 0\ntry:\n    raise group\nexcept* TypeError:\n    pass\nexcept* ValueError as errors:\n    found = len(errors.exceptions)\nreturn found',
+		hints: [
+			{
+				fr: 'Un groupe se découpe par type : `except ValueError` ne voit pas ce qu’il contient, la variante étoilée oui.',
+				en: 'A group splits by type: `except ValueError` does not see inside it, the starred variant does.'
+			},
+			{
+				fr: '`except* TypeError` d’abord pour vider ce qui ne t’intéresse pas, puis `except* ValueError`, dont l’objet expose `exceptions`.',
+				en: '`except* TypeError` first to drain what you do not want, then `except* ValueError`, whose object exposes `exceptions`.'
+			}
+		],
+		why: {
+			fr: '`except*` exécute un bloc par sous-groupe ; une erreur que personne ne traite resterait dans le groupe et remonterait à l’appelant.',
+			en: '`except*` runs one block per subgroup; an error nobody handles would stay in the group and propagate to the caller.'
+		}
 	})
 ];

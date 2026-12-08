@@ -34,7 +34,7 @@ Below the floor a track is not mergeable; above the target, more themes are allo
 `done` only after the merge. The measured runtime size goes in the `runtime` column, and `sandbox`
 records whether the guest runs that track's drills for real.
 
-The `python` track (14 themes, 501 questions, 77 drills) predates the tiers and sits above both. The
+The `python` track (14 themes, 501 questions, 101 drills) predates the tiers and sits above both. The
 guest installs `py3-numpy` and `py3-pandas` from Alpine's `community` repository, so every python
 drill runs for real, numpy and pandas included (63.7 MB on a first visit).
 

@@ -166,5 +166,121 @@ export const drills = [
 			fr: '`zip(*rows)` dépaquette les lignes en colonnes ; `list` matérialise chaque tuple.',
 			en: '`zip(*rows)` unpacks the rows into columns; `list` materializes each tuple.'
 		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Dédoublonner sans trier', en: 'Deduplicate without sorting' },
+		signature: 'def unique(xs):',
+		prompt: {
+			fr: 'Renvoie les valeurs sans doublon, dans leur ordre de première apparition.',
+			en: 'Return the values without duplicates, in first-seen order.'
+		},
+		examples: [
+			['unique([3, 1, 3, 2, 1])', '[3, 1, 2]'],
+			['unique([])', '[]']
+		],
+		solution: 'return list(dict.fromkeys(xs))',
+		hints: [
+			{
+				fr: 'Un `set` déduplique mais perd l’ordre : il faut garder la trace des valeurs déjà vues.',
+				en: 'A `set` deduplicates but loses the order: what you need is a record of the values already seen.'
+			},
+			{
+				fr: '`dict.fromkeys` retient la première occurrence de chaque clé, dans l’ordre d’arrivée.',
+				en: '`dict.fromkeys` keeps the first occurrence of each key, in arrival order.'
+			}
+		],
+		why: {
+			fr: 'Un dict garde l’ordre d’insertion : `dict.fromkeys` déduplique sans trier, là où `set` mélange.',
+			en: 'A dict keeps insertion order: `dict.fromkeys` deduplicates without sorting, where `set` scrambles.'
+		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Retirer toutes les occurrences', en: 'Remove every occurrence' },
+		signature: 'def without(xs, value):',
+		prompt: {
+			fr: 'Renvoie la liste sans aucune occurrence de value, sans modifier xs.',
+			en: 'Return the list without any occurrence of value, leaving xs untouched.'
+		},
+		examples: [
+			['without([1, 2, 1, 3], 1)', '[2, 3]'],
+			['without([], 7)', '[]']
+		],
+		solution: 'return [x for x in xs if x != value]',
+		hints: [
+			{
+				fr: 'La valeur peut apparaître plusieurs fois : une seule suppression ne suffit pas.',
+				en: 'The value may appear several times: removing it once is not enough.'
+			},
+			{
+				fr: 'Une compréhension qui garde tout ce qui diffère de `value`, dans une nouvelle liste.',
+				en: 'A comprehension that keeps everything different from `value`, in a new list.'
+			}
+		],
+		why: {
+			fr: '`list.remove` n’enlève qu’une occurrence, et supprimer pendant l’itération saute des éléments : la compréhension évite les deux.',
+			en: '`list.remove` drops one occurrence, and deleting while iterating skips items: the comprehension avoids both.'
+		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Les n derniers, zéro compris', en: 'The last n, zero included' },
+		signature: 'def last_n(xs, n):',
+		prompt: {
+			fr: 'Renvoie les n derniers éléments, moins quand la liste est plus courte.',
+			en: 'Return the last n items, fewer when the list is shorter.'
+		},
+		examples: [
+			['last_n([1, 2, 3], 2)', '[2, 3]'],
+			['last_n([1, 2, 3], 0)', '[]']
+		],
+		solution: 'return xs[max(0, len(xs) - n):]',
+		hints: [
+			{
+				fr: 'Avec n à zéro, une tranche négative rend toute la liste : ce cas se traite à part.',
+				en: 'With n at zero, a negative slice returns the whole list: that case needs handling.'
+			},
+			{
+				fr: 'Décale la borne de départ avec `len`, et empêche-la de descendre sous zéro.',
+				en: 'Shift the start bound with `len`, and keep it from going below zero.'
+			}
+		],
+		why: {
+			fr: '`xs[-0:]` vaut `xs[0:]`, donc toute la liste ; un plancher à zéro couvre les trois cas.',
+			en: '`xs[-0:]` is `xs[0:]`, hence the whole list; a floor at zero covers all three cases.'
+		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Allonger sans imbriquer', en: 'Extend, do not nest' },
+		signature: 'def add_all(xs, ys):',
+		prompt: {
+			fr: 'Ajoute tous les éléments de ys à la fin de xs, et renvoie xs.',
+			en: 'Append every item of ys to the end of xs, and return xs.'
+		},
+		examples: [
+			['add_all([1], [2, 3])', '[1, 2, 3]'],
+			['add_all([], [])', '[]']
+		],
+		solution: 'xs.extend(ys)\nreturn xs',
+		hints: [
+			{
+				fr: 'La sortie reste plate : deux éléments ajoutés font deux cases, pas une liste dans la liste.',
+				en: 'The output stays flat: two added items take two slots, not one nested list.'
+			},
+			{
+				fr: '`list.extend` ajoute une séquence élément par élément, là où `append` ajoute un seul objet.',
+				en: '`list.extend` adds a sequence item by item, where `append` adds a single object.'
+			}
+		],
+		why: {
+			fr: '`append(ys)` ajouterait la liste entière comme un élément ; `extend` dépaquette la séquence.',
+			en: '`append(ys)` would add the whole list as one item; `extend` unpacks the sequence.'
+		}
 	})
 ];

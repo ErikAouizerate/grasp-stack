@@ -165,5 +165,92 @@ export const drills = [
 			fr: '`out.get(k, 0)` fournit la valeur de départ sans créer de clé inutile.',
 			en: '`out.get(k, 0)` supplies the starting value without creating a stray key.'
 		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Compter des lignes distinctes', en: 'Count distinct rows' },
+		signature: 'def distinct(rows):',
+		prompt: {
+			fr: 'Renvoie le nombre de lignes différentes, chaque ligne étant une liste de valeurs.',
+			en: 'Return how many rows differ, each row being a list of values.'
+		},
+		examples: [
+			['distinct([[1, 2], [1, 2], [3, 4]])', '2'],
+			['distinct([])', '0']
+		],
+		solution: 'return len({tuple(row) for row in rows})',
+		hints: [
+			{
+				fr: 'Un ensemble ne peut pas contenir de listes : la ligne doit d’abord devenir une valeur immuable.',
+				en: 'A set cannot hold lists: the row has to become an immutable value first.'
+			},
+			{
+				fr: '`tuple` convertit une ligne, puis `len` de l’ensemble donne le nombre de lignes uniques.',
+				en: '`tuple` converts a row, then `len` of the set gives the number of unique rows.'
+			}
+		],
+		why: {
+			fr: 'Une liste n’est pas hashable et lève `TypeError`, un tuple l’est : la conversion est ce qui rend le comptage possible.',
+			en: 'A list is not hashable and raises `TypeError`, a tuple is: the conversion is what makes the count possible.'
+		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Filtrer un dict', en: 'Filter a dict' },
+		signature: 'def drop_small(d, limit):',
+		prompt: {
+			fr: 'Renvoie un dict avec les seules entrées dont la valeur atteint limit.',
+			en: 'Return a dict with only the entries whose value reaches limit.'
+		},
+		examples: [
+			['drop_small({"a": 1, "b": 5}, 3)', "{'b': 5}"],
+			['drop_small({}, 3)', '{}']
+		],
+		solution: 'return {k: v for k, v in d.items() if v >= limit}',
+		hints: [
+			{
+				fr: 'Le résultat est un nouveau dict : supprimer des clés pendant la boucle ferait autre chose, et lèverait une erreur.',
+				en: 'The result is a new dict: deleting keys during the loop would do something else, and raise.'
+			},
+			{
+				fr: 'Une compréhension de dict, avec la condition sur la valeur.',
+				en: 'A dict comprehension, with the condition on the value.'
+			}
+		],
+		why: {
+			fr: 'Supprimer une clé pendant le parcours du dict lève `RuntimeError` : la compréhension construit le résultat sans toucher à l’entrée.',
+			en: 'Deleting a key while iterating the dict raises `RuntimeError`: the comprehension builds the result without touching the input.'
+		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Valeur présente, pas clé', en: 'Value present, not key' },
+		signature: 'def has_value(d, value):',
+		prompt: {
+			fr: 'Renvoie True quand value figure parmi les valeurs du dict.',
+			en: 'Return True when value appears among the dict values.'
+		},
+		examples: [
+			['has_value({"a": 1, "b": 2}, 2)', 'True'],
+			['has_value({"a": 1}, "a")', 'False']
+		],
+		solution: 'return value in d.values()',
+		hints: [
+			{
+				fr: '`in` sur un dict interroge les clés : ce n’est pas la question posée.',
+				en: '`in` on a dict asks about the keys: that is not the question.'
+			},
+			{
+				fr: 'La vue `values` répond à la question, sans construire de liste.',
+				en: 'The `values` view answers the question, without building a list.'
+			}
+		],
+		why: {
+			fr: '`in d` teste les clés, `in d.values()` les valeurs : deux questions différentes sur le même dict.',
+			en: '`in d` tests keys, `in d.values()` tests values: two different questions about the same dict.'
+		}
 	})
 ];

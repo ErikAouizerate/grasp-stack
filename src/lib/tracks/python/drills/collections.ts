@@ -168,5 +168,94 @@ export const drills = [
 			fr: '`most_common(1)` renvoie un couple, `[0][0]` extrait le caractère.',
 			en: '`most_common(1)` returns a pair, `[0][0]` extracts the character.'
 		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Namedtuple à deux champs', en: 'Two-field namedtuple' },
+		signature: '',
+		prompt: {
+			fr: 'Déclare un tuple nommé Point à deux champs, x et y.',
+			en: 'Declare a named tuple Point with two fields, x and y.'
+		},
+		setup: ['from collections import namedtuple'],
+		examples: [
+			['Point(1, 2)', 'Point(x=1, y=2)'],
+			['Point(1, 2)[1]', '2']
+		],
+		solution: 'Point = namedtuple("Point", "x y")',
+		hints: [
+			{
+				fr: 'Rien à écrire à la main : la fabrique crée la classe et son constructeur.',
+				en: 'Nothing to write by hand: the factory builds the class and its constructor.'
+			},
+			{
+				fr: '`namedtuple` avec le nom de la classe puis les champs, en déclaration complète.',
+				en: '`namedtuple` with the class name then the fields, as a full declaration.'
+			}
+		],
+		why: {
+			fr: 'Un namedtuple reste un tuple : il s’indexe et se dépaquette, et son `repr` nomme les champs.',
+			en: 'A namedtuple is still a tuple: it is indexable and unpackable, and its `repr` names the fields.'
+		}
+	}),
+	d({
+		level: 'facile',
+		tags: ['new'],
+		title: { fr: 'Rotation à gauche', en: 'Rotate left' },
+		signature: 'def rotate(xs, n):',
+		prompt: {
+			fr: 'Renvoie la liste décalée de n positions vers la gauche, sous forme de liste.',
+			en: 'Return the list shifted n positions to the left, as a list.'
+		},
+		examples: [
+			['rotate([1, 2, 3], 1)', '[2, 3, 1]'],
+			['rotate([], 2)', '[]']
+		],
+		solution: 'items = deque(xs)\nitems.rotate(-n)\nreturn list(items)',
+		hints: [
+			{
+				fr: 'La sortie garde les mêmes éléments dans un autre ordre, et reste une liste.',
+				en: 'The output keeps the same items in another order, and stays a list.'
+			},
+			{
+				fr: '`deque.rotate` décale sur place : un nombre négatif tourne vers la gauche.',
+				en: '`deque.rotate` shifts in place: a negative number rotates left.'
+			}
+		],
+		why: {
+			fr: '`rotate(n)` tourne vers la droite, d’où le signe nié ; une liste vide reste vide, sans erreur.',
+			en: '`rotate(n)` turns right, hence the negated sign; an empty list stays empty, with no error.'
+		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Empiler des configurations', en: 'Stack config layers' },
+		signature: 'def layers(*configs):',
+		prompt: {
+			fr: 'Renvoie une vue qui lit chaque clé dans la première config qui la contient.',
+			en: 'Return a view that reads each key from the first config that holds it.'
+		},
+		setup: ['from collections import ChainMap'],
+		examples: [
+			['layers({"a": 1, "b": 1}, {"a": 2})["a"]', '1'],
+			['layers({}, {"a": 2})["a"]', '2']
+		],
+		solution: 'return ChainMap(*configs)',
+		hints: [
+			{
+				fr: 'La première couche fait autorité : les suivantes servent seulement de complément.',
+				en: 'The first layer wins: the following ones only fill the gaps.'
+			},
+			{
+				fr: 'Une classe de `collections` enchaîne plusieurs dicts en une seule vue en lecture.',
+				en: 'A `collections` class chains several dicts into a single read-only view.'
+			}
+		],
+		why: {
+			fr: '`ChainMap` cherche de gauche à droite : la première couche l’emporte, à l’inverse d’un `update` qui écrase par la dernière.',
+			en: '`ChainMap` looks left to right: the first layer wins, the opposite of `update`, which overwrites with the last.'
+		}
 	})
 ];

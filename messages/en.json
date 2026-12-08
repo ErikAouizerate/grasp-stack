@@ -77,6 +77,7 @@
 	"drills.headTitle": "Drills {label} — Grasp Stack",
 	"drills.lede": "Three- or four-line functions whose body you write. The signature and the imports are already there; two progressive hints unblock you without giving the answer away. Your answer is not compared with the reference: it is executed, and the values it returns decide.",
 	"drills.all": "All ({n})",
+	"drills.new": "New ({n})",
 	"drills.random": "Random",
 	"drills.back": "← List",
 	"drills.next": "Next →",

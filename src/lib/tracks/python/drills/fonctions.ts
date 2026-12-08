@@ -169,5 +169,94 @@ export const drills = [
 			fr: '`lru_cache` mémorise les résultats par arguments : la récursion devient linéaire.',
 			en: '`lru_cache` stores results per argument set: the recursion turns linear.'
 		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Repr lisible', en: 'Readable repr' },
+		signature: 'class Money:\n    def __init__(self, cents):\n        self.cents = cents',
+		prompt: {
+			fr: 'Fais que `Money(1200)` s’affiche `Money(1200)`.',
+			en: 'Make `Money(1200)` display as `Money(1200)`.'
+		},
+		examples: [
+			['Money(1200)', 'Money(1200)'],
+			['repr(Money(0))', "'Money(0)'"]
+		],
+		solution: 'def __repr__(self):\n    return f"Money({self.cents})"',
+		hints: [
+			{
+				fr: 'La console affiche `repr`, pas `str` : c’est la méthode qui décrit l’objet qu’il faut écrire.',
+				en: 'The console prints `repr`, not `str`: the method that describes the object is the one to write.'
+			},
+			{
+				fr: '`__repr__` sur la classe, qui rend une chaîne construite avec le montant.',
+				en: '`__repr__` on the class, returning a string built from the amount.'
+			}
+		],
+		why: {
+			fr: '`repr` doit rendre du code relisible : sans `__str__`, `str()` retombe sur `__repr__`.',
+			en: '`repr` must return re-readable code: without `__str__`, `str()` falls back to `__repr__`.'
+		}
+	}),
+	d({
+		level: 'difficile',
+		tags: ['new'],
+		title: { fr: 'Hashable après `__eq__`', en: 'Hashable after `__eq__`' },
+		signature:
+			'class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)',
+		prompt: {
+			fr: 'Rends Point utilisable comme clé de set, en accord avec son égalité.',
+			en: 'Make Point usable as a set key, consistent with its equality.'
+		},
+		examples: [
+			['len({Point(1, 2), Point(1, 2)})', '1'],
+			['hash(Point(1, 2)) == hash(Point(1, 2))', 'True']
+		],
+		solution: 'def __hash__(self):\n    return hash((self.x, self.y))',
+		hints: [
+			{
+				fr: 'Définir `__eq__` met `__hash__` à `None` : les sets refusent alors l’objet.',
+				en: 'Defining `__eq__` sets `__hash__` to `None`: sets then refuse the object.'
+			},
+			{
+				fr: 'Hache un tuple des mêmes champs que `__eq__`, pour que deux objets égaux aient le même hash.',
+				en: 'Hash a tuple of the same fields as `__eq__`, so that two equal objects share a hash.'
+			}
+		],
+		why: {
+			fr: 'Deux objets égaux doivent avoir le même hash : la méthode se calcule sur les mêmes champs que `__eq__`.',
+			en: 'Two equal objects must share a hash: the method is computed on the same fields as `__eq__`.'
+		}
+	}),
+	d({
+		level: 'moyen',
+		tags: ['new'],
+		title: { fr: 'Clé manquante', en: 'Missing key' },
+		signature: '',
+		prompt: {
+			fr: 'Déclare un TypedDict Station avec une clé nom de type str et une clé temp de type float.',
+			en: 'Declare a TypedDict Station with a str key nom and a float key temp.'
+		},
+		setup: ['from typing import TypedDict'],
+		examples: [
+			['Station(nom="lyon", temp=1.5)', "{'nom': 'lyon', 'temp': 1.5}"],
+			['Station(nom="lyon")', "{'nom': 'lyon'}"]
+		],
+		solution: 'class Station(TypedDict):\n    nom: str\n    temp: float',
+		hints: [
+			{
+				fr: 'La déclaration ne contient que des noms et des types : ni constructeur ni valeur par défaut.',
+				en: 'The declaration holds names and types only: no constructor, no default value.'
+			},
+			{
+				fr: 'Hérite de `TypedDict` et annote chaque clé comme un champ de classe.',
+				en: 'Inherit from `TypedDict` and annotate each key like a class field.'
+			}
+		],
+		why: {
+			fr: 'Un TypedDict ne valide rien à l’exécution : la clé absente passe, seul un vérificateur statique la signale.',
+			en: 'A TypedDict checks nothing at runtime: the missing key passes, only a static checker reports it.'
+		}
 	})
 ];
