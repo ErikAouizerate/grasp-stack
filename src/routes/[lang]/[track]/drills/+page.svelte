@@ -19,8 +19,11 @@
 		track;
 
 	const ALL = 'tous';
+	/** The tag that gathers the batch a track has just gained: one chip for it. */
+	const NEW = 'new';
 
 	let filter = $state<string>(ALL);
+	let onlyNew = $state(false);
 	let openId = $state<string | null>(null);
 	let typed = $state('');
 	/** How many hints have been asked for: 0 to `drill.hints.length`. */
@@ -33,7 +36,12 @@
 	let error = $state<string | null>(null);
 	let area = $state<HTMLTextAreaElement | null>(null);
 
-	const visible = $derived(filter === ALL ? drills : (drillsByTheme[filter] ?? []));
+	const fresh = $derived(drills.filter((item) => item.tags?.includes(NEW)));
+	const visible = $derived(
+		(filter === ALL ? drills : (drillsByTheme[filter] ?? [])).filter(
+			(item) => !onlyNew || item.tags?.includes(NEW)
+		)
+	);
 	/**
 	 * One list, two shapes: all themes with a heading each, or the filtered
 	 * theme alone. The list item markup exists once.
@@ -41,7 +49,10 @@
 	const sections = $derived(
 		filter === ALL
 			? themes
-					.map((theme) => ({ title: theme.title, items: drillsByTheme[theme.slug] ?? [] }))
+					.map((theme) => ({
+						title: theme.title,
+						items: visible.filter((item) => item.theme === theme.slug)
+					}))
 					.filter((section) => section.items.length > 0)
 			: [{ title: null, items: visible }]
 	);
@@ -171,6 +182,11 @@
 		<Chip pressed={filter === ALL} onclick={() => (filter = ALL)}>
 			{m['drills.all']({ n: drills.length }, { locale: lang })}
 		</Chip>
+		{#if fresh.length}
+			<Chip pressed={onlyNew} onclick={() => (onlyNew = !onlyNew)}>
+				{m['drills.new']({ n: fresh.length }, { locale: lang })}
+			</Chip>
+		{/if}
 		{#each themes as theme (theme.slug)}
 			{#if drillsByTheme[theme.slug]?.length}
 				<Chip pressed={filter === theme.slug} onclick={() => (filter = theme.slug)}>

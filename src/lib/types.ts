@@ -91,6 +91,11 @@ export type DrillSeed = {
 	/** Progressive nudges, in order: the strategy, then the tool. */
 	hints: Localized[];
 	why: Localized;
+	/**
+	 * Labels the drills page filters on: `'new'` gathers what a track has just
+	 * gained behind its own chip. Code, not prose: one label serves both locales.
+	 */
+	tags?: string[];
 };
 
 export type Drill = {
@@ -105,6 +110,7 @@ export type Drill = {
 	why: string;
 	id: string;
 	theme: string;
+	tags?: string[];
 };
 
 /**

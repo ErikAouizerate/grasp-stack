@@ -77,6 +77,7 @@
 	"drills.headTitle": "Drills {label} — Grasp Stack",
 	"drills.lede": "Des fonctions de 3 ou 4 lignes dont tu écris le corps. La signature et les imports sont déjà là ; deux indices progressifs sont là pour débloquer, pas pour donner la réponse. Ta réponse n'est pas comparée au corrigé : elle est exécutée, et ce sont les valeurs obtenues qui décident.",
 	"drills.all": "Tous ({n})",
+	"drills.new": "Nouveaux ({n})",
 	"drills.random": "Aléatoire",
 	"drills.back": "← Liste",
 	"drills.next": "Suivant →",
