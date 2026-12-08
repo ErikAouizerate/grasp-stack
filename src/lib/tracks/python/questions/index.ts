@@ -12,6 +12,7 @@ import { localized } from '../localized.ts';
 import { themeSlugs } from '../themes.ts';
 import * as bases from './bases.ts';
 import * as chaines from './chaines.ts';
+import * as classes from './classes.ts';
 import * as collections from './collections.ts';
 import * as dictsSets from './dicts-sets.ts';
 import * as fichiers from './fichiers.ts';
@@ -32,6 +33,7 @@ const banks: Record<string, { questions: QuestionSeed[] }> = {
 	collections,
 	iteration,
 	fonctions,
+	classes,
 	fichiers,
 	stdlib,
 	numpy,

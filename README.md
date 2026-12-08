@@ -25,7 +25,7 @@ interpreter. Everything lives under one URL prefix per track:
 | `/<locale>/`                       | language (track) chooser: `fr` or `en`                    |
 | `/<locale>/python/`                | track home: counts, how to use it                         |
 | `/<locale>/python/cheatsheet/`     | 15 themed cheatsheets, one markdown file each             |
-| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants         |
+| `/<locale>/python/qcm/`            | 531 curated questions + value-randomised variants         |
 | `/<locale>/python/drills/`         | 131 short snippets written from **two progressive hints** |
 | `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)             |
 | `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                     |
@@ -655,7 +655,7 @@ cannot answer with a redirect, so the default locale is picked in the browser.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). It covers the code **and** the content: the cheatsheets, the 501 questions,
+MIT — see [LICENSE](LICENSE). It covers the code **and** the content: the cheatsheets, the 531 questions,
 the 131 drills, both locales.
 
 The name **Grasp Stack** and the `{}` mark are the author's, and are not covered by this license: a
