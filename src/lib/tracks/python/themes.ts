@@ -68,6 +68,14 @@ export const themes: ThemeSeed[] = [
 		}
 	},
 	{
+		slug: 'classes',
+		title: { fr: 'Classes et objets', en: 'Classes and objects' },
+		blurb: {
+			fr: 'Attributs de classe et d’instance, self, héritage et MRO, composition, méthodes spéciales, context managers, décorateurs, dataclass, ABC.',
+			en: 'Class and instance attributes, self, inheritance and MRO, composition, special methods, context managers, decorators, dataclass, ABC.'
+		}
+	},
+	{
 		slug: 'fichiers',
 		title: { fr: 'Fichiers, texte, dates', en: 'Files, text, dates' },
 		blurb: {
