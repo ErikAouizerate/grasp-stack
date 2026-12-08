@@ -19,47 +19,47 @@ and **a ~2 MB build**: the interpreters live outside it (see _Runtimes_).
 A **track** is one language, platform or framework, with its own themes, content, data and
 interpreter. Everything lives under one URL prefix per track:
 
-| URL                                | Content                                                  |
-| ---------------------------------- | -------------------------------------------------------- |
-| `/`                                | redirects to `/fr/`                                      |
-| `/<locale>/`                       | language (track) chooser: `fr` or `en`                   |
-| `/<locale>/python/`                | track home: counts, how to use it                        |
-| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each            |
-| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants        |
-| `/<locale>/python/drills/`         | 77 short snippets written from **two progressive hints** |
-| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)            |
-| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                    |
-| `/<locale>/sql/qcm/`               | 300 curated questions + variants                         |
-| `/<locale>/sql/drills/`            | 60 queries written from **two progressive hints**        |
-| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)                |
-| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                    |
-| `/<locale>/bash/qcm/`              | 120 curated questions + variants                         |
-| `/<locale>/bash/drills/`           | 40 functions written from **two progressive hints**      |
-| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)    |
-| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                    |
-| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                         |
-| `/<locale>/javascript/drills/`     | 40 functions written from **two progressive hints**      |
-| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                  |
-| `/<locale>/node/cheatsheet/`       | 10 themed cheatsheets                                    |
-| `/<locale>/node/qcm/`              | 120 curated questions + variants                         |
-| `/<locale>/node/drills/`           | 40 functions written from **two progressive hints**      |
-| `/<locale>/node/sandbox/`          | a real Node 24 as a platform (same guest)                |
-| `/<locale>/express/cheatsheet/`    | 10 themed cheatsheets                                    |
-| `/<locale>/express/qcm/`           | 120 curated questions + variants                         |
-| `/<locale>/express/drills/`        | 40 routes written from **two progressive hints**         |
-| `/<locale>/express/sandbox/`       | a real Express 5 on the Node guest (+0.7 MB)             |
-| `/<locale>/typescript/cheatsheet/` | 10 themed cheatsheets                                    |
-| `/<locale>/typescript/qcm/`        | 130 curated questions + variants                         |
-| `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**      |
-| `/<locale>/typescript/sandbox/`    | a real Node 24 that erases the types (same guest)        |
-| `/<locale>/go/cheatsheet/`         | 10 themed cheatsheets                                    |
-| `/<locale>/go/qcm/`                | 120 curated questions + variants                         |
-| `/<locale>/go/drills/`             | 40 functions written from **two progressive hints**      |
-| `/<locale>/go/sandbox/`            | a real Go 1.26 in the page (same guest)                  |
-| `/<locale>/django/cheatsheet/`     | 10 themed cheatsheets                                    |
-| `/<locale>/django/qcm/`            | 122 curated questions + variants                         |
-| `/<locale>/django/drills/`         | 40 functions written from **two progressive hints**      |
-| `/<locale>/django/sandbox/`        | a real Django 5.2 on the Python guest (+5.8 MB)          |
+| URL                                | Content                                                   |
+| ---------------------------------- | --------------------------------------------------------- |
+| `/`                                | redirects to `/fr/`                                       |
+| `/<locale>/`                       | language (track) chooser: `fr` or `en`                    |
+| `/<locale>/python/`                | track home: counts, how to use it                         |
+| `/<locale>/python/cheatsheet/`     | 14 themed cheatsheets, one markdown file each             |
+| `/<locale>/python/qcm/`            | 501 curated questions + value-randomised variants         |
+| `/<locale>/python/drills/`         | 101 short snippets written from **two progressive hints** |
+| `/<locale>/python/sandbox/`        | a real Python 3 in the page (unkernel / WASM)             |
+| `/<locale>/sql/cheatsheet/`        | 10 themed cheatsheets                                     |
+| `/<locale>/sql/qcm/`               | 300 curated questions + variants                          |
+| `/<locale>/sql/drills/`            | 60 queries written from **two progressive hints**         |
+| `/<locale>/sql/sandbox/`           | a real `sqlite3` in the page (same guest)                 |
+| `/<locale>/bash/cheatsheet/`       | 10 themed cheatsheets                                     |
+| `/<locale>/bash/qcm/`              | 120 curated questions + variants                          |
+| `/<locale>/bash/drills/`           | 40 functions written from **two progressive hints**       |
+| `/<locale>/bash/sandbox/`          | a real bash 5 in the page (same guest, `bash` + `jq`)     |
+| `/<locale>/javascript/cheatsheet/` | 10 themed cheatsheets                                     |
+| `/<locale>/javascript/qcm/`        | 128 curated questions + variants                          |
+| `/<locale>/javascript/drills/`     | 40 functions written from **two progressive hints**       |
+| `/<locale>/javascript/sandbox/`    | a real Node 24 in the page (same guest)                   |
+| `/<locale>/node/cheatsheet/`       | 10 themed cheatsheets                                     |
+| `/<locale>/node/qcm/`              | 120 curated questions + variants                          |
+| `/<locale>/node/drills/`           | 40 functions written from **two progressive hints**       |
+| `/<locale>/node/sandbox/`          | a real Node 24 as a platform (same guest)                 |
+| `/<locale>/express/cheatsheet/`    | 10 themed cheatsheets                                     |
+| `/<locale>/express/qcm/`           | 120 curated questions + variants                          |
+| `/<locale>/express/drills/`        | 40 routes written from **two progressive hints**          |
+| `/<locale>/express/sandbox/`       | a real Express 5 on the Node guest (+0.7 MB)              |
+| `/<locale>/typescript/cheatsheet/` | 10 themed cheatsheets                                     |
+| `/<locale>/typescript/qcm/`        | 130 curated questions + variants                          |
+| `/<locale>/typescript/drills/`     | 40 functions written from **two progressive hints**       |
+| `/<locale>/typescript/sandbox/`    | a real Node 24 that erases the types (same guest)         |
+| `/<locale>/go/cheatsheet/`         | 10 themed cheatsheets                                     |
+| `/<locale>/go/qcm/`                | 120 curated questions + variants                          |
+| `/<locale>/go/drills/`             | 40 functions written from **two progressive hints**       |
+| `/<locale>/go/sandbox/`            | a real Go 1.26 in the page (same guest)                   |
+| `/<locale>/django/cheatsheet/`     | 10 themed cheatsheets                                     |
+| `/<locale>/django/qcm/`            | 122 curated questions + variants                          |
+| `/<locale>/django/drills/`         | 40 functions written from **two progressive hints**       |
+| `/<locale>/django/sandbox/`        | a real Django 5.2 on the Python guest (+5.8 MB)           |
 
 One build, one deploy, one repo: adding a language adds a prefix, not a site.
 
@@ -283,6 +283,9 @@ code and are written once for every locale.
 - `setup` is the code the answer reads but never shows: the imports (`import numpy as np`) and the
   values (`df = pd.DataFrame({...})`). It is prepended to the reference source and shown above the
   editor.
+- `tags` is optional and holds labels the drills page filters on: `['new']` gathers the batch a track
+  has just gained behind its own chip, next to the theme chips. It is code, not prose: one label
+  serves both locales.
 
 Each example is `[input, expected]`, and `expected` is what the interpreter prints, character for
 character: `NULL` for SQL's missing value, `repr()` in Python, stdout in bash, the value in
@@ -653,7 +656,7 @@ cannot answer with a redirect, so the default locale is picked in the browser.
 ## License
 
 MIT — see [LICENSE](LICENSE). It covers the code **and** the content: the cheatsheets, the 501 questions,
-the 77 drills, both locales.
+the 101 drills, both locales.
 
 The name **Grasp Stack** and the `{}` mark are the author's, and are not covered by this license: a
 fork is welcome, under its own name.
