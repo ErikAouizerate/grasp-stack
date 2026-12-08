@@ -178,11 +178,11 @@ export const drills = [
 			fr: 'Déclare un tuple nommé Point à deux champs, x et y.',
 			en: 'Declare a named tuple Point with two fields, x and y.'
 		},
-		setup: ['from collections import namedtuple'],
 		examples: [
 			['Point(1, 2)', 'Point(x=1, y=2)'],
 			['Point(1, 2)[1]', '2']
 		],
+		setup: ['from collections import namedtuple'],
 		solution: 'Point = namedtuple("Point", "x y")',
 		hints: [
 			{
@@ -237,11 +237,11 @@ export const drills = [
 			fr: 'Renvoie une vue qui lit chaque clé dans la première config qui la contient.',
 			en: 'Return a view that reads each key from the first config that holds it.'
 		},
-		setup: ['from collections import ChainMap'],
 		examples: [
 			['layers({"a": 1, "b": 1}, {"a": 2})["a"]', '1'],
 			['layers({}, {"a": 2})["a"]', '2']
 		],
+		setup: ['from collections import ChainMap'],
 		solution: 'return ChainMap(*configs)',
 		hints: [
 			{
